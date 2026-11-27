@@ -59,19 +59,19 @@ Impacted Documents (if approved; exact scope depends on the option):
   non-AI workaround; the alias question itself stays open).
 
 Open Questions:
-- Which taxonomy do shoppers actually see in the store: the online
-  exhibition tree (CTGR_*) or the store-goods tree (D/D8/D801/...,
-  returned by /ssn/search/FindStoreGoods)? UNKNOWN.
-- Is a full, authoritative category tree available (all levels, codes
-  + Korean names)? Current knowledge is fragmentary (facet ids only).
-- Are official non-Korean category labels published anywhere? If yes,
-  they are the label source; if no, app-owned translations need a rule
-  (a D069-style decision for taxonomy labels).
+- Which taxonomy do shoppers actually see in the store — the online
+  exhibition tree (CTGR_00001 menu) or the product tree used by search?
+  ANSWERED 2026-11-27: the menu is a different tree and its codes must
+  not be reused (§2.1); store position is Flow 2's floor/zone, not a
+  category tree.
 - Which level (large / middle / small) is "the category" for
-  alternatives? No data yet — candidate counts are 1,682 / 587 / 60 for
-  one sample path.
+  alternatives? Measured node counts exist (15 / 138 / 747); the choice
+  is a product decision still open.
 - Category membership is not exclusive: some documents carry multiple
   paths separated by "||". Effect on dedupe and 3-row selection UNKNOWN.
+- Are app-owned translations of category labels acceptable? No official
+  multilingual labels exist (owner, 2026-11-27), so this needs a D069
+  extension decision.
 
 Recommendation:
 Do not implement yet. Run the measurement list in §7 first, then decide
@@ -123,6 +123,32 @@ GROUP_SMALL_CTGR = "CTGR_00016>CTGR_00074>CTGR_00493>정리함/보관용품"
 - `/ssn/search/FindStoreGoods`는 **다른 분류 체계**(`D>D8>D801>화장품/…`)를 쓴다. 카테고리 필터 파라미터는 위 후보들로 발견되지 않았다(전체 139,622 반환). 이 엔드포인트는 이 RFC에서 쓰지 않는다.
 - `/ds/recommend/*` 계열은 **사용하지 않는다** — 추천/협업필터링이며 Engineering/alternative-discovery.md §182의 배제 대상.
 
+### 2.1 전시 메뉴 트리 ≠ 상품 분류 트리 (2026-11-27, owner 제공 D1 대조)
+
+owner가 가져온 D1(`exhCnrId=CTGR_00001` 메뉴, 15개 1레벨)과 상품 분류를 코드 단위로 대조했다. **같은 이름, 다른 코드**이며 일부는 **같은 코드, 다른 의미**다.
+
+| 메뉴 코드 (D1) | 메뉴 이름 | 상품 분류에서의 의미 |
+|---|---|---|
+| `CTGR_01050` | 뷰티/위생 | 뷰티/위생 — 일치 |
+| `CTGR_01042` | 국민득템 | 국민득템 — 일치 |
+| `CTGR_01111` | 청소/욕실 | **헤어기기/브러시** (`CTGR_01050>CTGR_01060>CTGR_01111`) |
+| `CTGR_01140` | 수납/정리 | **잡화** (`CTGR_01136>CTGR_01140`) |
+| `CTGR_01157` | 문구/팬시 | **모자** (`CTGR_01136>CTGR_01140>CTGR_01157`) |
+| `CTGR_01083` 외 10개 | 주방용품·인테리어 등 | **해당 코드 없음**(조회 시 0건) |
+
+→ **메뉴 코드를 상품 조회에 재사용하면 다른 매대를 반환한다.** 이 RFC는 메뉴 트리를 쓰지 않는다.
+
+**상품 분류 트리는 facet에서 전량 추출됐다** — `docs/notes/category-taxonomy-2026-11-27.json`:
+
+| 레벨 | 노드 수 | 비고 |
+|---|---|---|
+| 1 | 15 (+미분류 1) | 미분류 버킷 2,134건 = 전체 32,384의 6.6% |
+| 2 | 138 (+미분류 1) | 1레벨당 최대 22개 |
+| 3 | 747 (+미분류 1) | 최대 566건(`천원의 행복`), 최소 1건 |
+
+- 다중 소속 때문에 노드별 count 합(36,620)이 전체(32,384)보다 크다. dedupe 규칙이 필요하다(§7-4).
+- 2·3레벨에 **캠페인/IP 노드가 섞여 있다**(`국민득템`, `천원의 행복`, `시즌/시리즈`, `겨울왕국`, `상품권`). 이들은 상품 카테고리가 아니므로 외국인 경로에서 제외하는 것이 기본값이다.
+
 ## 3. 제안 범위 (두 표면, 그 외 없음)
 
 **(a) Flow 1 회복 경로 — 외국인 입력 경로**
@@ -151,29 +177,27 @@ no-match 상태에서 "카테고리로 찾기"를 제시하고, 선택한 카테
 3. **P5 "한 화면 한 결정"** — 카테고리 목록은 "내 물건인가" 결정을 "어느 분류인가" 결정으로 치환한다. 목록은 1레벨로 시작하고 하위 레벨은 사용자가 명시적으로 내려갈 때만.
 4. **D069** — 카테고리명 번역은 매치 토큰이 아니므로 허용 여지가 있으나, **허용된다는 결정은 아직 없다**. §6-D2가 이 결정의 입력이다.
 
-## 6. owner 조사 요청 (이게 없으면 다음 단계가 막힌다)
+## 6. owner 조사 요청 (상태: 3건 회신 완료, 2건 대기)
 
 각 항목은 **"가능/불가능/미정"만 확인해도 착수 가능**한 것과, **산출물 자체가 필요한 것**으로 나뉜다. 예측하지 않고 사실만 받는다.
 
-**D1 — 전체 카테고리 트리 (산출물 필요)**
-다이소몰 카테고리 1·2·3레벨의 **코드 + 한국어명 전체**. 지금 확보된 것은 facet 조각과 표본 경로뿐이다.
-가져오는 방법(어느 것이든): 카테고리 메뉴가 그려지는 화면의 네트워크 응답 JSON, 또는 카테고리 페이지를 끝까지 펼친 스크린샷 묶음, 또는 크롤링한 목록.
-필요한 이유: 목록 UI 구성, 라벨 번역 대상 확정, 레벨별 규모 파악.
+**D1 — 전체 카테고리 트리 · 회신 완료(2026-11-27) → 결론: 재사용 불가**
+회신은 `/ds/ctgr` 전시 메뉴(`CTGR_00001` 하위 15개)였다. 상품 분류와 코드가 일치하지 않아(§2.1) **이 RFC의 데이터 소스로 쓰지 않는다.** 초기 요청("다이소몰 카테고리 트리")이 모호했다 — 상품 분류는 상품 doc의 `exhLargeCtgrNo` 계열과 검색 facet이 정본이며, **facet에서 전량(15/138/747) 추출해 파일로 보존했다.** 추가 조사 불필요.
 
-**D2 — 공식 다국어 카테고리 표기 존재 여부 (사실 확인)**
-다이소몰/다이소 글로벌 사이트·앱·매장 POP에 영어 등 비한국어 카테고리명이 **있는지**. 있으면 캡처, 없으면 "없음"이라고 알려주면 된다.
-필요한 이유: 있으면 우리가 번역을 만들지 않는다(권위 있는 라벨). 없으면 앱 소유 번역이 되고, 그것은 새 규칙(D069 확장)이므로 Bible 결정이 필요하다.
+**D2 — 공식 다국어 카테고리 표기 · 회신 완료: 없음**
+공식 다국어 라벨은 존재하지 않는다 → 라벨은 **앱 소유 번역**이 된다. 이것은 D069의 확장 규칙(SW: 매치 토큰이 아닌 분류 라벨의 번역 소유)을 요구하므로 Bible 결정 사항이다. 설계상 함의:
+- 라벨은 사용자가 **고르는** 값이므로 번역해도 안전하고, 결과 화면의 상품명·카테고리명은 계속 한국어 원문 + 주석(D069).
+- 캠페인 노드(`국민득템` 등)는 번역 대상에서 제외 — 의미 번역이 불가능한 고유 캠페인명이다.
+- 번역 대상 규모는 1레벨 15개에서 시작할 수 있다(2·3레벨은 진입 시점에만).
 
-**D3 — 매장 분류(D코드) 체계의 정체 (사실 확인 + 사진)**
-`FindStoreGoods`가 `D>D8>D801>화장품/…`라는 별도 분류를 쓴다. 이 체계가 ①매장 진열/운영 분류인지, ②매장 사인에 실제로 보이는지, ③다이소몰 어느 화면에 노출되는지.
-가져오는 방법: 매장 진열 사인/카테고리 안내 사진 1~2장, 그리고 그 분류가 보이는 화면 캡처.
-필요한 이유: **사용자에게 보여줄 분류가 온라인 전시(CTGR)인지 매장(D)인지**가 여기서 갈린다. 잘못 고르면 외국인에게 매장에 없는 분류명을 보여주게 된다.
+**D3 — 매장 분류(D코드) 체계의 정체 · 회신 완료: 매장과 다름**
+`FindStoreGoods`의 D코드 분류는 실제 매장과 다르고, **매장 내 위치의 정본은 우리가 이미 쓰는 위치 데이터(층·존)**라는 것이 owner 확인이다. 따라서 이 RFC는 D코드를 쓰지 않고, 물리적 안내는 Flow 2의 층·존을 그대로 신뢰한다. 카테고리는 "무엇을 찾을지"를 좁히는 입력이고, "어디 있는지"는 Flow 2가 답한다 — 두 축이 분리되어 충돌하지 않는다.
 
-**D4 — 다국어 상품명/검색어 별칭 데이터 제공 가능성 (사실 확인)**
+**D4 — 다국어 상품명/검색어 별칭 제공 가능성 (사실 확인) · 대기**
 데이터 오너가 "한국어 상품명 ↔ 영어(또는 타 언어) 별칭"을 제공할 수 있는지. 가능/불가능/미정.
 필요한 이유: D068 입력측 단절의 근본 해결. 불가능하다면 카테고리가 **유일한** 비한국어 입력 경로가 되고, 이 RFC의 우선순위가 올라간다.
 
-**D5 — 매장 휴일·영업시간 데이터 (사실 확인)**
+**D5 — 매장 휴일·영업시간 데이터 (사실 확인) · 대기**
 Flow 3 Group B가 `hldyDt` 부재로 withheld 상태다. 그 데이터를 얻을 수 있는지.
 필요한 이유: 외국인에게 Group B(근처 매장)는 직원 대신 쓸 수 있는 유일한 Plan B다. 이건 이 RFC와 별개 트랙이지만 같은 owner 조사로 묶는다.
 
@@ -188,10 +212,10 @@ Flow 3 Group B가 `hldyDt` 부재로 withheld 상태다. 그 데이터를 얻을
 
 ## 8. 다음 단계
 
-1. (지금) 이 RFC 등록 — `open-questions.md` §B57. **구현 없음.**
-2. (owner) §6 D1~D5 조사 결과 도착.
-3. (앱) §7 측정 4종 수행, 숫자로 보고.
-4. (Bible 세션) 옵션 결정 + Interface 카피·상태 확정.
+1. (지금) 이 RFC 등록 — `open-questions.md` §B57. **구현 없음.** ✅
+2. (owner) §6 조사 — D1·D2·D3 회신 완료, D4·D5 대기.
+3. (앱) §7 측정 4종 수행, 숫자로 보고. ← **다음 단계, 승인 대기**
+4. (Bible 세션) 옵션 결정 + Interface 카피·상태 확정. 카테고리 라벨 번역 소유 규칙(D069 확장)도 여기서 결정.
 5. (앱) 결정된 최소 조각 구현 → 게이트 → 배포.
 
 ---
