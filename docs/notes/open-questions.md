@@ -406,6 +406,18 @@ B30-4는 **Bible 비준 대기** — 앱이 정직 초안으로 5종 카피(권�
 >
 > **게이트(2026-11-27 실측)**: `tsc -b` clean, biome clean(227), vitest **1055/1055**(90 files, 커버리지 임계값 유지), Playwright **94/94**(신규 1건 포함), build 성공.
 
+> **⏳ 카테고리 축 도입 검토(2026-11-27, owner 지시 — D-번호 미소비, 결정 전 구현 금지)**: owner가 가져온 다이소몰 번들 API 목록을 계기로 카테고리 데이터의 존재를 확인했고, 라이브 검증까지 마쳤다. 배경 요구는 "외국인이 재고를 확인하고 대안 상품도 확인"이다. **RFC 초안 = [`rfc-category-axis.md`](rfc-category-axis.md).** 여기서는 등록·상태만 관리하고, Bible 결정 없이는 코드를 쓰지 않는다.
+>
+> | # | 항목 | 상태 | 근거/검증 |
+> |---|---|---|---|
+> | B57-1 | 관측 사실(Evidence Level 2) | 확정 | `SearchGoods` 응답 doc에 `exhCtgrNo`·`exhLargeCtgrNo/Nm`·`exhMiddleCtgrNo/Nm`·`exhSmallCtgrNo/Nm`·`GROUP_SMALL_CTGR` 존재. **`exhCtgrNo` 파라미터로 필터 동작**(2026-11-27 실측: 무필터 32,384 / 대 `CTGR_00016` 1,682 / 중 `CTGR_00074` 587 / 소 `CTGR_00493` 60 / 키워드+중 581). 후보 파라미터 `exhLargeCtgrNo`·`exhMiddleCtgrNo`·`lclCtgrNo`·`ctgrNo`·`dCatNo`·`largeCtgrNo`는 무시됨. 일부 doc은 `A\|\|B` 다중 소속 |
+> | B57-2 | 배제한 소스 | 확정 | `/ds/recommend/*`(category, category-like, category-purchased, category-recent-viewed, related, pdMtrl)는 추천·협업필터링이라 Engineering/alternative-discovery §182 배제 대상 → **사용 안 함**. `/ds/ctgr`·`/ds/exhCtgr/*`는 전시 트리(다른 축) → 사용 안 함. `/FindStoreGoods`는 D코드 체계(별도 인덱스, 카테고리 필터 미발견) → 이번 범위 아님 |
+> | B57-3 | 두 표면만 | 제안 | (a) Flow 1 no-match 회복 = 비한국어 입력 경로, (b) Flow 3 Group A = 카테고리 기반 대안. **홈·첫 화면 카테고리 탐색 콘텐츠는 금지**(INDEX §1 "not browsing, confirming" + Anti-goal 2). 이 문장이 Interface에 박히지 않으면 RFC는 Anti-goal 2 위반 |
+> | B57-4 | 옵션 | 미정 | A(Group A 정의 교체) / B(그룹 추가) / C(회복 경로 한정) / D(도입 안 함). RFC 권고 = **C 먼저 → 측정 후 A 판정**, B는 그룹 3개가 되어 Interface 재설계 필요로 후순위 |
+> | B57-5 | 선결 조건 | 대기 | owner 조사 5건(RFC §6 D1~D5: 전체 카테고리 트리 / 공식 다국어 라벨 유무 / 매장 D코드 체계의 정체 / 다국어 검색어 별칭 제공 가능성 / 매장 휴일·영업 데이터) + 앱 측정 4건(RFC §7: 매장 커버리지·지연 예산·레벨 판정·다중 소속) |
+>
+> **하지 않은 것**: 코드 변경 0. 카테고리 조회·카피·UI 전부 미착수. 측정도 아직 수행하지 않았다(승인 후 §7).
+
 ---
 
 ## C. 가설 — 필드 검증 (구현 블로커 아님, 출시-후)
