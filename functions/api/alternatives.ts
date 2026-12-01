@@ -41,6 +41,9 @@ interface RawSimilarRow {
 interface ReqBody {
   strCd?: string;
   keyword?: string;
+  // Exactly one of keyword / ctgrNo. ctgrNo is the category recovery path (RFC §3a): same pipeline,
+  // different term. The code must come from /api/categories, never from the /ds/ctgr menu (RFC §2.1).
+  ctgrNo?: string;
   excludePdNo?: string;
 }
 
@@ -64,9 +67,14 @@ interface Candidate {
 }
 
 const MAX_ROWS = 3;
+const CATEGORY_CODE = /^CTGR_\d{5,6}$/;
 
-async function fetchSearchDocs(wwwBase: string, keyword: string): Promise<SearchGoodsPayload> {
-  const res = await fetch(searchGoodsUrl(wwwBase, keyword), { method: 'GET' });
+async function fetchSearchDocs(
+  wwwBase: string,
+  keyword: string,
+  ctgrNo?: string,
+): Promise<SearchGoodsPayload> {
+  const res = await fetch(searchGoodsUrl(wwwBase, keyword, { ctgrNo }), { method: 'GET' });
   if (!res.ok) throw new Error(`SearchGoods ${res.status}`);
   return (await res.json()) as SearchGoodsPayload;
 }
@@ -160,20 +168,39 @@ async function handle(context: Ctx, timer: UpstreamTimer): Promise<Response> {
   }
   const { strCd, keyword } = body;
   // Shape and bound checks before any value reaches an upstream URL or body.
-  if (typeof strCd !== 'string' || typeof keyword !== 'string') {
+  if (typeof strCd !== 'string') {
     return jsonResponse({ error: 'bad_request' }, 400);
   }
   if (body.excludePdNo !== undefined && typeof body.excludePdNo !== 'string') {
     return jsonResponse({ error: 'bad_request' }, 400);
   }
-  const trimmedKeyword = keyword.trim();
+  const rawCtgrNo = body.ctgrNo;
+  if (rawCtgrNo !== undefined && typeof rawCtgrNo !== 'string') {
+    return jsonResponse({ error: 'bad_request' }, 400);
+  }
+  // One term, not two: a request that carries both is ambiguous about which ranking produced the rows.
+  if (rawCtgrNo !== undefined && keyword !== undefined) {
+    return jsonResponse({ error: 'bad_request' }, 400);
+  }
+  const ctgrNo = rawCtgrNo?.trim();
+  if (ctgrNo !== undefined && !CATEGORY_CODE.test(ctgrNo)) {
+    return jsonResponse({ error: 'bad_request' }, 400);
+  }
+  if (keyword !== undefined && typeof keyword !== 'string') {
+    return jsonResponse({ error: 'bad_request' }, 400);
+  }
+  const trimmedKeyword = (keyword ?? '').trim();
   const excludePdNo = body.excludePdNo?.trim() || undefined;
-  if (!strCd || !trimmedKeyword || strCd.length > 32 || trimmedKeyword.length > 100) {
+  if (!strCd || strCd.length > 32) {
+    return jsonResponse({ error: 'bad_request' }, 400);
+  }
+  // A category term needs no keyword; the search is filtered by the category instead.
+  if (!ctgrNo && (!trimmedKeyword || trimmedKeyword.length > 100)) {
     return jsonResponse({ error: 'bad_request' }, 400);
   }
 
   // Product search and the auth handshake are independent — start both now.
-  const searchP = timer.leg('search', () => fetchSearchDocs(cfg.wwwBase, trimmedKeyword));
+  const searchP = timer.leg('search', () => fetchSearchDocs(cfg.wwwBase, trimmedKeyword, ctgrNo));
   const authP = timer.leg('auth', () =>
     requestAuth({ fapiBase: cfg.fapiBase, encKey: cfg.encKey }),
   );

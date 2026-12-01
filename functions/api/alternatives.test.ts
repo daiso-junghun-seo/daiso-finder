@@ -127,6 +127,62 @@ test('happy path: carryable docs only, exclude honored, stock batch by pdNo, ven
   expect(search[0]?.url).toContain('cntPerPage=30');
 });
 
+test('a category term replaces the keyword: same pipeline, exhCtgrNo on the search', async () => {
+  const calls = route([
+    ['/auth/request', authOk],
+    ['SearchGoods', searchOk([doc('1'), doc('2')])],
+    [
+      '/pd/pdh/selStrPkupStck',
+      stockOk([
+        { pdNo: '1', stck: '3' },
+        { pdNo: '2', stck: '0' },
+      ]),
+    ],
+    ['/pdo/selIntPdStDispInfo', locOk()],
+  ]);
+  const res = await onRequestPost(req({ strCd: '10803', ctgrNo: 'CTGR_00074' }));
+  expect(res.status).toBe(200);
+  const body = (await res.json()) as { rows: Array<{ pdNo: string }>; omitted: number };
+  // The category path keeps every downstream rule: store-carryable only, stock>0, vendor order.
+  expect(body.rows.map((r) => r.pdNo)).toEqual(['1']);
+
+  const search = calls.filter((c) => c.url.includes('SearchGoods'));
+  expect(search).toHaveLength(1);
+  expect(search[0]?.url).toContain('exhCtgrNo=CTGR_00074');
+  expect(search[0]?.url).toContain('cntPerPage=30');
+});
+
+test('keyword and ctgrNo together is ambiguous → 400 before any upstream call', async () => {
+  let called = false;
+  globalThis.fetch = (async () => {
+    called = true;
+    return new Response('{}', { status: 200 });
+  }) as typeof fetch;
+  const res = await onRequestPost(
+    req({ strCd: '10803', keyword: '밀폐용기', ctgrNo: 'CTGR_00074' }),
+  );
+  expect(res.status).toBe(400);
+  expect(called).toBe(false);
+});
+
+test('a malformed category code never reaches the upstream URL', async () => {
+  for (const ctgrNo of ['CTGR_999', 'ctgr_00074', 'CTGR_00074&x=1', '../../etc', ' ']) {
+    let called = false;
+    globalThis.fetch = (async () => {
+      called = true;
+      return new Response('{}', { status: 200 });
+    }) as typeof fetch;
+    const res = await onRequestPost(req({ strCd: '10803', ctgrNo }));
+    expect(res.status).toBe(400);
+    expect(called).toBe(false);
+  }
+});
+
+test('a non-string ctgrNo → 400', async () => {
+  const res = await onRequestPost(req({ strCd: '10803', ctgrNo: 74 }));
+  expect(res.status).toBe(400);
+});
+
 test('the 3-row bound: only the first three in-stock candidates get a location call', async () => {
   const calls = route([
     ['/auth/request', authOk],
