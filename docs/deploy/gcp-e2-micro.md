@@ -271,7 +271,7 @@ sudo journalctl -u caddy -n 50 --no-pager
 | URL | <https://136-118-220-98.sslip.io> |
 | VM | `daiso-finder-proxy` · `us-west1-b` · `e2-micro` · 30 GB `pd-standard` |
 | 고정 IP | `136.118.220.98` (`daiso-proxy-ip`) |
-| 배포 커밋 | `d5a5c31` (부트스트랩) → **최근 갱신 `84c93b2` (2026-11-27)** |
+| 배포 커밋 | `d5a5c31` (부트스트랩) → **최근 갱신 `01aacb3` (2026-12-01)** |
 | 부트스트랩 소요 | 약 10분 (`npm ci` 2분 + `tsc -b`/`vite build` 5~6분) |
 | 공개 `/health` | 200, TLS 포함 0.21 s |
 | `POST /api/stores` `{"query":"강남"}` | 200, 10개 매장, **0.149 s** |
@@ -314,6 +314,28 @@ CSS 19.11 kB, precache **45 entries / 1,134.82 KiB**. 배포 후 서빙 CSS에�
 **191.00 kB / gzip 59.98 kB**, 지연 청크 `assets/storeStockRepository-C1vaKvUN.js` 4.11 kB(서빙본에서
 `[2e3,1500,1500]`과 `availability timeout`/`cancelled` 확인), precache **45 entries / 1,135.14 KiB**.
 `/health` 200 · `systemctl` `active` · `NeedDaemonReload=no`. CI `45922516706` green 후 배포.
+
+**2026-12-01 `01aacb3`**: 카테고리 회복 경로 S1~S4(§B57-13). 사용자에게 보이는 변화는 **없다** —
+`CATEGORY_RECOVERY_LIVE = false`라 진입 버튼이 렌더되지 않는다(`NEARBY_LIVE` 선례). 이번 배포는
+①`GET /api/categories` 경로를 라이브에 올리고 ②클라이언트 청크를 실어 ③서버 계약을 실측으로
+확인하기 위한 것이다. 엔트리 `assets/index-aKUcforc.js` **193,009 B / gzip 60.36 kB**, CSS 19.11 kB,
+precache **47 entries / 1,150.82 KiB**, 지연 청크 `CategoryRecovery-V3chLnEW.js` 7.61 kB +
+`categoryRepository-C1PUeCcE.js` 0.97 kB. `/health` 200 · `systemctl` `active`.
+
+* 라이브 실측(공개 URL): `GET /api/categories` → **13개 노드**(캠페인 `상품권`·`국민득템` 제외),
+  `뷰티/위생` count가 **5,091 → 5,098**로 다시 움직였다(상수화 금지 근거 재확인).
+* 라이브 실측(VM 내부, `POST /api/alternatives {"strCd":"11199","ctgrNo":…}`): `수납/정리`·`식품`
+  **0.43 s**(3회 안정) / `뷰티/위생`(5,098건, 최대 트리) **0.45 s·0.61 s**, 콜드 첫 호출 **1.89 s**.
+  키워드 경로(0.37–0.80 s)와 같은 대역이며 2 s 예산 안이지만, 앱을 새로 켜고 곧바로 카테고리를
+  고르는 경로는 콜드 1.89 s를 탄다 — §B56의 재시도 대상이 `/api/availability`에만 걸려 있어
+  `alternatives`에는 백스톱이 없다는 점을 함께 기록한다.
+* 검증 계약: `keyword`+`ctgrNo` 동시 → **400**, 형식 오류(`9999`) → **400**, 존재하지 않는
+  정상 형식 코드(`CTGR_99999`) → **200 `rows:[]`**(오류 아님 — 빈 결과 문장으로 끝난다).
+* 클라이언트에서 본 총 시간(1.0–2.7 s)은 사내 HTTP 프록시가 끼어 있어(`HTTP/1.1 200 Connection
+  Established`) 서버 값을 대표하지 않는다. 서버 판단은 VM 내부 측정을 쓴다.
+* **CI 예외 기록**: push가 `Required status check "gates" is expected`를 **우회**하고 통과했다
+  (저장소 소유자 bypass). 같은 트리에서 로컬 전 게이트(tsc·biome·vitest 1,104·coverage·build·
+  Playwright 102)를 통과한 상태였지만, GitHub의 `gates` 결과로 확인된 것은 아니다.
 
 ### 12.2 검증 명령의 함정 — `gcloud compute ssh`가 따옴표를 지운다
 
