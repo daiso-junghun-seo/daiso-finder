@@ -144,6 +144,32 @@ test('queryNearby is withheld, not silently answered', async () => {
   await expect(repo.queryNearby(STORE, '19987')).rejects.toThrow('nearby live is withheld');
 });
 
+test('queryByCategory POSTs the category code instead of a keyword', async () => {
+  const { calls, fetchImpl } = fakeFetch({ rows: [ROW], omitted: 0 });
+  const repo = createDaisoAlternativeRepository({ fetchImpl });
+  const rows = await repo.queryByCategory(STORE, 'CTGR_00016');
+  expect(rows).toHaveLength(1);
+  expect(calls[0]?.url).toBe('/api/alternatives');
+  expect(JSON.parse(calls[0]?.init.body ?? '{}')).toEqual({
+    strCd: '10803',
+    ctgrNo: 'CTGR_00016',
+  });
+});
+
+test('a category answer whose candidates were all unpublishable is a failure, not an empty shelf', async () => {
+  const repo = createDaisoAlternativeRepository({
+    fetchImpl: fakeFetch({ rows: [], omitted: 2 }).fetchImpl,
+  });
+  await expect(repo.queryByCategory(STORE, 'CTGR_00016')).rejects.toThrow('none publishable');
+});
+
+test('an empty category is an empty list, unchanged from the similar path', async () => {
+  const repo = createDaisoAlternativeRepository({
+    fetchImpl: fakeFetch({ rows: [], omitted: 0 }).fetchImpl,
+  });
+  await expect(repo.queryByCategory(STORE, 'CTGR_00016')).resolves.toEqual([]);
+});
+
 test('parse returns SimilarAlternative rows with the location pairs intact', () => {
   const parsed: { rows: SimilarAlternative[] } = parseRawAlternatives({
     rows: [

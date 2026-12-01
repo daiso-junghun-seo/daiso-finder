@@ -116,6 +116,12 @@ const TEXT: CopyDict = {
   ALT_ERROR_STAFF: 'กรุณาสอบถามพนักงาน',
   ALT_STORE_CARD_IN_STOCK: 'มีของ',
   ALT_STORE_CARD_CLOSED: 'วันนี้ปิด',
+  CATEGORY_ENTRY_BUTTON: 'ค้นหาตามหมวดหมู่',
+  CATEGORY_LIST_TITLE: 'ต้องการหาสิ่งใด',
+  CATEGORY_LIST_EMPTY: 'ตอนนี้ยังไม่มีหมวดหมู่ให้แสดง',
+  CATEGORY_LIST_ERROR: 'โหลดหมวดหมู่ไม่สำเร็จ',
+  CATEGORY_RESULTS_EMPTY: 'ไม่พบสินค้าในหมวดนี้ที่ร้านนี้มีอยู่',
+  CATEGORY_RESULTS_OTHER: 'ดูหมวดหมู่อื่น',
 };
 
 const TEMPLATES: CopyTemplates = {

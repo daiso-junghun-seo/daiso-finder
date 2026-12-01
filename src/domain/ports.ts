@@ -1,6 +1,7 @@
 // src/domain/ports.ts
 import type {
   AvailabilityAnswer,
+  CategoryNode,
   NearbyAlternative,
   ProductCandidate,
   SimilarAlternative,
@@ -44,6 +45,21 @@ export interface AlternativeRepository {
     pdNo: string,
     signal?: AbortSignal,
   ): Promise<NearbyAlternative[]>;
+  // Category recovery (RFC §3a): rows at this store for a product-category code. Deliberately a
+  // separate method, not querySimilar with an empty keyword — the two answer different questions and
+  // the surface frames them differently (no product failed on this path).
+  queryByCategory(
+    store: StoreContext,
+    ctgrNo: string,
+    signal?: AbortSignal,
+  ): Promise<SimilarAlternative[]>;
+}
+
+// The level-1 product categories offered from Flow 1's no-match recovery. Codes are opaque vendor
+// values; label ownership is a D069 extension (app-owned translations), and nameKo is the original
+// Korean name that must never be translated in result text.
+export interface CategoryPort {
+  list(): Promise<CategoryNode[]>;
 }
 
 // Literal product search for the pre-answer candidate list (fallback-first; no AI confidence model).

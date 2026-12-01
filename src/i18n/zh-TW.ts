@@ -116,6 +116,12 @@ const TEXT: CopyDict = {
   ALT_ERROR_STAFF: '請詢問店員。',
   ALT_STORE_CARD_IN_STOCK: '有貨',
   ALT_STORE_CARD_CLOSED: '今天休息',
+  CATEGORY_ENTRY_BUTTON: '依分類尋找',
+  CATEGORY_LIST_TITLE: '想找哪一類？',
+  CATEGORY_LIST_EMPTY: '目前沒有可顯示的分類。',
+  CATEGORY_LIST_ERROR: '無法載入分類。',
+  CATEGORY_RESULTS_EMPTY: '這個分類中目前沒有本店有的商品。',
+  CATEGORY_RESULTS_OTHER: '查看其他分類',
 };
 
 const TEMPLATES: CopyTemplates = {

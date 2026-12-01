@@ -475,3 +475,11 @@ export function altClosingLabel(closingTime: string): string | null {
 export function altMapLinkLabel(address: string): string {
   return `${address} — 지도 앱에서 열기`;
 }
+
+// Category recovery (Flow 1 no-match): app-owned labels and guidance (D069 extension).
+export const CATEGORY_ENTRY_BUTTON = '카테고리로 찾기';
+export const CATEGORY_LIST_TITLE = '어떤 종류를 찾으세요?';
+export const CATEGORY_LIST_EMPTY = '지금은 보여드릴 카테고리가 없어요.';
+export const CATEGORY_LIST_ERROR = '카테고리를 불러오지 못했어요.';
+export const CATEGORY_RESULTS_EMPTY = '이 카테고리 상품 중 이 매장에 있는 것을 찾지 못했어요.';
+export const CATEGORY_RESULTS_OTHER = '다른 카테고리 보기';

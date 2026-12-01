@@ -75,6 +75,9 @@ function fakeRepo(
         state.nearbyCalls += 1;
         return handlers.nearby ? handlers.nearby(signal) : [NEARBY];
       },
+      async queryByCategory(_store, _ctgrNo, signal) {
+        return handlers.similar ? handlers.similar(signal) : [SIMILAR];
+      },
     },
   };
   return state;

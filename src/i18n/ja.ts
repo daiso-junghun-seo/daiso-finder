@@ -118,6 +118,12 @@ const TEXT: CopyDict = {
   ALT_ERROR_STAFF: '店員に尋ねてください。',
   ALT_STORE_CARD_IN_STOCK: '在庫あり',
   ALT_STORE_CARD_CLOSED: '本日休業',
+  CATEGORY_ENTRY_BUTTON: 'カテゴリから探す',
+  CATEGORY_LIST_TITLE: 'どんな種類をお探しですか？',
+  CATEGORY_LIST_EMPTY: '表示できるカテゴリが今はありません。',
+  CATEGORY_LIST_ERROR: 'カテゴリを読み込めませんでした。',
+  CATEGORY_RESULTS_EMPTY: 'このカテゴリでこの店舗にある商品は見つかりませんでした。',
+  CATEGORY_RESULTS_OTHER: '他のカテゴリを見る',
 };
 
 const TEMPLATES: CopyTemplates = {

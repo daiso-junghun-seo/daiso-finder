@@ -20,6 +20,9 @@ import { altReasonLabel } from './alternative/alternative-labels';
 import type { AlternativeEntry } from './alternative/alternative-types';
 import { AnswerBody } from './availability/AnswerBody';
 import { CandidatesBody } from './availability/CandidatesBody';
+import { CATEGORY_RECOVERY_LIVE, categoryEntryAvailable } from './availability/CategoryEntry';
+import type { CategoryRecoveryProps } from './availability/CategoryRecovery';
+import { CategoryLoading, CategoryUnavailable } from './availability/CategoryStandIns';
 import { DefaultBody } from './availability/DefaultBody';
 import { SearchBar } from './availability/SearchBar';
 import { StoreContextBar } from './availability/StoreContextBar';
@@ -60,6 +63,17 @@ const AlternativeSurface = lazy<ComponentType<AlternativeSurfaceProps>>(() =>
   loadAlternativeSurface()
     .then((module) => ({ default: module.AlternativeSurface }))
     .catch(() => ({ default: AlternativeUnavailable })),
+);
+
+// Category recovery (B1/B4) is the same cold-path treatment: labels, the picker and the results
+// surface only exist for a shopper who hit a dead end, so they travel in their own chunk. A failed
+// import must not unmount the root — the stand-in keeps the answer card's frame and says the list
+// could not be loaded.
+const loadCategoryRecovery = () => import('./availability/CategoryRecovery');
+const CategoryRecovery = lazy<ComponentType<CategoryRecoveryProps>>(() =>
+  loadCategoryRecovery()
+    .then((module) => ({ default: module.CategoryRecovery }))
+    .catch(() => ({ default: CategoryUnavailable })),
 );
 
 // Store directory + geolocation for the D082 sheet: the composition root selects the live /api adapters
@@ -107,6 +121,11 @@ export function AvailabilitySurface() {
   const alternativesButtonRef = useRef<HTMLButtonElement>(null);
   const exitButtonRef = useRef<HTMLButtonElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  // Category recovery (B1) is UI-shell state over the empty answer, exactly like Flow 2/Flow 3: it is
+  // not a seventh UiState, and closing it returns to the same no-match screen it was opened from.
+  const [categoryOpen, setCategoryOpen] = useState(false);
+  const categoryButtonRef = useRef<HTMLButtonElement>(null);
+  const wasCategoryOpen = useRef(false);
   const altOrigin = useRef<'flow1' | 'flow2' | null>(null);
   const wasAlternative = useRef(false);
   const researchPending = useRef(false);
@@ -176,7 +195,28 @@ export function AvailabilitySurface() {
   useEffect(() => {
     if (ui.state !== 'success') setNavigation(null);
     if (ui.state !== 'success' && ui.state !== 'partial') setAlternative(null);
+    // Category recovery only exists over the Dead End it escapes: any state change (a new submit, a
+    // store switch, a scan) leaves it behind rather than stacking a list over a different question.
+    if (ui.state !== 'empty') setCategoryOpen(false);
   }, [ui.state]);
+
+  // Back from the category list returns focus to the 카테고리로 찾기 button it was opened from.
+  useEffect(() => {
+    if (wasCategoryOpen.current && !categoryOpen) categoryButtonRef.current?.focus();
+    wasCategoryOpen.current = categoryOpen;
+  }, [categoryOpen]);
+
+  // Warm the recovery chunk only on the dead end that offers it — nobody else pays for the labels.
+  // The `?category=1` override exists so the DEV/E2E sweep can walk and audit a surface the shipped
+  // flag keeps dark; a production build never reads the URL (import.meta.env.DEV is false there).
+  const categoryLive =
+    CATEGORY_RECOVERY_LIVE ||
+    (import.meta.env.DEV && new URLSearchParams(window.location.search).get('category') === '1');
+  const categoryEntryShown = categoryEntryAvailable({ state: ui, live: categoryLive });
+  useEffect(() => {
+    if (!categoryEntryShown) return;
+    void loadCategoryRecovery().catch(() => {});
+  }, [categoryEntryShown]);
 
   // Back returns focus to the 위치 보기 CTA that opened the flow — never <body>.
   useEffect(() => {
@@ -456,7 +496,13 @@ export function AvailabilitySurface() {
   );
 
   let body: ReactNode;
-  if (navigation) {
+  if (categoryOpen) {
+    body = (
+      <Suspense fallback={<CategoryLoading locale={locale} />}>
+        <CategoryRecovery store={store} locale={locale} />
+      </Suspense>
+    );
+  } else if (navigation) {
     // Flow 2 stays mounted (hidden) while Flow 3 sits on top: back restores the exact guidance
     // state and its exit CTA, and neither surface re-queries on the round trip.
     body = (
@@ -520,6 +566,8 @@ export function AvailabilitySurface() {
         navigateButtonRef={navigateButtonRef}
         onSeeAlternatives={seeAlternatives}
         alternativesButtonRef={alternativesButtonRef}
+        onFindByCategory={categoryEntryShown ? () => setCategoryOpen(true) : undefined}
+        categoryButtonRef={categoryButtonRef}
       />
     );
   }
@@ -537,19 +585,25 @@ export function AvailabilitySurface() {
           onInstall={handleInstall}
           installButtonRef={installButtonRef}
           onBack={
-            alternative
-              ? altDepth === 2
-                ? () => setAltBackSignal((signal) => signal + 1)
-                : () => setAlternative(null)
-              : navigation
-                ? () => setNavigation(null)
-                : undefined
+            categoryOpen
+              ? () => setCategoryOpen(false)
+              : alternative
+                ? altDepth === 2
+                  ? () => setAltBackSignal((signal) => signal + 1)
+                  : () => setAlternative(null)
+                : navigation
+                  ? () => setNavigation(null)
+                  : undefined
           }
         />
         {body}
-        {!navigation && !alternative && ui.state !== 'candidates' && cartLink}
-        {!navigation && !alternative && ui.state !== 'candidates' && cartNoticeRegion}
-        {!navigation && !alternative && searchBar}
+        {!navigation && !alternative && !categoryOpen && ui.state !== 'candidates' && cartLink}
+        {!navigation &&
+          !alternative &&
+          !categoryOpen &&
+          ui.state !== 'candidates' &&
+          cartNoticeRegion}
+        {!navigation && !alternative && !categoryOpen && searchBar}
       </div>
       <SurfaceModals
         sheetOpen={sheetOpen}

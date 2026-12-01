@@ -117,6 +117,12 @@ const TEXT: CopyDict = {
   ALT_ERROR_STAFF: '请询问店员。',
   ALT_STORE_CARD_IN_STOCK: '有货',
   ALT_STORE_CARD_CLOSED: '今天休息',
+  CATEGORY_ENTRY_BUTTON: '按分类查找',
+  CATEGORY_LIST_TITLE: '想找哪一类？',
+  CATEGORY_LIST_EMPTY: '现在没有可显示的分类。',
+  CATEGORY_LIST_ERROR: '无法加载分类。',
+  CATEGORY_RESULTS_EMPTY: '这个分类中现在没有本店有的商品。',
+  CATEGORY_RESULTS_OTHER: '查看其他分类',
 };
 
 const TEMPLATES: CopyTemplates = {

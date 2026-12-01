@@ -5,6 +5,7 @@ import { isDiagnosticsEnabled, resolveZoomOverride } from '../diagnostics/enable
 import { readServerTiming } from '../diagnostics/serverTiming';
 import type {
   AlternativeRepository,
+  CategoryPort,
   GeolocationPort,
   ProductSearchPort,
   ScannerPort,
@@ -16,6 +17,7 @@ import { createDaisoNearbyFetch, createDaisoStoreDirectory } from './daisomall/s
 import { createBrowserGeolocation } from './geolocation/browserGeolocation';
 import { type AltScenario, parseAltScenario } from './mock/alternativeFixtures';
 import { createMockAlternativeRepository } from './mock/alternativeRepository';
+import { createMockCategoryRepository } from './mock/categoryRepository';
 import { createKeywordMockRepository } from './mock/mockRepository';
 import { createMockProductSearch } from './mock/productSearch';
 import { createMockScanner } from './mock/scanner';
@@ -27,7 +29,7 @@ import { createMockStoreDirectory, mockStores } from './mock/storeDirectory';
 // availability adapter instruments itself instead (see createStoreStockRepository below).
 type DiagnosticFetch = (
   url: string,
-  init: { method: string; headers: Record<string, string>; body: string; signal?: AbortSignal },
+  init: { method: string; headers: Record<string, string>; body?: string; signal?: AbortSignal },
 ) => Promise<Response>;
 
 // Observation only: the response object is returned by identity and a failure re-throws the original
@@ -109,6 +111,28 @@ export function createAlternativeRepository(): AlternativeRepository {
       load().then((repo) => repo.querySimilar(store, term, signal)),
     queryNearby: (store, pdNo, signal) =>
       load().then((repo) => repo.queryNearby(store, pdNo, signal)),
+    queryByCategory: (store, ctgrNo, signal) =>
+      load().then((repo) => repo.queryByCategory(store, ctgrNo, signal)),
+  };
+}
+
+// Category recovery list (RFC §3a). Same lazy-chunk discipline as the two above: the parser and the
+// adapter ride a tap-time chunk, so a shopper who never misses a search never downloads them. DEV uses
+// a fixed 13-node fixture so the recovery flow is walkable without a live /api server.
+export function createCategoryRepository(): CategoryPort {
+  if (!import.meta.env.PROD) return createMockCategoryRepository();
+  let repository: Promise<CategoryPort> | null = null;
+  const load = () => {
+    repository ??= import('./daisomall/categoryRepository')
+      .then((module) => module.createDaisoCategoryRepository({ fetchImpl: diagnosticFetch }))
+      .catch((error) => {
+        repository = null;
+        throw error;
+      });
+    return repository;
+  };
+  return {
+    list: () => load().then((repo) => repo.list()),
   };
 }
 

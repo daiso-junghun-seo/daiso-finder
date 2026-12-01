@@ -123,6 +123,12 @@ const TEXT: CopyDict = {
   ALT_ERROR_STAFF: 'Ажилтнаас асууна уу.',
   ALT_STORE_CARD_IN_STOCK: 'Нөөцтэй',
   ALT_STORE_CARD_CLOSED: 'Өнөөдөр хаалттай',
+  CATEGORY_ENTRY_BUTTON: 'Ангилалаар хайх',
+  CATEGORY_LIST_TITLE: 'Ямар төрлийн зүйл хайж байна вэ?',
+  CATEGORY_LIST_EMPTY: 'Одоогоор харуулах ангилал байхгүй.',
+  CATEGORY_LIST_ERROR: 'Ангилал ачаалж чадсангүй.',
+  CATEGORY_RESULTS_EMPTY: 'Энэ ангиллын бүтээгдэхүүн энэ дэлгүүрт байхгүй байна.',
+  CATEGORY_RESULTS_OTHER: 'Бусад ангилал үзэх',
 };
 
 const TEMPLATES: CopyTemplates = {

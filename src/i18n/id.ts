@@ -119,6 +119,12 @@ const TEXT: CopyDict = {
   ALT_ERROR_STAFF: 'Tanyakan kepada staf.',
   ALT_STORE_CARD_IN_STOCK: 'Tersedia',
   ALT_STORE_CARD_CLOSED: 'Tutup hari ini',
+  CATEGORY_ENTRY_BUTTON: 'Cari berdasarkan kategori',
+  CATEGORY_LIST_TITLE: 'Mau cari jenis apa?',
+  CATEGORY_LIST_EMPTY: 'Belum ada kategori untuk ditampilkan.',
+  CATEGORY_LIST_ERROR: 'Gagal memuat kategori.',
+  CATEGORY_RESULTS_EMPTY: 'Tidak ada produk kategori ini di toko ini.',
+  CATEGORY_RESULTS_OTHER: 'Lihat kategori lain',
 };
 
 const TEMPLATES: CopyTemplates = {

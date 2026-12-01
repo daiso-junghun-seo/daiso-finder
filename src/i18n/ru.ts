@@ -120,6 +120,12 @@ const TEXT: CopyDict = {
   ALT_ERROR_STAFF: 'Спросите сотрудника.',
   ALT_STORE_CARD_IN_STOCK: 'В наличии',
   ALT_STORE_CARD_CLOSED: 'Сегодня закрыто',
+  CATEGORY_ENTRY_BUTTON: 'Искать по категориям',
+  CATEGORY_LIST_TITLE: 'Какую категорию ищете?',
+  CATEGORY_LIST_EMPTY: 'Сейчас категорий нет.',
+  CATEGORY_LIST_ERROR: 'Не удалось загрузить категории.',
+  CATEGORY_RESULTS_EMPTY: 'В этой категории в магазине ничего нет.',
+  CATEGORY_RESULTS_OTHER: 'Другие категории',
 };
 
 const TEMPLATES: CopyTemplates = {

@@ -1,6 +1,6 @@
 # 실행 계획 — 카테고리 회복 경로 (Flow 1 no-match)
 
-상태: **S1 구현·검증 완료 / S2~S4는 Bible 결정 1건 대기.** owner가 RFC §7 권고(C 먼저)를 승인한 2026-11-30 기준 계획이며, 2026-12-01 S1 착수 중 **계획 오류 1건을 발견해 정정**했다(§2.0).
+상태: **S1~S4 구현·검증 완료, `CATEGORY_RECOVERY_LIVE = false`로 머지 대기(S5).** owner가 RFC §7 권고(C 먼저)를 승인한 2026-11-30 기준 계획이며, 2026-12-01 S1 착수 중 **계획 오류 1건을 발견해 정정**했다(§2.0). B1~B4는 2026-12-01 owner 승인(구현 반영), Bible Decision Log 기록만 남았다.
 
 근거: [`rfc-category-axis.md`](rfc-category-axis.md) §7 측정 · §B57-12 · `category-taxonomy-2026-11-27.json`.
 
@@ -24,10 +24,10 @@
 
 | # | 결정 | 없으면 | 상태 |
 |---|---|---|---|
-| B1 | **C 채택**: 카테고리 진입점을 Flow 1 no-match에만 둔다. 홈·Flow 3에는 두지 않는다 | S2 이후 전부 | **owner 승인(2026-11-30), Bible D-행 기록 대기** |
-| B2 | **D069 확장**: 카테고리 라벨은 앱 소유 번역이며, 매치 토큰 규칙은 결과 텍스트에 그대로 적용한다. 캠페인 노드는 번역·노출 제외 | S4 카피 | **대기** |
-| B3 | **빈/얇은 결과**: 0건이거나 3행 미만일 때 기존 `noMatch` 상태를 그대로 쓰는가, 전용 카피를 두는가 | S4 카피 | **대기** |
-| B4 | **결과 표면 소유**: 카테고리 결과(최대 3행, 이 매장 재고)를 Flow 3의 rows 표면에 태우는가, Flow 1 전용 결과 상태를 새로 두는가 | S4 전체 | **대기 — 이게 실제 병목** |
+| B1 | **C 채택**: 카테고리 진입점을 Flow 1 no-match에만 둔다. 홈·Flow 3에는 두지 않는다 | S2 이후 전부 | **owner 승인(2026-11-30) · 구현 완료** / Bible D-행 기록 대기 |
+| B2 | **D069 확장**: 카테고리 라벨은 앱 소유 번역이며, 매치 토큰 규칙은 결과 텍스트에 그대로 적용한다. 캠페인 노드는 번역·노출 제외 | S4 카피 | **owner 승인 · 구현 완료** |
+| B3 | **빈/얇은 결과**: 0건이거나 3행 미만일 때 기존 `noMatch` 계열 문장을 그대로 쓴다(7번째 top-level UiState를 만들지 않는다) | S4 카피 | **owner 승인 · 구현 완료** |
+| B4 | **② Flow 1 전용 결과 표면**을 신설한다. Flow 3 rows 표면("대신 찾은 상품")은 이유 프레임이 달라 재사용하지 않는다 | S4 전체 | **owner 승인 · 구현 완료** |
 | O1 | **캠페인 노드 제외 목록**(owner 확인): `상품권`·`국민득템` 제외(구현됨), `시즌/시리즈`는 유지 | — | 기본값 적용, 확인 대기 |
 
 B4가 새로 생긴 이유는 §2.0에 있다.
@@ -56,10 +56,10 @@ S1을 쓰기 전 코드를 확인한 결과, `AvailabilityAnswer`는 **상품 1�
 | # | 슬라이스 | 내용 | 종료 조건 | 상태 |
 |---|---|---|---|---|
 | **S1** | 서버 — 분류 목록 | `GET /api/categories`. `SearchGoods` 1회(`cntPerPage=1`) facet에서 L1 추출, 캠페인 노드 제외 | 13개 반환 · 벤더 실패는 502(빈 목록 아님) · 테스트 10건 | **완료(2026-12-01)** |
-| **S2** | 서버 — 카테고리 행 | `/api/alternatives`에 `ctgrNo` 추가(`keyword`와 택일). 기존 3행·dedupe·위치 규칙 불변 | 기존 alternatives 테스트 불변 · `ctgrNo` 경로 테스트 | B4 대기 |
-| **S3** | 클라이언트 — 포트 | `CategoryPort`(목록) + 기존 `AlternativeRepository`에 `ctgrNo` 항(queryByCategory). mock·fixture | 계약 테스트 · 쿼리 캐시 키 분리 | B4 대기 |
-| **S4** | UI — 진입·목록·결과 | no-match에 진입 1개 → L1 목록(뒤로 = no-match) → 결과 표면(B4 결정에 따름) | axe 0 · 13로케일 패리티 · 라벨 12로케일 | B1~B4 대기 |
-| **S5** | 게이트·발행 | 플래그 on, 전 게이트, 배포, 실기기 1회 | CI green · 커버리지 유지 | 대기 |
+| **S2** | 서버 — 카테고리 행 | `/api/alternatives`에 `ctgrNo` 추가(`keyword`와 택일). 기존 3행·dedupe·위치 규칙 불변 | 기존 alternatives 테스트 불변 · `ctgrNo` 경로 테스트 | **완료(2026-12-01)** — 27/27 |
+| **S3** | 클라이언트 — 포트 | `CategoryPort`(목록) + 기존 `AlternativeRepository`에 `ctgrNo` 항(queryByCategory). mock·fixture | 계약 테스트 · 쿼리 캐시 키 분리 | **완료(2026-12-01)** — 1h TTL 세션 캐시, 실패는 캐시 안 함 |
+| **S4** | UI — 진입·목록·결과 | no-match에 진입 1개 → L1 목록(뒤로 = no-match) → 결과 표면(B4 = 전용) | axe 0 · 13로케일 패리티 · 라벨 12로케일 | **완료(2026-12-01)** — axe 8/8(4상태×2테마) |
+| **S5** | 게이트·발행 | 플래그 on, 전 게이트, 배포, 실기기 1회 | CI green · 커버리지 유지 | **게이트 green · 플래그 on 대기** |
 
 ---
 
@@ -73,6 +73,45 @@ S1을 쓰기 전 코드를 확인한 결과, `AvailabilityAnswer`는 **상품 1�
 | `scripts/dev-proxy.mjs` | 핸들러 테이블에 `/api/categories` 추가. **`loadHandler`가 이제 `{GET, POST}`를 반환**하고 `handleApi`가 메서드로 디스패치(GET은 본문을 읽지 않음) |
 
 **라이브 검증(2026-12-01, 로컬 프록시 → 벤더)**: `GET /api/categories` → **13개**, `POST /api/search` 정상(candidates 10). 노드 수는 11-27 캡처와 동일하지만 **count는 움직인다**(뷰티/위생 5,086→5,091, 식품 1,606→1,593). → count를 앱에 상수로 굳히지 않는다.
+
+---
+
+## 4.1 S2~S4 구현 기록 (완료분, 2026-12-01)
+
+| 파일 | 변경 |
+|---|---|
+| `functions/api/alternatives.ts` | `ctgrNo` XOR `keyword`. 형식은 `^CTGR_\d{5,6}$`, 둘 다 오면 400, 형식 오류 400, 문자열 아님 400. 검색 호출만 `exhCtgrNo`로 바뀌고 매장 필터·재고 배치·3행·위치 규칙은 그대로 |
+| `functions/api/alternatives.test.ts` | 4건 추가 → 27/27 |
+| `src/domain/ports.ts` · `types.ts` | `CategoryPort`, `CategoryNode`, `AlternativeRepository.queryByCategory` |
+| `src/adapters/daisomall/categoryRepository.ts` | `/api/categories` 화이트리스트 파싱, 1h 세션 캐시, 실패는 캐시 안 함 |
+| `src/adapters/daisomall/alternativeRepository.ts` | `queryByCategory` — `ctgrNo` 본문으로 같은 경로 |
+| `src/adapters/composition.ts` | PROD 지연 청크 2개(`createCategoryRepository`, `queryByCategory`), DEV는 mock |
+| `src/adapters/mock/categoryFixtures.ts` · `mock/categoryRepository.ts` | 13노드 고정 + `?cat=default|empty|failed` |
+| `src/ui/availability/CategoryEntry.ts` | `CATEGORY_RECOVERY_LIVE = false` + `categoryEntryAvailable`(empty·비스캔만) |
+| `src/ui/availability/CategoryRecovery.tsx` | 목록 → 이 매장 행. loading/error/empty, live region, 헤딩 포커스, 뒤로 |
+| `src/ui/availability/CategoryStandIns.tsx` | 청크 로딩·임포트 실패 스탠드인(카드 프레임 유지) |
+| `src/i18n/category-labels.ts` | 13코드 × 12로케일, 미지 코드는 `nameKo` 폴백 |
+| `src/ui/copy.ts`, `en.ts`, 10개 로케일 | 카테고리 카피 6키(총 12로케일 패리티) |
+| `src/ui/AnswerCard.tsx` · `availability/AnswerBody.tsx` · `AvailabilitySurface.tsx` | 진입 버튼 + `categoryButtonRef` 포커스 복귀, 표면 상태(`categoryOpen`), 청크 워밍, 헤더 뒤로 |
+| `scripts/dev-proxy.mjs` (S1) | GET/POST 메서드 디스패치 — GET은 본문을 읽지 않는다 |
+
+**계획과 달라진 점(사실 기록)**:
+- `src/infra/query-cache.test.ts`의 `keyword`/`ctgrNo` 키 분리는 **하지 않았다** — 카테고리 행은 Flow 1 쿼리 러너가 아니라 `/api/alternatives` 어댑터를 직접 타므로 공유 캐시 키 자체가 없다.
+- `src/i18n/locale.test.ts` 13로케일 패리티는 기존 키 패리티 테스트가 새 6키를 자동으로 덮고, 라벨은 `category-labels.test.ts`(4건)가 12로케일 전수 확인한다.
+- E2E가 머지 상태(`LIVE=false`)로는 표면에 닿을 수 없어 **DEV 전용 `?category=1` 오버라이드**를 넣었다. `import.meta.env.DEV` 게이트 안에만 있고 프로덕션 빌드는 URL을 읽지 않는다. axe 4상태×2테마가 이 경로를 쓴다.
+
+---
+
+## 4.2 게이트 결과 (2026-12-01)
+
+| 게이트 | 결과 |
+|---|---|
+| `npx tsc -b` | clean |
+| `npx biome check` | 246 files clean |
+| `npx vitest run` | **1104/1104**, 99 files |
+| `npx vitest run --coverage` | 임계값 통과(전역 st 94.69 / br 88.07 / fn 94.11 / ln 96.68) |
+| `npm run build` | 엔트리 **193.00 kB / gzip 60.36 kB**(예산 220/72). `CategoryRecovery` 청크 7.61 kB, `categoryRepository` 0.97 kB |
+| `npx playwright test` | **102 passed** (axe 카테고리 8건 포함) |
 
 ---
 
@@ -93,17 +132,19 @@ S1을 쓰기 전 코드를 확인한 결과, `AvailabilityAnswer`는 **상품 1�
 
 ## 6. 검증
 
-**단위·계약**
-- `functions/api/categories.test.ts` — 완료(10건)
-- `functions/api/alternatives.test.ts` — `ctgrNo` 경로 + 기존 케이스 불변
-- `src/adapters/daisomall/categoryRepository.test.ts` — 화이트리스트 파싱
-- `src/infra/query-cache.test.ts` — `keyword`/`ctgrNo` 키 분리
-- `src/i18n/locale.test.ts` — 13로케일 패리티
-- `src/ui/availability/CategoryEntry.test.ts` — `CATEGORY_RECOVERY_LIVE`가 false로 머지됨을 고정
+**단위·계약** (모두 완료)
+- `functions/api/categories.test.ts` — 10건
+- `functions/api/alternatives.test.ts` — `ctgrNo` 4건 추가, 27/27
+- `src/adapters/daisomall/categoryRepository.test.ts` — 화이트리스트 파싱·TTL·실패 비캐시 (7건)
+- `src/adapters/daisomall/alternativeRepository.test.ts` — `queryByCategory` 3건(본문 코드, 전량 미게시는 실패, 빈 카테고리는 빈 목록)
+- `src/adapters/composition.category-chunk.test.ts` · `mock/categoryRepository.test.ts` — 지연 청크 계약·fixture
+- `src/ui/availability/CategoryRecovery.test.tsx`(7) · `CategoryStandIns.test.tsx`(2) · `CategoryEntry.test.ts` — 표면·스탠드인·`LIVE=false` 고정
+- `src/i18n/category-labels.test.ts` — 13코드 × 12로케일, 미지 코드 폴백 4건
+- `src/ui/AvailabilitySurface.category.test.tsx` — 실제 표면 배선 3건(진입→목록→행→뒤로, 스캔 제외, 새 조회 시 닫힘)
 
-**E2E·접근성**: `?scenario=empty` → 진입 → 목록 → 결과 · 목록 axe 0 × 2테마 · 0건과 장애가 다른 화면으로 끝나는지
+**E2E·접근성**: `?scenario=empty&category=1` → 진입 → 목록 → 결과. axe 카테고리 4상태(목록·행·목록 빈·목록 장애) × light/dark = **8/8 통과**. 0건과 장애가 다른 화면으로 끝나는 것은 단위 테스트가 고정한다.
 
-**게이트**: `tsc` · `biome` · `vitest` · `build` · Playwright 전량. 커버리지 임계값 유지. 엔트리 220 kB/gzip 72 kB(라벨 지연 분할).
+**게이트**: `tsc` · `biome` · `vitest` · `build` · Playwright 전량 green(§4.2). 커버리지 임계값 유지. 엔트리 193.00 kB/gzip 60.36 kB.
 
 ---
 
@@ -132,20 +173,21 @@ S1을 쓰기 전 코드를 확인한 결과, `AvailabilityAnswer`는 **상품 1�
 | 슬라이스 | 집중 기준 |
 |---|---|
 | S1 | 2시간 — **완료** |
-| S2 | 2시간 |
-| S3 | 3시간 |
-| S4 | **1–2일** (새 결과 표면 + 13×12 라벨 + 카피) |
-| S5 | 2시간 |
+| S2 | 2시간 — **완료** |
+| S3 | 3시간 — **완료** |
+| S4 | **1–2일** (새 결과 표면 + 13×12 라벨 + 카피) — **완료** |
+| S5 | 2시간 — 게이트 완료, 플래그 on·배포·실기기 대기 |
 | **합계** | **약 2.5–3일** (당초 1.5일 → 결과 표면 발견으로 증가) |
 
 ---
 
 ## 10. 다음 클릭
 
-1. **B4 결정**(owner/Bible): 카테고리 결과를 ①Flow 3의 rows 표면 재사용, ②Flow 1 전용 목록 상태 신설, ③보류(A로 흡수) 중 무엇으로.
-2. **B2·B3** 카피 결정, **O1** 확인.
-3. **앱**: S2 → S3 → S4 → S5.
+1. **B1~B4 Bible Decision Log 기록**(owner 승인은 2026-12-01 완료, 문서 북키핑만 남음).
+2. **O1 확인**: `상품권`·`국민득템` 제외(구현됨), `시즌/시리즈` 유지 — 한 단어 확인.
+3. **S5**: 실기기에서 `?category=1` 대신 실제 no-match로 진입 확인 → `CATEGORY_RECOVERY_LIVE = true` → 배포. 롤백은 상수 1줄.
+4. 남은 대기열: 실매장 검증, 12로케일 원어민 검토(카테고리 라벨 13×12 포함).
 
 ---
 
-*이 계획은 앱 저장소의 실행 계획이며, 제품 결정을 대신하지 않는다. B4 없이는 S4를 시작하지 않는다.*
+*이 계획은 앱 저장소의 실행 계획이며, 제품 결정을 대신하지 않는다.*

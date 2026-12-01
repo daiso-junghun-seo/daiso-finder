@@ -107,6 +107,42 @@ const alternativeStates = [
   },
 ];
 
+const categoryStates = [
+  {
+    name: 'category-list',
+    url: '/?scenario=empty&category=1',
+    signature: '어떤 종류를 찾으세요?',
+    open: async (page: Page) => {
+      await page.getByRole('button', { name: '카테고리로 찾기' }).click();
+    },
+  },
+  {
+    name: 'category-rows',
+    url: '/?scenario=empty&category=1',
+    signature: '리빙 밀폐용기 1.4L',
+    open: async (page: Page) => {
+      await page.getByRole('button', { name: '카테고리로 찾기' }).click();
+      await page.getByRole('button', { name: '수납/정리' }).click();
+    },
+  },
+  {
+    name: 'category-list-empty',
+    url: '/?scenario=empty&category=1&cat=empty',
+    signature: '지금은 보여드릴 카테고리가 없어요.',
+    open: async (page: Page) => {
+      await page.getByRole('button', { name: '카테고리로 찾기' }).click();
+    },
+  },
+  {
+    name: 'category-list-error',
+    url: '/?scenario=empty&category=1&cat=failed',
+    signature: '카테고리를 불러오지 못했어요.',
+    open: async (page: Page) => {
+      await page.getByRole('button', { name: '카테고리로 찾기' }).click();
+    },
+  },
+];
+
 for (const scheme of schemes) {
   for (const { name, url, signature } of states) {
     test(`state "${name}" has no serious or critical axe violations (${scheme})`, async ({
@@ -205,6 +241,41 @@ for (const scheme of schemes) {
               .map(
                 (node) =>
                   `${node.target.join(' ')}${node.failureSummary ? ` — ${node.failureSummary.split('\n').at(-1)?.trim()}` : ''}`,
+              )
+              .join(', ')})`,
+        ),
+      ).toEqual([]);
+    });
+  }
+
+  for (const { name, url, signature, open } of categoryStates) {
+    test(`category recovery "${name}" has no serious or critical axe violations (${scheme})`, async ({
+      page,
+    }) => {
+      await emulateScanScheme(page, scheme);
+      await page.addInitScript(() => {
+        localStorage.setItem(
+          'daiso.storeContext',
+          JSON.stringify({ strCd: '001', strNm: '명동역점' }),
+        );
+      });
+      await page.goto(url);
+      await open(page);
+      await expect(page.locator('main')).toContainText(signature);
+
+      const results = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      const blocking = results.violations.filter(
+        (violation) => violation.impact === 'serious' || violation.impact === 'critical',
+      );
+      expect(
+        blocking.map(
+          (violation) =>
+            `${violation.id}: ${violation.help} (${violation.nodes.length} nodes: ${violation.nodes
+              .map(
+                (node) =>
+                  `${node.target.join(' ')}${node.failureSummary ? ` ? ${violation.failureSummary.split('\n').at(-1)?.trim()}` : ''}`,
               )
               .join(', ')})`,
         ),

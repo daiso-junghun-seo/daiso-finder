@@ -25,6 +25,8 @@ export function AnswerCard({
   navigateButtonRef,
   onSeeAlternatives,
   alternativesButtonRef,
+  onFindByCategory,
+  categoryButtonRef,
   cardRef,
 }: {
   ui: NonDefaultUiState;
@@ -55,6 +57,12 @@ export function AnswerCard({
   onSeeAlternatives?: () => void;
   // Back-from-Flow-3 focus target: the 대안 보기 CTA that opened the flow.
   alternativesButtonRef?: Ref<HTMLButtonElement>;
+  // Category recovery (B1): offered ONLY on the loud non-Korean no-match. The category list is the
+  // dead end's exit, not a second way to browse; the surface passes this only when the merge flag is
+  // on and the search was typed.
+  onFindByCategory?: () => void;
+  // Back-from-category focus target: the 카테고리로 찾기 button that opened the surface.
+  categoryButtonRef?: Ref<HTMLButtonElement>;
   // Retry-focus target (decision 6): the surface root is focusable (tabIndex -1) so focus never falls
   // to <body> when the retry button unmounts on the Loading swap.
   cardRef?: Ref<HTMLDivElement>;
@@ -73,6 +81,8 @@ export function AnswerCard({
         navigateButtonRef,
         onSeeAlternatives,
         alternativesButtonRef,
+        onFindByCategory,
+        categoryButtonRef,
       )}
     </GlassSurface>
   );
@@ -90,6 +100,8 @@ function renderBody(
   navigateButtonRef?: Ref<HTMLButtonElement>,
   onSeeAlternatives?: () => void,
   alternativesButtonRef?: Ref<HTMLButtonElement>,
+  onFindByCategory?: () => void,
+  categoryButtonRef?: Ref<HTMLButtonElement>,
 ) {
   // One destructure instead of 20 imports: every bare copy name below resolves through the
   // active locale table, so no call site changes when a string gains a language. Sub-renders
@@ -134,6 +146,18 @@ function renderBody(
           <button type="button" className="text-label cta--primary" onClick={onScan}>
             {SCAN_BUTTON_LABEL}
           </button>
+          {/* B1: the only exit from this dead end. Deliberately secondary — the primary action is
+              still to try the scan; this is for a shopper whose term the catalog does not index. */}
+          {onFindByCategory && (
+            <button
+              type="button"
+              className="text-label"
+              ref={categoryButtonRef}
+              onClick={onFindByCategory}
+            >
+              {strings(locale).CATEGORY_ENTRY_BUTTON}
+            </button>
+          )}
         </div>
       );
     case 'candidates':

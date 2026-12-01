@@ -46,5 +46,16 @@ export function createMockAlternativeRepository(
       if (scenario === 'bSlow') await delay(ALT_SCENARIO_LATENCY_MS, signal);
       return mockNearbyRows;
     },
+    // Category recovery reuses the Group A rows in the dev double: the two paths differ in term and
+    // framing, not in shape.
+    async queryByCategory(_store, _ctgrNo, signal): Promise<SimilarAlternative[]> {
+      if (scenario === 'aFailed' || scenario === 'bothFailed') {
+        await delay(ALT_SCENARIO_LATENCY_MS, signal);
+        throw fail();
+      }
+      if (scenario === 'aEmpty' || scenario === 'bothEmpty') return [];
+      if (scenario === 'slow') await delay(ALT_SCENARIO_LATENCY_MS, signal);
+      return mockSimilarRows;
+    },
   };
 }

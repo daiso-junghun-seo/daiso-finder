@@ -23,6 +23,8 @@ export function AnswerBody({
   navigateButtonRef,
   onSeeAlternatives,
   alternativesButtonRef,
+  onFindByCategory,
+  categoryButtonRef,
 }: {
   ui: AnswerUiState;
   announcement: string;
@@ -36,6 +38,8 @@ export function AnswerBody({
   navigateButtonRef?: Ref<HTMLButtonElement>;
   onSeeAlternatives?: () => void;
   alternativesButtonRef?: Ref<HTMLButtonElement>;
+  onFindByCategory?: () => void;
+  categoryButtonRef?: Ref<HTMLButtonElement>;
 }) {
   return (
     <>
@@ -53,6 +57,8 @@ export function AnswerBody({
         navigateButtonRef={navigateButtonRef}
         onSeeAlternatives={onSeeAlternatives}
         alternativesButtonRef={alternativesButtonRef}
+        onFindByCategory={onFindByCategory}
+        categoryButtonRef={categoryButtonRef}
       />
     </>
   );

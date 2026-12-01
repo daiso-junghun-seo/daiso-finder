@@ -403,3 +403,11 @@ export function altClosingLabel(closingTime: string): string | null {
 export function altMapLinkLabel(address: string): string {
   return `${address} — open in maps`;
 }
+
+// Category recovery (Flow 1 no-match): app-owned labels and guidance (D069 extension).
+export const CATEGORY_ENTRY_BUTTON = 'Browse by category';
+export const CATEGORY_LIST_TITLE = 'What kind of item?';
+export const CATEGORY_LIST_EMPTY = 'No categories to show right now.';
+export const CATEGORY_LIST_ERROR = "Couldn't load categories.";
+export const CATEGORY_RESULTS_EMPTY = 'Nothing in this category is at this store right now.';
+export const CATEGORY_RESULTS_OTHER = 'See other categories';

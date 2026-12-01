@@ -121,6 +121,12 @@ const TEXT: CopyDict = {
   ALT_ERROR_STAFF: 'Vui lòng hỏi nhân viên.',
   ALT_STORE_CARD_IN_STOCK: 'Còn hàng',
   ALT_STORE_CARD_CLOSED: 'Hôm nay đóng cửa',
+  CATEGORY_ENTRY_BUTTON: 'Tìm theo danh mục',
+  CATEGORY_LIST_TITLE: 'Bạn muốn tìm loại nào?',
+  CATEGORY_LIST_EMPTY: 'Hiện chưa có danh mục để hiển thị.',
+  CATEGORY_LIST_ERROR: 'Không tải được danh mục.',
+  CATEGORY_RESULTS_EMPTY: 'Không có sản phẩm nào của danh mục này ở cửa hàng này.',
+  CATEGORY_RESULTS_OTHER: 'Xem danh mục khác',
 };
 
 const TEMPLATES: CopyTemplates = {

@@ -125,6 +125,12 @@ const TEXT: CopyDict = {
   ALT_ERROR_STAFF: 'Demandez au personnel.',
   ALT_STORE_CARD_IN_STOCK: 'En stock',
   ALT_STORE_CARD_CLOSED: "Fermé aujourd'hui",
+  CATEGORY_ENTRY_BUTTON: 'Parcourir par catégorie',
+  CATEGORY_LIST_TITLE: "Quel type d'article ?",
+  CATEGORY_LIST_EMPTY: 'Aucune catégorie à afficher.',
+  CATEGORY_LIST_ERROR: 'Impossible de charger les catégories.',
+  CATEGORY_RESULTS_EMPTY: 'Rien de cette catégorie dans ce magasin.',
+  CATEGORY_RESULTS_OTHER: "Voir d'autres catégories",
 };
 
 const TEMPLATES: CopyTemplates = {

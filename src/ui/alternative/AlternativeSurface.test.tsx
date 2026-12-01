@@ -66,13 +66,18 @@ function repoReturning(
   similar: () => Promise<SimilarAlternative[]> = async () => mockSimilarRows,
   nearby: () => Promise<NearbyAlternative[]> = async () => mockNearbyRows,
 ): AlternativeRepository {
-  return { querySimilar: vi.fn(similar), queryNearby: vi.fn(nearby) };
+  return {
+    querySimilar: vi.fn(similar),
+    queryNearby: vi.fn(nearby),
+    queryByCategory: vi.fn(similar),
+  };
 }
 
 function pendingRepo(): AlternativeRepository {
   return {
     querySimilar: vi.fn(() => new Promise<SimilarAlternative[]>(() => {})),
     queryNearby: vi.fn(() => new Promise<NearbyAlternative[]>(() => {})),
+    queryByCategory: vi.fn(() => new Promise<SimilarAlternative[]>(() => {})),
   };
 }
 
@@ -80,6 +85,7 @@ function failingRepo(): AlternativeRepository {
   return {
     querySimilar: vi.fn(() => Promise.reject(new Error('similar failed'))),
     queryNearby: vi.fn(() => Promise.reject(new Error('nearby failed'))),
+    queryByCategory: vi.fn(() => Promise.reject(new Error('category failed'))),
   };
 }
 
@@ -174,7 +180,11 @@ test('the first answer renders while the second group is still pending (no barri
   });
   renderSurface(
     { entry: entry({ issued: { similar: true, nearby: true } }) },
-    { querySimilar: vi.fn(async () => mockSimilarRows), queryNearby: vi.fn(() => nearby) },
+    {
+      querySimilar: vi.fn(async () => mockSimilarRows),
+      queryNearby: vi.fn(() => nearby),
+      queryByCategory: vi.fn(async () => mockSimilarRows),
+    },
   );
   expect(
     await screen.findByRole('button', {
@@ -228,6 +238,7 @@ test('a failed Group A is the Error state, and its retry starts a fresh query', 
   const repository: AlternativeRepository = {
     querySimilar: vi.fn(() => Promise.reject(new Error('dead'))),
     queryNearby: vi.fn(),
+    queryByCategory: vi.fn(),
   };
   renderSurface({}, repository);
   await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(ALT_ERROR_BODY));
@@ -336,6 +347,7 @@ test('a mixed answer keeps a failed slot inside its group: failure sentence, no 
       return mockSimilarRows;
     }),
     queryNearby: vi.fn(async () => mockNearbyRows),
+    queryByCategory: vi.fn(async () => mockSimilarRows),
   };
   renderSurface({ entry: entry({ issued: { similar: true, nearby: true } }) }, repository);
 
@@ -374,6 +386,7 @@ test('an app resume refreshes in the background and the rows never blank out', a
       return calls === 1 ? mockSimilarRows : [SIMILAR_FIRST];
     }),
     queryNearby: vi.fn(),
+    queryByCategory: vi.fn(),
   };
   renderSurface({}, repository);
   await screen.findByRole('button', {

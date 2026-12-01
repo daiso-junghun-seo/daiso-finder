@@ -71,6 +71,16 @@ export interface NearbyAlternative {
   qtyUpperBound: number;
 }
 
+// A level-1 product category offered from Flow 1's no-match recovery. `count` is the vendor's facet
+// count for the node and MOVES day to day (measured 2026-11-27 → 12-01), so it is data, not a
+// constant. `nameKo` is source text: labels are translated app-side (D069 extension), but any Korean
+// name that reaches a result row stays Korean.
+export interface CategoryNode {
+  code: string; // vendor code, e.g. "CTGR_00074" — opaque, never translated
+  nameKo: string; // e.g. "수납/정리"
+  count: number;
+}
+
 // A literal multi-candidate match surfaced before an answer exists (search returned several products for
 // the query). Not an AvailabilityAnswer kind — candidates are pre-answer; picking one re-queries for the
 // actual answer.

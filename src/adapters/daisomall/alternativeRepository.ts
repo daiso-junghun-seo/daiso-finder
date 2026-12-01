@@ -48,5 +48,22 @@ export function createDaisoAlternativeRepository(
       // Deliberately unreachable: NEARBY_LIVE is false and the entry matrix withholds the slot.
       throw new Error('nearby live is withheld until the data questions close (§B50-2)');
     },
+
+    // Category recovery (RFC §3a). Same rows contract as Group A — the difference is only the term
+    // and the fact that no product failed, so the surface must not claim "instead of this one".
+    async queryByCategory(store, ctgrNo, signal): Promise<SimilarAlternative[]> {
+      const res = await fetchImpl('/api/alternatives', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ strCd: store.strCd, ctgrNo }),
+        signal,
+      });
+      if (!res.ok) throw new Error(`alternatives ${res.status}`);
+      const parsed = parseRawAlternatives(await res.json());
+      if (parsed.rows.length === 0 && parsed.omitted > 0) {
+        throw new Error('category rows: candidates found but none publishable');
+      }
+      return parsed.rows;
+    },
   };
 }
