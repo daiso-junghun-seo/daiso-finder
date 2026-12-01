@@ -35,13 +35,26 @@ export const PATHS = {
   dispInfo: '/pdo/selIntPdStDispInfo',
 } as const;
 
-export function searchGoodsUrl(wwwBase: string, keyword: string): string {
+export interface SearchGoodsOptions {
+  // Category filter. The code must come from the product facet (category-taxonomy-*.json), never from
+  // the /ds/ctgr exhibition menu: the two trees disagree on meaning for the same code (RFC §2.1).
+  ctgrNo?: string;
+  pageNum?: number;
+  cntPerPage?: number;
+}
+
+export function searchGoodsUrl(
+  wwwBase: string,
+  keyword: string,
+  opts: SearchGoodsOptions = {},
+): string {
   const q = new URLSearchParams({
     searchTerm: keyword,
-    pageNum: '1',
-    cntPerPage: '30',
+    pageNum: String(opts.pageNum ?? 1),
+    cntPerPage: String(opts.cntPerPage ?? 30),
     mallId: 'MALL_MAIN',
   });
+  if (opts.ctgrNo) q.set('exhCtgrNo', opts.ctgrNo);
   return `${wwwBase}/ssn/search/SearchGoods?${q.toString()}`;
 }
 

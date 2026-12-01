@@ -115,13 +115,16 @@ async function loadHandler(entry) {
   });
   const code = out.outputFiles[0].text;
   const mod = await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`);
-  return mod.onRequestPost;
+  // Pages Functions route by exported name; the proxy did the same thing for POST only. GET is the
+  // right verb for the read-only category list (a cacheable collection), so both are exposed.
+  return { GET: mod.onRequestGet, POST: mod.onRequestPost };
 }
 
 async function buildHandlers() {
   return {
     '/api/alternatives': await loadHandler('functions/api/alternatives.ts'),
     '/api/availability': await loadHandler('functions/api/availability.ts'),
+    '/api/categories': await loadHandler('functions/api/categories.ts'),
     '/api/search': await loadHandler('functions/api/search.ts'),
     '/api/stores': await loadHandler('functions/api/stores.ts'),
   };
@@ -189,20 +192,22 @@ async function handleApi(req, res, url, handlers, env) {
     res.end();
     return;
   }
-  const handler = handlers[url.pathname];
-  if (!handler) {
+  const route = handlers[url.pathname];
+  if (!route) {
     res.writeHead(404, { 'content-type': 'application/json' });
     res.end(JSON.stringify({ error: 'not_found' }));
     return;
   }
-  if (req.method !== 'POST') {
+  const handler = req.method === 'GET' ? route.GET : req.method === 'POST' ? route.POST : undefined;
+  if (!handler) {
     res.writeHead(405, { 'content-type': 'application/json' });
     res.end(JSON.stringify({ error: 'method_not_allowed' }));
     return;
   }
   const chunks = [];
   let size = 0;
-  for await (const c of req) {
+  // A GET has no body to read; only POST bodies are size-capped and buffered.
+  for await (const c of req.method === 'POST' ? req : []) {
     size += c.length;
     if (size > MAX_BODY_BYTES) {
       res.writeHead(413, { 'content-type': 'application/json', connection: 'close' });
@@ -213,9 +218,9 @@ async function handleApi(req, res, url, handlers, env) {
     chunks.push(c);
   }
   const request = new Request(`http://${HOST}${url.pathname}`, {
-    method: 'POST',
+    method: req.method,
     headers: { 'content-type': 'application/json' },
-    body: Buffer.concat(chunks),
+    ...(req.method === 'POST' ? { body: Buffer.concat(chunks) } : {}),
   });
   let response;
   try {
