@@ -1,11 +1,12 @@
-import { categoryEntryAvailable } from './CategoryEntry';
+import { CATEGORY_RECOVERY_LIVE, categoryEntryAvailable } from './CategoryEntry';
 
 const empty = { state: 'empty' as const, query: 'towel', suggestions: [] };
 
-test('the merge gate is off: the surface ships dark until a device check', () => {
-  // Same discipline as NEARBY_LIVE. If this test fails, someone turned the entry on without the
-  // post-merge check the plan requires — that is a decision, not a refactor.
-  expect(categoryEntryAvailable({ state: empty })).toBe(false);
+test('the shipped flag is on — flipped 2026-12-02, rollback stays one line', () => {
+  // If this test fails, someone changed the shipped flag. That is a decision, not a refactor — record
+  // it in the deploy notes (§B57-13/§B57-16).
+  expect(CATEGORY_RECOVERY_LIVE).toBe(true);
+  expect(categoryEntryAvailable({ state: empty })).toBe(true);
 });
 
 test('when live, it is offered on a typed no-match and nowhere else', () => {
