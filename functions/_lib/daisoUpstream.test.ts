@@ -54,5 +54,6 @@ test('PATHS pins the observed fapi endpoints', () => {
     selStr: '/ms/msg/selStr',
     pkupStck: '/pd/pdh/selStrPkupStck',
     dispInfo: '/pdo/selIntPdStDispInfo',
+    related: '/ds/recommend/dtlwith',
   });
 });

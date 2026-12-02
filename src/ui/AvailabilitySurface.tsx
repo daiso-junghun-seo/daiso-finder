@@ -213,6 +213,11 @@ export function AvailabilitySurface() {
     CATEGORY_RECOVERY_LIVE ||
     (import.meta.env.DEV && new URLSearchParams(window.location.search).get('category') === '1');
   const categoryEntryShown = categoryEntryAvailable({ state: ui, live: categoryLive });
+
+  // Same idea for Flow 3's relation ranking: the shipped flag lives in the lazily loaded entry module,
+  // so this only carries the DEV/E2E override. A production build never reads the URL.
+  const relationOverride =
+    import.meta.env.DEV && new URLSearchParams(window.location.search).get('relation') === '1';
   useEffect(() => {
     if (!categoryEntryShown) return;
     void loadCategoryRecovery().catch(() => {});
@@ -395,7 +400,9 @@ export function AvailabilitySurface() {
     void loadAlternativeEntry()
       .then(({ alternativeEntryOf, devForceNearby }) => {
         if (lastSubmit.current !== captured.last) return;
-        const built = alternativeEntryOf(captured);
+        const built = alternativeEntryOf(
+          relationOverride ? { ...captured, relationLive: true } : captured,
+        );
         const scenario = import.meta.env.DEV ? currentDevAltScenario() : null;
         openAlternative(built ? devForceNearby(built, scenario) : null, 'flow1');
       })
@@ -409,7 +416,14 @@ export function AvailabilitySurface() {
     const captured = navigation;
     void loadAlternativeEntry()
       .then(({ alternativeEntryFromNavigation }) => {
-        openAlternative(alternativeEntryFromNavigation({ navigation: captured }), 'flow2');
+        openAlternative(
+          alternativeEntryFromNavigation(
+            relationOverride
+              ? { navigation: captured, relationLive: true }
+              : { navigation: captured },
+          ),
+          'flow2',
+        );
       })
       .catch(() => {});
   };

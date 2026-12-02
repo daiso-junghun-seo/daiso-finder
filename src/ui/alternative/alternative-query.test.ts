@@ -54,6 +54,7 @@ interface Repo {
   similarCalls: number;
   nearbyCalls: number;
   lastSimilarSignal?: AbortSignal;
+  lastSimilarTerm?: { keyword: string; excludePdNo?: string; relatedPdNo?: string };
 }
 
 function fakeRepo(
@@ -66,9 +67,10 @@ function fakeRepo(
     similarCalls: 0,
     nearbyCalls: 0,
     repo: {
-      async querySimilar(_store, _term, signal) {
+      async querySimilar(_store, term, signal) {
         state.similarCalls += 1;
         state.lastSimilarSignal = signal;
+        state.lastSimilarTerm = term;
         return handlers.similar ? handlers.similar(signal) : [SIMILAR];
       },
       async queryNearby(_store, _pdNo, signal) {
@@ -92,6 +94,17 @@ function deferred<T>() {
   });
   return { promise, resolve, reject };
 }
+
+test('the entry carries its identity and relation term into the Group A call', async () => {
+  const f = fakeRepo();
+  const entry: AlternativeEntry = { ...A_ONLY, relatedPdNo: '19987' };
+  await startAlternativeQuery(entry, { repo: f.repo, now: () => 1_000 }).promise;
+  expect(f.lastSimilarTerm).toEqual({
+    keyword: '밀폐용기',
+    excludePdNo: '19987',
+    relatedPdNo: '19987',
+  });
+});
 
 test('a production A-only entry never calls the nearby port', async () => {
   const f = fakeRepo();

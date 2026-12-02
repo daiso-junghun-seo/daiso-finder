@@ -14,6 +14,13 @@ import type { AlternativeEntry, IssuedSlots } from './alternative-types';
 
 export const NEARBY_LIVE = false;
 
+// Group A's ranking source. false = literal keyword re-search only (Bible §4/§9 as written).
+// true  = the vendor relation module leads when the entry carries a pdNo, with the keyword re-search
+// kept as the server-side fallback term. The flip is a Bible decision (§9 forbids a recommendation
+// service among this flow's dependencies) — see docs/notes/rfc-flow3-similarity.md. Rollback = this one
+// constant; the server answers both shapes and simply never receives `relatedPdNo` while it is false.
+export const FLOW3_RELATION_LIVE = false;
+
 // Interface §3: "similar-in-store leads by default; nearby leads only when this store cannot serve the
 // need at all (not carried; franchise)". 판매종료 withholds nearby entirely.
 const ENTRY_MATRIX: Record<AlternativeReason, { issued: IssuedSlots; lead: 'similar' | 'nearby' }> =
@@ -61,11 +68,13 @@ export function alternativeEntryOf({
   store,
   last,
   nearbyLive = NEARBY_LIVE,
+  relationLive = FLOW3_RELATION_LIVE,
 }: {
   ui: UiState;
   store: StoreContext | null;
   last: SubmittedQuery | null;
   nearbyLive?: boolean;
+  relationLive?: boolean;
 }): AlternativeEntry | null {
   if (store === null) return null;
   if (ui.state !== 'success' && ui.state !== 'partial') return null;
@@ -96,6 +105,7 @@ export function alternativeEntryOf({
     imageUrl: answer.imageUrl,
     price: 'price' in answer ? answer.price : undefined,
     keyword,
+    ...(relationLive && pdNo !== undefined && pdNo !== '' ? { relatedPdNo: pdNo } : {}),
     issued,
     lead: matrix.lead === 'nearby' && issued.nearby ? 'nearby' : 'similar',
     origin: 'flow1',
@@ -105,9 +115,11 @@ export function alternativeEntryOf({
 export function alternativeEntryFromNavigation({
   navigation,
   nearbyLive = NEARBY_LIVE,
+  relationLive = FLOW3_RELATION_LIVE,
 }: {
   navigation: NavigationEntry;
   nearbyLive?: boolean;
+  relationLive?: boolean;
 }): AlternativeEntry | null {
   const { answer, term, store } = navigation;
   const pdNo = answer.pdNo ?? (term.kind === 'pdNo' ? term.pdNo : undefined);
@@ -122,6 +134,7 @@ export function alternativeEntryFromNavigation({
     price: answer.price,
     // Flow 2 always re-searches by name for Group A (the exact pdNo would only return itself).
     keyword: answer.productName,
+    ...(relationLive && pdNo !== undefined && pdNo !== '' ? { relatedPdNo: pdNo } : {}),
     issued,
     lead: 'similar',
     origin: 'flow2',

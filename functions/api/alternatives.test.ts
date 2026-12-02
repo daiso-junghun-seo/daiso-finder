@@ -108,6 +108,7 @@ test('happy path: carryable docs only, exclude honored, stock batch by pdNo, ven
       },
     ],
     omitted: 0,
+    via: 'keyword',
   });
 
   const stock = calls.find((c) => c.url.includes('selStrPkupStck'));
@@ -231,6 +232,7 @@ test('a failed location call omits ONLY that row and never backfills from candid
   expect(await res.json()).toEqual({
     rows: [expect.objectContaining({ pdNo: '1' }), expect.objectContaining({ pdNo: '3' })],
     omitted: 1,
+    via: 'keyword',
   });
   const queried = calls
     .filter((c) => c.url.includes('selIntPdStDispInfo'))
@@ -254,7 +256,7 @@ test('empty display data means no location → row omitted; all omitted reports 
   ]);
   const res = await onRequestPost(req({ strCd: '10803', keyword: '밀폐용기' }));
   expect(res.status).toBe(200);
-  expect(await res.json()).toEqual({ rows: [], omitted: 2 });
+  expect(await res.json()).toEqual({ rows: [], omitted: 2, via: 'keyword' });
 });
 
 test('every picked location call failing is a 502 — “none” cannot be claimed from a failed read', async () => {
@@ -294,7 +296,7 @@ test('no in-stock candidates is a normal empty: rows=[] omitted=0, no location c
   ]);
   const res = await onRequestPost(req({ strCd: '10803', keyword: '밀폐용기' }));
   expect(res.status).toBe(200);
-  expect(await res.json()).toEqual({ rows: [], omitted: 0 });
+  expect(await res.json()).toEqual({ rows: [], omitted: 0, via: 'keyword' });
   expect(calls.some((c) => c.url.includes('selIntPdStDispInfo'))).toBe(false);
 });
 
@@ -305,14 +307,14 @@ test('a store that carries none of the candidates (missing batch rows) is a norm
     ['/pd/pdh/selStrPkupStck', stockOk([])],
   ]);
   const res = await onRequestPost(req({ strCd: '10803', keyword: '밀폐용기' }));
-  expect(await res.json()).toEqual({ rows: [], omitted: 0 });
+  expect(await res.json()).toEqual({ rows: [], omitted: 0, via: 'keyword' });
 });
 
 test('no search results short-circuits to empty without auth/stock work', async () => {
   const calls = route([['SearchGoods', searchOk([])]]);
   const res = await onRequestPost(req({ strCd: '10803', keyword: '없는상품' }));
   expect(res.status).toBe(200);
-  expect(await res.json()).toEqual({ rows: [], omitted: 0 });
+  expect(await res.json()).toEqual({ rows: [], omitted: 0, via: 'keyword' });
   expect(calls.filter((c) => c.url.includes('/auth/request'))).toHaveLength(1); // started, not awaited
   expect(calls.some((c) => c.url.includes('selStrPkupStck'))).toBe(false);
 });
@@ -421,5 +423,132 @@ test.each([
   });
   expect(res.status).toBe(400);
   expect(await res.json()).toEqual({ error: 'bad_request' });
+  expect(calls).toHaveLength(0);
+});
+
+// --- Relation path (RFC §4 O1): ranks from a product identity instead of a term. ---------------------
+
+const relationOk =
+  (docs: unknown[]): Handler =>
+  () =>
+    new Response(JSON.stringify({ message: null, data: docs }), { status: 200 });
+
+test('relation leads: the vendor order is kept, the anchor is excluded, and no keyword search runs', async () => {
+  const calls = route([
+    ['/auth/request', authOk],
+    ['/ds/recommend/dtlwith', relationOk([doc('7'), doc('8'), doc('9'), doc('1075034')])],
+    [
+      '/pd/pdh/selStrPkupStck',
+      stockOk([
+        { pdNo: '7', stck: '3' },
+        { pdNo: '8', stck: '1' },
+        { pdNo: '9', stck: '2' },
+        { pdNo: '1075034', stck: '5' },
+      ]),
+    ],
+    ['/pdo/selIntPdStDispInfo', locOk()],
+  ]);
+  const res = await onRequestPost(
+    req({ strCd: '11199', relatedPdNo: '1075034', keyword: '스킨팩' }),
+  );
+  const body = (await res.json()) as { rows: { pdNo: string }[]; omitted: number; via: string };
+  expect(body.via).toBe('relation');
+  expect(body.rows.map((r) => r.pdNo)).toEqual(['7', '8', '9']);
+  expect(body.omitted).toBe(0);
+  // The anchor never comes back as its own alternative, and the fallback term was not spent.
+  expect(calls.filter((c) => c.url.includes('SearchGoods'))).toHaveLength(0);
+  expect(calls.filter((c) => c.url.includes('/ds/recommend/dtlwith'))).toHaveLength(1);
+});
+
+test('relation gives nothing usable → the keyword term answers, and the answer says so', async () => {
+  const calls = route([
+    ['/auth/request', authOk],
+    ['/ds/recommend/dtlwith', relationOk([])],
+    ['SearchGoods', searchOk([doc('20'), doc('21')])],
+    [
+      '/pd/pdh/selStrPkupStck',
+      stockOk([
+        { pdNo: '20', stck: '1' },
+        { pdNo: '21', stck: '1' },
+      ]),
+    ],
+    ['/pdo/selIntPdStDispInfo', locOk()],
+  ]);
+  const res = await onRequestPost(
+    req({ strCd: '11199', relatedPdNo: '1075034', keyword: '스킨팩' }),
+  );
+  const body = (await res.json()) as { rows: { pdNo: string }[]; via: string };
+  expect(body.via).toBe('keyword');
+  expect(body.rows.map((r) => r.pdNo)).toEqual(['20', '21']);
+  expect(calls.filter((c) => c.url.includes('SearchGoods'))).toHaveLength(1);
+});
+
+test('relation fails and there is no fallback term: 502, never "there are none"', async () => {
+  route([
+    ['/auth/request', authOk],
+    ['/ds/recommend/dtlwith', () => new Response('nope', { status: 503 })],
+  ]);
+  const res = await onRequestPost(req({ strCd: '11199', relatedPdNo: '1075034' }));
+  expect(res.status).toBe(502);
+});
+
+test('relation ranks fine but nothing is in stock: that is an empty answer, not a fallback', async () => {
+  const calls = route([
+    ['/auth/request', authOk],
+    ['/ds/recommend/dtlwith', relationOk([doc('7'), doc('8')])],
+    ['/pd/pdh/selStrPkupStck', stockOk([])],
+  ]);
+  const res = await onRequestPost(
+    req({ strCd: '11199', relatedPdNo: '1075034', keyword: '스킨팩' }),
+  );
+  expect(await res.json()).toEqual({ rows: [], omitted: 0, via: 'relation' });
+  // The relation answered the question the shopper asked; swapping in a different ranking here would
+  // answer a different one at double cost.
+  expect(calls.filter((c) => c.url.includes('SearchGoods'))).toHaveLength(0);
+});
+
+test('relation honors excludePdNo and the store-carryability filter', async () => {
+  route([
+    ['/auth/request', authOk],
+    [
+      '/ds/recommend/dtlwith',
+      relationOk([doc('7'), doc('8', '둘째', { onlyOnlYn: 'Y' }), doc('9')]),
+    ],
+    [
+      '/pd/pdh/selStrPkupStck',
+      stockOk([
+        { pdNo: '7', stck: '1' },
+        { pdNo: '8', stck: '1' },
+        { pdNo: '9', stck: '1' },
+      ]),
+    ],
+    ['/pdo/selIntPdStDispInfo', locOk()],
+  ]);
+  const res = await onRequestPost(
+    req({ strCd: '11199', relatedPdNo: '1075034', excludePdNo: '7', keyword: '스킨팩' }),
+  );
+  const body = (await res.json()) as { rows: { pdNo: string }[]; via: string };
+  expect(body.via).toBe('relation');
+  expect(body.rows.map((r) => r.pdNo)).toEqual(['9']);
+});
+
+test.each([
+  ['non-string relatedPdNo', JSON.stringify({ strCd: '10803', relatedPdNo: 1075034 })],
+  [
+    'relatedPdNo with a category code',
+    JSON.stringify({ strCd: '10803', relatedPdNo: '1', ctgrNo: 'CTGR_00074' }),
+  ],
+  [
+    'space-only relatedPdNo without a keyword',
+    JSON.stringify({ strCd: '10803', relatedPdNo: '   ' }),
+  ],
+  ['oversized relatedPdNo', JSON.stringify({ strCd: '10803', relatedPdNo: 'x'.repeat(33) })],
+])('bad request: %s → 400 before any upstream call', async (_label, raw) => {
+  const calls = route([]);
+  const res = await onRequestPost({
+    request: new Request('http://x/api/alternatives', { method: 'POST', body: raw }),
+    env: ENV,
+  });
+  expect(res.status).toBe(400);
   expect(calls).toHaveLength(0);
 });

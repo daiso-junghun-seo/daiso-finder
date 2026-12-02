@@ -33,6 +33,10 @@ export const PATHS = {
   selStr: '/ms/msg/selStr',
   pkupStck: '/pd/pdh/selStrPkupStck',
   dispInfo: '/pdo/selIntPdStDispInfo',
+  // Vendor "related products" module (product detail page's 함께 보면 좋은 상품). Keyed by pdNo, no
+  // auth, deterministic (measured 2026-12-02: bluxId/exhCmptmtId/offset do not change the result).
+  // Adoption by Flow 3 is a Bible decision (Engineering §9) — see docs/notes/rfc-flow3-similarity.md.
+  related: '/ds/recommend/dtlwith',
 } as const;
 
 export interface SearchGoodsOptions {

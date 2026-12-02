@@ -82,6 +82,20 @@ async function querySlot<T>({
   }
 }
 
+// Group A's term. `relatedPdNo` (RFC §4 O1) ranks from the product identity; `keyword` stays as its
+// fallback term, and is the only term when the entry has no identity.
+function similarTerm(entry: AlternativeEntry): {
+  keyword: string;
+  excludePdNo?: string;
+  relatedPdNo?: string;
+} {
+  return {
+    keyword: entry.keyword,
+    ...(entry.pdNo ? { excludePdNo: entry.pdNo } : {}),
+    ...(entry.relatedPdNo ? { relatedPdNo: entry.relatedPdNo } : {}),
+  };
+}
+
 function querySimilarSlot(
   entry: AlternativeEntry,
   run: (signal: AbortSignal) => Promise<SimilarAlternative[]>,
@@ -175,12 +189,7 @@ export function startAlternativeQuery(
   const similarP = entry.issued.similar
     ? querySimilarSlot(
         entry,
-        (signal) =>
-          repo.querySimilar(
-            entry.store,
-            { keyword: entry.keyword, ...(entry.pdNo ? { excludePdNo: entry.pdNo } : {}) },
-            signal,
-          ),
+        (signal) => repo.querySimilar(entry.store, similarTerm(entry), signal),
         slotDeps,
       ).then((outcome) => land('similar', outcome))
     : Promise.resolve();
@@ -239,12 +248,7 @@ export async function refreshAlternative(
       if (kind === 'similar') {
         const outcome = await querySimilarSlot(
           entry,
-          (signal) =>
-            repo.querySimilar(
-              entry.store,
-              { keyword: entry.keyword, ...(entry.pdNo ? { excludePdNo: entry.pdNo } : {}) },
-              signal,
-            ),
+          (signal) => repo.querySimilar(entry.store, similarTerm(entry), signal),
           slotDeps,
         );
         if (outcome.result.status === 'failed') {
@@ -300,12 +304,7 @@ export function retryAlternativeSlot(
   if (kind === 'similar') {
     return querySimilarSlot(
       entry,
-      (signal) =>
-        repo.querySimilar(
-          entry.store,
-          { keyword: entry.keyword, ...(entry.pdNo ? { excludePdNo: entry.pdNo } : {}) },
-          signal,
-        ),
+      (signal) => repo.querySimilar(entry.store, similarTerm(entry), signal),
       slotDeps,
     );
   }

@@ -64,6 +64,17 @@ test('querySimilar omits excludePdNo when absent and forwards the abort signal',
   expect(calls[0]?.init.signal).toBe(controller.signal);
 });
 
+test('querySimilar forwards relatedPdNo alongside the keyword', async () => {
+  const { calls, fetchImpl } = fakeFetch({ rows: [], omitted: 0 });
+  const repo = createDaisoAlternativeRepository({ fetchImpl });
+  await repo.querySimilar(STORE, { keyword: '밀폐용기', relatedPdNo: '19987' });
+  expect(JSON.parse(calls[0]?.init.body ?? '{}')).toEqual({
+    strCd: '10803',
+    keyword: '밀폐용기',
+    relatedPdNo: '19987',
+  });
+});
+
 test('null imageUrl and extra whitespace are normalized; empty imageUrl is dropped', async () => {
   const { fetchImpl } = fakeFetch({
     rows: [

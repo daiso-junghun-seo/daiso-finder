@@ -41,9 +41,12 @@ interface RawSimilarRow {
 interface ReqBody {
   strCd?: string;
   keyword?: string;
-  // Exactly one of keyword / ctgrNo. ctgrNo is the category recovery path (RFC §3a): same pipeline,
-  // different term. The code must come from /api/categories, never from the /ds/ctgr menu (RFC §2.1).
+  // Exactly one of keyword / ctgrNo / relatedPdNo. ctgrNo is the category recovery path (RFC §3a):
+  // same pipeline, different term. The code must come from /api/categories, never from the /ds/ctgr
+  // menu (RFC §2.1). relatedPdNo is the vendor relation module (RFC §4 O1): it ranks from a product
+  // identity instead of a term, and keyword — when also present — is its fallback term.
   ctgrNo?: string;
+  relatedPdNo?: string;
   excludePdNo?: string;
 }
 
@@ -58,6 +61,8 @@ interface SearchDoc {
 }
 interface SearchGoodsPayload {
   resultSet?: { result?: Array<{ resultDocuments?: SearchDoc[] }> };
+  // Relation module payload only (bare array).
+  data?: SearchDoc[];
 }
 interface Candidate {
   pdNo: string;
@@ -68,6 +73,9 @@ interface Candidate {
 
 const MAX_ROWS = 3;
 const CATEGORY_CODE = /^CTGR_\d{5,6}$/;
+// Product numbers are numeric in the observed catalog, with B-prefixed variants. Bounded charset and
+// length before the value reaches a vendor URL/body.
+const PRODUCT_NO = /^[A-Za-z0-9]{1,32}$/;
 
 async function fetchSearchDocs(
   wwwBase: string,
@@ -79,17 +87,32 @@ async function fetchSearchDocs(
   return (await res.json()) as SearchGoodsPayload;
 }
 
+// Vendor relation module. No auth, no keyword: one pdNo in, up to RELATED_LIMIT docs out, in the
+// vendor's own order (never re-sorted). A non-ok read is a failure, not an empty list.
+const RELATED_LIMIT = 45;
+async function fetchRelatedDocs(fapiBase: string, pdNo: string): Promise<SearchGoodsPayload> {
+  const res = await fetch(`${fapiBase}${PATHS.related}`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ pdNo, limit: RELATED_LIMIT, offset: 0 }),
+  });
+  if (!res.ok) throw new Error(`relation ${res.status}`);
+  // Shape differs from SearchGoods: a `{message, data}` envelope whose `data` is the document array.
+  const j = (await res.json()) as { data?: unknown };
+  return { data: Array.isArray(j?.data) ? (j.data as SearchDoc[]) : [] };
+}
+
 // Vendor order is the ranking. Dedupe by pdNo only (the same product can appear in more than one
 // result group); never re-sort.
-function candidatesFrom(payload: SearchGoodsPayload, excludePdNo?: string): Candidate[] {
+function candidatesFrom(payload: SearchGoodsPayload, excluded: readonly string[]): Candidate[] {
   const out: Candidate[] = [];
-  const seen = new Set<string>();
+  const seen = new Set<string>(excluded);
   for (const group of payload?.resultSet?.result ?? []) {
     for (const doc of group?.resultDocuments ?? []) {
       if (!doc || !isStoreCarryableBaseDoc(doc)) continue;
       const pdNo = String(doc.pdNo ?? '').trim();
       const productName = String(doc.exhPdNm ?? doc.pdNm ?? '').trim();
-      if (!pdNo || !productName || pdNo === excludePdNo || seen.has(pdNo)) continue;
+      if (!pdNo || !productName || seen.has(pdNo)) continue;
       seen.add(pdNo);
       const price = Number(doc.pdPrc);
       out.push({
@@ -101,6 +124,15 @@ function candidatesFrom(payload: SearchGoodsPayload, excludePdNo?: string): Cand
     }
   }
   return out;
+}
+
+// Same rules as the search path — the relation module's rows are the same kind of catalog document
+// (no MASTER_PD_NO, but onlyOnlYn is present), so the carryability filter applies unchanged.
+function candidatesFromRelation(
+  payload: SearchGoodsPayload,
+  excluded: readonly string[],
+): Candidate[] {
+  return candidatesFrom({ resultSet: { result: [{ resultDocuments: payload.data }] } }, excluded);
 }
 
 interface StckRow {
@@ -178,8 +210,9 @@ async function handle(context: Ctx, timer: UpstreamTimer): Promise<Response> {
   if (rawCtgrNo !== undefined && typeof rawCtgrNo !== 'string') {
     return jsonResponse({ error: 'bad_request' }, 400);
   }
-  // One term, not two: a request that carries both is ambiguous about which ranking produced the rows.
-  if (rawCtgrNo !== undefined && keyword !== undefined) {
+  // One ranking per request. relatedPdNo may carry keyword alongside it, but only as its fallback
+  // term — a category code has no defined fallback relationship with either, so any mix is ambiguous.
+  if (rawCtgrNo !== undefined && (keyword !== undefined || body.relatedPdNo !== undefined)) {
     return jsonResponse({ error: 'bad_request' }, 400);
   }
   const ctgrNo = rawCtgrNo?.trim();
@@ -189,27 +222,69 @@ async function handle(context: Ctx, timer: UpstreamTimer): Promise<Response> {
   if (keyword !== undefined && typeof keyword !== 'string') {
     return jsonResponse({ error: 'bad_request' }, 400);
   }
+  const rawRelated = body.relatedPdNo;
+  if (rawRelated !== undefined && typeof rawRelated !== 'string') {
+    return jsonResponse({ error: 'bad_request' }, 400);
+  }
+  const relatedPdNo = rawRelated?.trim() || undefined;
+  if (relatedPdNo !== undefined && !PRODUCT_NO.test(relatedPdNo)) {
+    return jsonResponse({ error: 'bad_request' }, 400);
+  }
   const trimmedKeyword = (keyword ?? '').trim();
   const excludePdNo = body.excludePdNo?.trim() || undefined;
   if (!strCd || strCd.length > 32) {
     return jsonResponse({ error: 'bad_request' }, 400);
   }
-  // A category term needs no keyword; the search is filtered by the category instead.
-  if (!ctgrNo && (!trimmedKeyword || trimmedKeyword.length > 100)) {
-    return jsonResponse({ error: 'bad_request' }, 400);
+  // A category or product identity needs no keyword; a bare keyword search still does.
+  if (ctgrNo === undefined && relatedPdNo === undefined) {
+    if (!trimmedKeyword || trimmedKeyword.length > 100) {
+      return jsonResponse({ error: 'bad_request' }, 400);
+    }
   }
 
-  // Product search and the auth handshake are independent — start both now.
-  const searchP = timer.leg('search', () => fetchSearchDocs(cfg.wwwBase, trimmedKeyword, ctgrNo));
+  // Product lookup and the auth handshake are independent — start both now.
+  const searchP =
+    ctgrNo !== undefined || relatedPdNo === undefined
+      ? timer.leg('search', () => fetchSearchDocs(cfg.wwwBase, trimmedKeyword, ctgrNo))
+      : null;
   const authP = timer.leg('auth', () =>
     requestAuth({ fapiBase: cfg.fapiBase, encKey: cfg.encKey }),
   );
-  authP.catch(() => {}); // guarded until we know the search produced candidates
+  authP.catch(() => {}); // guarded until we know the lookup produced candidates
 
-  const docs = await searchP.catch(() => undefined);
-  if (docs === undefined) return badGateway(); // SearchGoods unreachable/non-ok/non-JSON
-  const candidates = candidatesFrom(docs, excludePdNo);
-  if (candidates.length === 0) return jsonResponse({ rows: [], omitted: 0 });
+  // Two rankings can answer a product identity: the vendor relation module (same-L2, product-keyed)
+  // and the literal keyword re-search. Relation leads; keyword stays as the fallback term for the one
+  // case the relation module cannot answer — it failed, or it ranked nothing this store can carry.
+  // It is NOT a fallback for "ranked fine, none in stock": that is a real answer about this shelf
+  // (answering a different question at double cost would be the dishonest fix).
+  let via: 'relation' | 'keyword' | 'category' = ctgrNo !== undefined ? 'category' : 'keyword';
+  let candidates: Candidate[] = [];
+  if (relatedPdNo !== undefined) {
+    const excluded = excludePdNo ? [relatedPdNo, excludePdNo] : [relatedPdNo];
+    const related = await timer
+      .leg('related', () => fetchRelatedDocs(cfg.fapiBase, relatedPdNo))
+      .catch(() => undefined);
+    if (related !== undefined) {
+      candidates = candidatesFromRelation(related, excluded);
+      if (candidates.length > 0) via = 'relation';
+    }
+    if (candidates.length === 0 && trimmedKeyword === '') {
+      // No fallback term exists, so a failed read cannot become "there are none".
+      if (related === undefined) return badGateway();
+      return jsonResponse({ rows: [], omitted: 0, via: 'relation' });
+    }
+  }
+  if (candidates.length === 0) {
+    // The keyword lookup was deliberately not started when a relation term was leading; it starts here,
+    // on the fallback path only.
+    const lookup =
+      searchP ?? timer.leg('search', () => fetchSearchDocs(cfg.wwwBase, trimmedKeyword, ctgrNo));
+    const docs = await lookup.catch(() => undefined);
+    if (docs === undefined) return badGateway(); // search unreachable/non-ok/non-JSON
+    candidates = candidatesFrom(docs, excludePdNo ? [excludePdNo] : []);
+    via = ctgrNo !== undefined ? 'category' : 'keyword';
+  }
+  if (candidates.length === 0) return jsonResponse({ rows: [], omitted: 0, via });
 
   try {
     const auth = await authP;
@@ -224,7 +299,7 @@ async function handle(context: Ctx, timer: UpstreamTimer): Promise<Response> {
     );
     // stck > 0 wins over sleStsCd, exactly as in Flow 1: a positive on-hand count is stock.
     const inStock = candidates.filter((c) => (qtyByPdNo.get(c.pdNo) ?? 0) > 0);
-    if (inStock.length === 0) return jsonResponse({ rows: [], omitted: 0 });
+    if (inStock.length === 0) return jsonResponse({ rows: [], omitted: 0, via });
 
     const picked = inStock.slice(0, MAX_ROWS);
     const settled = await Promise.allSettled(
@@ -249,7 +324,7 @@ async function handle(context: Ctx, timer: UpstreamTimer): Promise<Response> {
     });
     // Every location read failed: the slot cannot honestly say "none" or show rows.
     if (failed === picked.length) return badGateway();
-    return jsonResponse({ rows, omitted: picked.length - rows.length });
+    return jsonResponse({ rows, omitted: picked.length - rows.length, via });
   } catch {
     return badGateway();
   }

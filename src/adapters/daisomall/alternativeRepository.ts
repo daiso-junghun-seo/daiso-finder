@@ -31,6 +31,7 @@ export function createDaisoAlternativeRepository(
           strCd: store.strCd,
           keyword: term.keyword,
           ...(term.excludePdNo ? { excludePdNo: term.excludePdNo } : {}),
+          ...(term.relatedPdNo ? { relatedPdNo: term.relatedPdNo } : {}),
         }),
         signal,
       });

@@ -37,7 +37,7 @@ export interface StoreDirectoryPort {
 export interface AlternativeRepository {
   querySimilar(
     store: StoreContext,
-    term: { keyword: string; excludePdNo?: string },
+    term: { keyword: string; excludePdNo?: string; relatedPdNo?: string },
     signal?: AbortSignal,
   ): Promise<SimilarAlternative[]>;
   queryNearby(

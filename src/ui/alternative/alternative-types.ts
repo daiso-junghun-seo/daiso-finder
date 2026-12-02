@@ -22,6 +22,10 @@ export interface AlternativeEntry {
   imageUrl?: string;
   price?: Money; // context only; rows carry their own
   keyword: string; // Group A literal re-search term
+  // Group A relation term (RFC §4 O1): the vendor's product→related-products module, ranked from this
+  // identity. Only set when the entry has a pdNo and FLOW3_RELATION_LIVE is on; `keyword` stays as the
+  // server-side fallback term.
+  relatedPdNo?: string;
   issued: IssuedSlots;
   lead: 'similar' | 'nearby';
   origin: 'flow1' | 'flow2';

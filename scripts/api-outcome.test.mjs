@@ -15,6 +15,7 @@ test('a 200 with rows is ready and carries the row/omitted counts', () => {
   expect(outcome).toEqual({
     event: 'alt_outcome',
     route: 'keyword',
+    via: null,
     status: 200,
     result: 'ready',
     rows: 2,
@@ -71,6 +72,7 @@ test('failures keep their status and claim no counts', () => {
   expect(failed).toEqual({
     event: 'alt_outcome',
     route: 'keyword',
+    via: null,
     status: 502,
     result: 'failed',
     rows: null,
@@ -99,6 +101,38 @@ test('an unreadable response is unknown, never a plausible default', () => {
   }
   expect(describeAlternativesOutcome({ requestBody: KEYWORD_CALL })).toBeNull();
   expect(describeAlternativesOutcome({ status: 200.5 })).toBeNull();
+});
+
+test('a relation request reports which ranking actually answered', () => {
+  const relationCall = JSON.stringify({
+    strCd: '11199',
+    relatedPdNo: '1075034',
+    keyword: '스킨팩',
+  });
+  expect(requestRoute(JSON.parse(relationCall))).toBe('relation');
+  // Ranked by relation.
+  const ranked = describeAlternativesOutcome({
+    status: 200,
+    requestBody: relationCall,
+    responseBody: JSON.stringify({ rows: [{ pdNo: 'A' }], omitted: 0, via: 'relation' }),
+  });
+  expect(ranked.route).toBe('relation');
+  expect(ranked.via).toBe('relation');
+  // The relation source had nothing usable, so the keyword term answered instead — the counter must be
+  // able to tell these apart, or the two rankings become one number.
+  const fellBack = describeAlternativesOutcome({
+    status: 200,
+    requestBody: relationCall,
+    responseBody: JSON.stringify({ rows: [{ pdNo: 'A' }], omitted: 0, via: 'keyword' }),
+  });
+  expect(fellBack.route).toBe('relation');
+  expect(fellBack.via).toBe('keyword');
+  expect(fellBack.result).toBe('ready');
+});
+
+test('a category request carrying another term is unknown, matching the 400', () => {
+  expect(requestRoute({ ctgrNo: 'CTGR_00016', relatedPdNo: '1075034' })).toBe('unknown');
+  expect(requestRoute({ ctgrNo: 'CTGR_00016', keyword: 'x' })).toBe('unknown');
 });
 
 test('a non-numeric omitted is reported as null, not coerced to zero', () => {

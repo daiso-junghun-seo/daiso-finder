@@ -2,6 +2,7 @@ import type { AvailabilityAnswer, StoreContext } from '../../domain/types';
 import type { SubmittedQuery } from '../availability/pipelines';
 import type { NavigationEntry } from '../navigation/navigation-refresh';
 import {
+  FLOW3_RELATION_LIVE,
   NEARBY_LIVE,
   alternativeEntryFromNavigation,
   alternativeEntryOf,
@@ -278,4 +279,73 @@ test('an entry without pdNo is never widened by the dev override', () => {
 
 test('NEARBY_LIVE ships false — the production matrix must not query Group B', () => {
   expect(NEARBY_LIVE).toBe(false);
+});
+
+test('FLOW3_RELATION_LIVE ships false — the shipped entry carries no relation term', () => {
+  expect(FLOW3_RELATION_LIVE).toBe(false);
+  const entry = must(
+    alternativeEntryOf({
+      ui: success({
+        kind: 'temporarilyOut',
+        pdNo: '19987',
+        productName: '밀폐용기 6P 세트',
+        price: 5000,
+        restockOfferable: true,
+      }),
+      store: STORE,
+      last: typed,
+    }),
+  );
+  expect(entry.relatedPdNo).toBeUndefined();
+});
+
+test('relationLive adds the product identity as the Group A relation term', () => {
+  const ui = success({
+    kind: 'temporarilyOut',
+    pdNo: '19987',
+    productName: '밀폐용기 6P 세트',
+    price: 5000,
+    restockOfferable: true,
+  });
+  const entry = must(alternativeEntryOf({ ui, store: STORE, last: typed, relationLive: true }));
+  // The keyword stays: it is the server-side fallback term, not a replacement.
+  expect(entry.relatedPdNo).toBe('19987');
+  expect(entry.keyword).toBe('밀폐용기');
+  expect(entry.pdNo).toBe('19987');
+});
+
+test('relationLive without a product identity leaves the entry unchanged', () => {
+  const entry = must(
+    alternativeEntryOf({
+      ui: success({
+        kind: 'notCarried',
+        productName: '밀폐용기',
+      }),
+      store: STORE,
+      last: typed,
+      relationLive: true,
+    }),
+  );
+  expect(entry.relatedPdNo).toBeUndefined();
+  expect(entry.keyword).toBe('밀폐용기');
+});
+
+test('Flow 2 entry honors relationLive the same way', () => {
+  const navigation: NavigationEntry = {
+    store: STORE,
+    answer: {
+      kind: 'inStock',
+      pdNo: '19987',
+      productName: '밀폐용기 6P 세트',
+      price: 5000,
+      locations: [{ floor: '11', zone: '56' }],
+      qtyUpperBound: 2,
+    },
+    freshness: { class: 'live', observedAt: 1 },
+    term: { kind: 'keyword', keyword: '밀폐용기' },
+  };
+  expect(must(alternativeEntryFromNavigation({ navigation })).relatedPdNo).toBeUndefined();
+  expect(must(alternativeEntryFromNavigation({ navigation, relationLive: true })).relatedPdNo).toBe(
+    '19987',
+  );
 });

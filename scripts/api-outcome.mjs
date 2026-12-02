@@ -44,13 +44,18 @@ function parseJsonObject(body) {
  * already malformed; calling it 'unknown' keeps the counter from attributing rows to a ranking that may
  * not have produced them.
  * @param {Record<string, unknown> | null} body
- * @returns {'keyword' | 'category' | 'unknown'}
+ * @returns {'keyword' | 'category' | 'relation' | 'unknown'}
  */
 export function requestRoute(body) {
   if (body === null) return 'unknown';
   const hasCategory = typeof body.ctgrNo === 'string';
+  const hasRelation = typeof body.relatedPdNo === 'string';
   const hasKeyword = typeof body.keyword === 'string';
-  if (hasCategory === hasKeyword) return 'unknown';
+  // A relation request may also carry the keyword that serves as its fallback term, so keyword alone is
+  // the tie-breaker only when neither of the other two terms is present.
+  if (hasCategory && (hasRelation || hasKeyword)) return 'unknown';
+  if (hasRelation) return hasCategory ? 'unknown' : 'relation';
+  if (hasKeyword === hasCategory) return 'unknown';
   return hasCategory ? 'category' : 'keyword';
 }
 
@@ -64,10 +69,14 @@ export function describeAlternativesOutcome(call) {
 
   const route = requestRoute(parseJsonObject(call?.requestBody));
   const response = parseJsonObject(call?.responseBody);
+  // Which ranking actually produced the rows. Only a relation request can differ from its route (it has
+  // a keyword fallback term); for the others it is the route echoed back.
+  const via = typeof response?.via === 'string' ? response.via : null;
 
   const base = {
     event: ALT_OUTCOME_EVENT,
     route,
+    via,
     status,
     result: 'unknown',
     rows: null,
