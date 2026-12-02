@@ -274,7 +274,7 @@ sudo journalctl -u caddy -n 50 --no-pager
 | URL | <https://136-118-220-98.sslip.io> |
 | VM | `daiso-finder-proxy` · `us-west1-b` · `e2-micro` · 30 GB `pd-standard` |
 | 고정 IP | `136.118.220.98` (`daiso-proxy-ip`) |
-| 배포 커밋 | `d5a5c31` (부트스트랩) → **최근 갱신 `01aacb3` (2026-12-01)** |
+| 배포 커밋 | `d5a5c31` (부트스트랩) → **최근 갱신 `bc614eb` (2026-12-02)** |
 | 부트스트랩 소요 | 약 10분 (`npm ci` 2분 + `tsc -b`/`vite build` 5~6분) |
 | 공개 `/health` | 200, TLS 포함 0.21 s |
 | `POST /api/stores` `{"query":"강남"}` | 200, 10개 매장, **0.149 s** |
@@ -339,6 +339,19 @@ precache **47 entries / 1,150.82 KiB**, 지연 청크 `CategoryRecovery-V3chLnEW
 * **CI 예외 기록**: push가 `Required status check "gates" is expected`를 **우회**하고 통과했다
   (저장소 소유자 bypass). 같은 트리에서 로컬 전 게이트(tsc·biome·vitest 1,104·coverage·build·
   Playwright 102)를 통과한 상태였지만, GitHub의 `gates` 결과로 확인된 것은 아니다.
+
+**2026-12-01 `3cbeccc`**: docs-only(위 `01aacb3` 기록 커밋) — 산출물 불변, `deployed-sha` 정렬용 재배포.
+
+**2026-12-02 `bc614eb`**: Flow 3 결과 계측(§B57-14, [`../notes/flow3-outcome-telemetry.md`](../notes/flow3-outcome-telemetry.md)).
+변경은 **프록시 한 파일**(`scripts/dev-proxy.mjs`)과 순수 모듈 `scripts/api-outcome.mjs`뿐이다 —
+클라이언트 산출물·API 계약 불변이라 엔트리 해시도 그대로다(`assets/index-aKUcforc.js` **193.00 kB**,
+precache **47 entries / 1,150.82 KiB**). `/health` 200 · `systemctl` `active` · `deployed-sha` = `bc614eb`.
+
+* 라이브 실측(VM 내부, 배포 직후): `{"ctgrNo":"CTGR_00016"}` → `ready` `rows:3` `omitted:0`
+  **1,160 ms**(콜드) · 미매치 키워드 → `empty` `rows:0` **150 ms**. 두 줄 모두 로그에 남았다.
+* **journald는 영속 모드**다(`/var/log/journal` 존재, `Storage` 미설정 = 기본값, 현재 **98.8 MB** 사용).
+  재부팅으로 로그가 사라지지 않는다 → 이 계측은 다음 배포 없이도 누적된다.
+* 남은 로그 수명은 `--vacuum-time=14d` 운용에 달려 있다(§8). 14일 이상 누적하려면 그 주기를 늘린다.
 
 ### 12.2 검증 명령의 함정 — `gcloud compute ssh`가 따옴표를 지운다
 
