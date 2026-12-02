@@ -40,6 +40,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import esbuild from 'esbuild';
+import { describeAlternativesOutcome } from './api-outcome.mjs';
 import { clientKey } from './client-key.mjs';
 import { cacheControlFor } from './static-cache.mjs';
 
@@ -186,7 +187,7 @@ function corsPreflightHeaders() {
   };
 }
 
-async function handleApi(req, res, url, handlers, env) {
+async function handleApi(req, res, url, handlers, env, startNs) {
   if (ALLOW_ORIGIN && req.method === 'OPTIONS') {
     res.writeHead(204, corsPreflightHeaders());
     res.end();
@@ -217,10 +218,11 @@ async function handleApi(req, res, url, handlers, env) {
     }
     chunks.push(c);
   }
+  const bodyBuffer = Buffer.concat(chunks);
   const request = new Request(`http://${HOST}${url.pathname}`, {
     method: req.method,
     headers: { 'content-type': 'application/json' },
-    ...(req.method === 'POST' ? { body: Buffer.concat(chunks) } : {}),
+    ...(req.method === 'POST' ? { body: bodyBuffer } : {}),
   });
   let response;
   try {
@@ -238,8 +240,28 @@ async function handleApi(req, res, url, handlers, env) {
     headers['access-control-allow-origin'] = ALLOW_ORIGIN;
     headers.vary = 'origin';
   }
+  const payload = Buffer.from(await response.arrayBuffer());
+  // Flow 3 §10 monitoring: one coarse extra line for `/api/alternatives` only (see api-outcome.mjs).
+  // It reads the response the proxy already buffered, so no route pays for it — and it logs counts and
+  // shapes, never the keyword/ctgrNo/store code that produced them.
+  if (url.pathname === '/api/alternatives') {
+    const outcome = describeAlternativesOutcome({
+      status: response.status,
+      requestBody: bodyBuffer.toString('utf8'),
+      responseBody: payload.toString('utf8'),
+    });
+    if (outcome) {
+      console.log(
+        JSON.stringify({
+          time: new Date().toISOString(),
+          ...outcome,
+          durationMs: elapsedMs(startNs),
+        }),
+      );
+    }
+  }
   res.writeHead(response.status, headers);
-  res.end(Buffer.from(await response.arrayBuffer()));
+  res.end(payload);
 }
 
 function handleHealth(res) {
@@ -256,10 +278,19 @@ function handleHealth(res) {
 
 // Structured request log: method, path, status, duration only. Never headers/query/body — those may
 // carry the daisomall JWT/x-dm-uid/Bearer on the way through, so this line must stay coarse.
+function elapsedMs(startNs) {
+  return Math.round(Number(process.hrtime.bigint() - startNs) / 1e5) / 10;
+}
+
 function logRequest(method, pathname, status, startNs) {
-  const durationMs = Math.round(Number(process.hrtime.bigint() - startNs) / 1e5) / 10;
   console.log(
-    JSON.stringify({ time: new Date().toISOString(), method, path: pathname, status, durationMs }),
+    JSON.stringify({
+      time: new Date().toISOString(),
+      method,
+      path: pathname,
+      status,
+      durationMs: elapsedMs(startNs),
+    }),
   );
 }
 
@@ -290,7 +321,7 @@ async function main() {
           res.end(JSON.stringify({ error: 'rate_limited' }));
           return;
         }
-        return handleApi(req, res, url, handlers, env);
+        return handleApi(req, res, url, handlers, env, start);
       }
       if (!SERVE_STATIC) {
         res.writeHead(404, { 'content-type': 'application/json' });

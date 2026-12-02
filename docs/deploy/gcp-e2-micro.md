@@ -217,6 +217,9 @@ sudo journalctl -u caddy -n 50 --no-pager
 
 - 디스크: `df -h /` · `npm cache clean --force` · `sudo journalctl --vacuum-time=14d`
 - 로그에는 비밀번호·토큰이 없다(프록시는 메서드·경로·상태·소요만 남긴다).
+- **Flow 3 결과 계측(2026-12-02)**: `/api/alternatives`만 `alt_outcome` 한 줄을 더 남긴다
+  (`ready`/`empty`/`failed`/`rejected`/`unknown` + `rows`·`omitted`·`route`). 요청·응답 **본문은 남기지
+  않는다**. 정의·추출 명령·한계는 [`../notes/flow3-outcome-telemetry.md`](../notes/flow3-outcome-telemetry.md).
 - **자동 업그레이드가 서비스를 재시작한다.** Ubuntu `unattended-upgrades`가 라이브러리(예: `libc6`)를
   올린 뒤 `needrestart`로 서비스를 재기동한다 — 2026-11-16 06:02 UTC 실측, SIGTERM → 즉시 재기동,
   다운타임 1초 미만. 놀랄 일은 아니지만 필드 테스트 중 짧은 끊김이 생길 수 있다.
