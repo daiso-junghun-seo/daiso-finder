@@ -483,6 +483,78 @@ test('relation gives nothing usable → the keyword term answers, and the answer
   expect(calls.filter((c) => c.url.includes('SearchGoods'))).toHaveLength(1);
 });
 
+test('relation telemetry: logs the ranking breadth, never the anchor or a name (O4)', async () => {
+  const logged: string[] = [];
+  const spy = vi.spyOn(console, 'log').mockImplementation((line?: unknown) => {
+    logged.push(String(line));
+  });
+  try {
+    route([
+      ['/auth/request', authOk],
+      // Two docs in two different top-level categories: the shape a generic fallback has (a real
+      // anchor's list sits in one L1 — measured 24/24 on 2026-12-03).
+      [
+        '/ds/recommend/dtlwith',
+        relationOk([
+          doc('7', '상품 7', { exhLCtgrNo: 'CTGR_01050' }),
+          doc('8', '상품 8', { exhLCtgrNo: 'CTGR_00002' }),
+        ]),
+      ],
+      [
+        '/pd/pdh/selStrPkupStck',
+        stockOk([
+          { pdNo: '7', stck: '3' },
+          { pdNo: '8', stck: '1' },
+        ]),
+      ],
+      ['/pdo/selIntPdStDispInfo', locOk()],
+    ]);
+    await onRequestPost(req({ strCd: '11199', relatedPdNo: '1075034', keyword: '스킨팩' }));
+    const lines = logged
+      .filter((l) => l.includes('alt_relation_shape'))
+      .map((l) => JSON.parse(l) as Record<string, unknown>);
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toMatchObject({ event: 'alt_relation_shape', n: 2, l1: 2, usable: 2 });
+    // Counts only: the anchor number and product names never leave the handler in a log line.
+    expect(logged.join('\n')).not.toContain('1075034');
+    expect(logged.join('\n')).not.toContain('상품 7');
+  } finally {
+    spy.mockRestore();
+  }
+});
+
+test('relation telemetry: a failed relation read is logged as unknown, not as zero', async () => {
+  const logged: string[] = [];
+  const spy = vi.spyOn(console, 'log').mockImplementation((line?: unknown) => {
+    logged.push(String(line));
+  });
+  try {
+    route([
+      ['/auth/request', authOk],
+      ['/ds/recommend/dtlwith', () => new Response('nope', { status: 503 })],
+      ['SearchGoods', searchOk([doc('20')])],
+      ['/pd/pdh/selStrPkupStck', stockOk([{ pdNo: '20', stck: '1' }])],
+      ['/pdo/selIntPdStDispInfo', locOk()],
+    ]);
+    const res = await onRequestPost(
+      req({ strCd: '11199', relatedPdNo: '1075034', keyword: '스킨팩' }),
+    );
+    expect((await res.json()).via).toBe('keyword');
+    const lines = logged
+      .filter((l) => l.includes('alt_relation_shape'))
+      .map((l) => JSON.parse(l) as Record<string, unknown>);
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toMatchObject({
+      event: 'alt_relation_shape',
+      n: null,
+      l1: null,
+      usable: null,
+    });
+  } finally {
+    spy.mockRestore();
+  }
+});
+
 test('relation fails and there is no fallback term: 502, never "there are none"', async () => {
   route([
     ['/auth/request', authOk],

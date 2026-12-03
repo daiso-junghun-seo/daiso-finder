@@ -32,6 +32,25 @@
 둘이 공유하므로). `via`는 2026-12-02 O1 다크 빌드와 함께 붙었다 — 플래그가 꺼져 있는 동안
 `route:"relation"`은 **0건이어야 정상**이다.
 
+### 2.1 관계 요청에는 모양 줄이 하나 더 있다 (2026-12-03, O4)
+
+관계 랭킹은 "어느 랭킹이 답했는가"만으로는 실패를 드러내지 못한다 — 모르는 앵커에도 벤더가 일반 목록을
+200으로 주므로 `via:"relation"`이 정상 히트와 같아 보인다. 그래서 `functions/api/alternatives.ts`가 관계
+요청마다 **한 줄을 더** 남긴다(응답 본문·계약 불변):
+
+```json
+{"time":"...","event":"alt_relation_shape","n":45,"l1":7,"usable":3}
+```
+
+| 필드 | 의미 |
+|---|---|
+| `n` | 관계 모듈이 돌려준 문서 수. `null` = 호출 실패(0이 아니다) |
+| `l1` | 문서들이 걸친 최상위 카테고리(`exhLCtgrNo`) 종류 수. 실측상 정상 앵커는 1, 일반 폴백은 7 |
+| `usable` | 앵커 제외·매장 취급 필터를 통과한 후보 수 |
+
+설계 근거·표본·한계는 [`o4-relation-telemetry.md`](o4-relation-telemetry.md). 요청 ID가 없으므로 위
+`alt_outcome` 줄과 1:1로 붙이지 않는다 — 분모는 이 줄 수 자체다.
+
 ## 3. 판정 규칙 (`scripts/api-outcome.mjs`, 테스트 7건)
 
 | 응답 | `result` | 근거 |
@@ -66,6 +85,12 @@ sudo journalctl -u daiso-finder-proxy --since "7 days ago" --no-pager -o cat \
 sudo journalctl -u daiso-finder-proxy --since "7 days ago" --no-pager -o cat \
   | grep '"event":"alt_outcome"' \
   | jq -r 'select(.route=="relation") | .via' | sort | uniq -c
+
+# 관계 랭킹의 모양 (O4): 정상(한 L1) vs 일반 폴백(여러 L1) vs 호출 실패
+sudo journalctl -u daiso-finder-proxy --since "7 days ago" --no-pager -o cat \
+  | grep '"event":"alt_relation_shape"' \
+  | jq -s '{n: length, mixed: ([.[] | select((.l1 // 0) > 1)] | length),
+            failed: ([.[] | select(.n == null)] | length)}'
 ```
 
 `omitted > 0`인 `ready` 행이 섞여 있으므로 "3행을 다 채웠는가"(§10 row count utilization)는 `rows`로 따로 센다.
@@ -78,8 +103,10 @@ sudo journalctl -u daiso-finder-proxy --since "7 days ago" --no-pager -o cat \
 - **2초 예산 초과로 클라이언트가 끊은 요청** — 프록시는 핸들러를 끝까지 실행하므로 늦게 끝난 응답도
   `ready`로 남을 수 있다. 즉 이 로그의 `durationMs`는 **클라이언트 체감 시간이 아니다**.
 - 로그 보존은 journald 설정을 따른다(§운영의 `--vacuum-time`). 디스크가 아니라 정책이 상한이다.
-- **관계 모듈이 "모르는 상품번호"를 일반 목록으로 대체한 경우**는 구분할 수 없다 — 응답에 그 신호가 없고,
-  우리 계측에는 `via:"relation"` 정상 히트로 보인다(2026-12-02 라이브 관측, `store-api-observations.md`).
+- **관계 모듈이 "모르는 상품번호"를 일반 목록으로 대체한 경우**는 `alt_outcome` 한 줄로는 구분할 수 없다
+  (`via:"relation"` 정상 히트와 같다). **2026-12-03 O4부터는** 같은 요청에 `alt_relation_shape` 줄이 함께
+  남아 `l1`(최상위 카테고리 종류 수)이 보인다 — 실측상 정상 앵커 24/24가 1, 일반 폴백이 7이었다. 다만 이것은
+  **모양**이지 증명이 아니다([`o4-relation-telemetry.md`](o4-relation-telemetry.md) §7).
 - **관계 실패 vs 관계 0건**도 `via`만으로는 구분되지 않는다(둘 다 키워드 폴백 → `via:"keyword"`). 구분이
   필요해지면 응답 계약에 필드를 더하는 별도 결정이다. 지금은 지어내지 않는다.
 

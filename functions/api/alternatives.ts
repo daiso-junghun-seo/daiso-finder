@@ -58,6 +58,8 @@ interface SearchDoc {
   pdImgUrl?: unknown;
   MASTER_PD_NO?: unknown;
   onlyOnlYn?: unknown;
+  // Present on relation-module docs (and on SearchGoods docs). Telemetry reads its breadth only.
+  exhLCtgrNo?: unknown;
 }
 interface SearchGoodsPayload {
   resultSet?: { result?: Array<{ resultDocuments?: SearchDoc[] }> };
@@ -133,6 +135,34 @@ function candidatesFromRelation(
   excluded: readonly string[],
 ): Candidate[] {
   return candidatesFrom({ resultSet: { result: [{ resultDocuments: payload.data }] } }, excluded);
+}
+
+// Telemetry only (docs/notes/o4-relation-telemetry.md). The vendor relation module answers an unknown
+// pdNo with a generic, cross-category list instead of an error (measured 2026-12-03: three made-up
+// codes returned the same 45 docs spanning 7 L1 categories, while 24 real anchors across 6 top
+// categories all returned one L1). Its breadth is the only in-band signal that the anchor did not
+// rank, so this logs the measured shape and never acts on it — suppressing or re-ranking a mixed list
+// is a Flow 3 contract decision, not an app one. Only counts leave this line: no pdNo, name, keyword,
+// store code, or category code.
+function logRelationShape(docs: SearchDoc[] | undefined, usable: number | null): void {
+  let l1 = 0;
+  if (docs !== undefined) {
+    const codes = new Set<string>();
+    for (const doc of docs) {
+      const code = String(doc?.exhLCtgrNo ?? '').trim();
+      if (code !== '') codes.add(code);
+    }
+    l1 = codes.size;
+  }
+  console.log(
+    JSON.stringify({
+      time: new Date().toISOString(),
+      event: 'alt_relation_shape',
+      n: docs === undefined ? null : docs.length,
+      l1: docs === undefined ? null : l1,
+      usable,
+    }),
+  );
 }
 
 interface StckRow {
@@ -268,6 +298,9 @@ async function handle(context: Ctx, timer: UpstreamTimer): Promise<Response> {
       candidates = candidatesFromRelation(related, excluded);
       if (candidates.length > 0) via = 'relation';
     }
+    // O4: distinguish a same-kind ranking from the vendor's generic fallback. Logged before any
+    // fallback so the line always describes the relation read itself.
+    logRelationShape(related?.data, related === undefined ? null : candidates.length);
     if (candidates.length === 0 && trimmedKeyword === '') {
       // No fallback term exists, so a failed read cannot become "there are none".
       if (related === undefined) return badGateway();
