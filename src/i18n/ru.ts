@@ -24,7 +24,7 @@ const TEXT: CopyDict = {
   ERROR_NO_CACHE_BODY: 'Нестабильное соединение. Повторите попытку или спросите сотрудника.',
   RETRY_BUTTON: 'Повторить',
   SUCCESS_IN_STOCK_STATUS: 'Есть в этом магазине',
-  SUCCESS_IN_STOCK_CTA: 'Где это',
+  SUCCESS_IN_STOCK_CTA: 'Гид по магазину',
   LIVE_FRESHNESS_CAPTION: 'Только что проверено',
   SUCCESS_OUT_BODY: 'Сейчас нет в наличии. Можно посмотреть наличие рядом и похожие товары.',
   SUCCESS_OUT_CTA: 'Посмотреть альтернативы',

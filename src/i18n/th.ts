@@ -24,7 +24,7 @@ const TEXT: CopyDict = {
   ERROR_NO_CACHE_BODY: 'การเชื่อมต่อไม่เสถียร กรุณาลองใหม่หรือสอบถามพนักงาน',
   RETRY_BUTTON: 'ลองใหม่',
   SUCCESS_IN_STOCK_STATUS: 'มีของที่สาขานี้',
-  SUCCESS_IN_STOCK_CTA: 'ดูตำแหน่ง',
+  SUCCESS_IN_STOCK_CTA: 'แนะนำตำแหน่ง',
   LIVE_FRESHNESS_CAPTION: 'เพิ่งตรวจสอบ',
   SUCCESS_OUT_BODY: 'ตอนนี้สินค้าหมด สามารถดูสต็อกใกล้เคียงและสินค้าคล้ายกันได้',
   SUCCESS_OUT_CTA: 'ดูสินค้าทางเลือก',

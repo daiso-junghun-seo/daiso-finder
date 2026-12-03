@@ -24,7 +24,7 @@ const TEXT: CopyDict = {
   ERROR_NO_CACHE_BODY: 'Conexión inestable. Inténtalo de nuevo o pregunta al personal.',
   RETRY_BUTTON: 'Reintentar',
   SUCCESS_IN_STOCK_STATUS: 'Disponible en esta tienda',
-  SUCCESS_IN_STOCK_CTA: 'Ver ubicación',
+  SUCCESS_IN_STOCK_CTA: 'Guía de ubicación',
   LIVE_FRESHNESS_CAPTION: 'Recién comprobado',
   SUCCESS_OUT_BODY: 'Ahora mismo no hay stock. Puedes ver stock cercano y productos similares.',
   SUCCESS_OUT_CTA: 'Ver alternativas',

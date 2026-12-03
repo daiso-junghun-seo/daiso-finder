@@ -25,7 +25,7 @@ const TEXT: CopyDict = {
   ERROR_NO_CACHE_BODY: '网络不稳定。请重试或询问店员。',
   RETRY_BUTTON: '重试',
   SUCCESS_IN_STOCK_STATUS: '这家店有货',
-  SUCCESS_IN_STOCK_CTA: '查看位置',
+  SUCCESS_IN_STOCK_CTA: '位置指引',
   LIVE_FRESHNESS_CAPTION: '刚刚确认',
   SUCCESS_OUT_BODY: '目前缺货。可以查看附近库存和类似商品。',
   SUCCESS_OUT_CTA: '查看替代商品',

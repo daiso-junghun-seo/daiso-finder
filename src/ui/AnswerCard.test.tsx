@@ -224,7 +224,7 @@ test('error/noCache body carries the same Error color role as error/cached (Inte
   expect(screen.getByText(ERROR_NO_CACHE_BODY)).toHaveClass('error-banner');
 });
 
-test('success inStock (ample qty) shows live freshness, price/location, and the wired 위치 보기 CTA', async () => {
+test('success inStock (ample qty) shows live freshness, price/location, and the wired 위치 안내 CTA', async () => {
   const user = userEvent.setup();
   const onNavigate = vi.fn();
   render(
@@ -243,7 +243,7 @@ test('success inStock (ample qty) shows live freshness, price/location, and the 
   expect(screen.getByText(SUCCESS_IN_STOCK_STATUS)).toBeInTheDocument();
   expect(screen.getByText('2,000원 · 11층 56번')).toBeInTheDocument();
   expect(screen.getByText(LIVE_FRESHNESS_CAPTION)).toBeInTheDocument();
-  // Flow 2 restored 위치 보기 as a wired L2 CTA (§B40): it is the single primary action.
+  // Flow 2 restored 위치 안내 as a wired L2 CTA (§B40): it is the single primary action.
   const cta = screen.getByRole('button', { name: SUCCESS_IN_STOCK_CTA });
   expect(cta).toHaveClass('cta--primary');
   await user.click(cta);
@@ -252,7 +252,7 @@ test('success inStock (ample qty) shows live freshness, price/location, and the 
   expect(screen.queryByRole('button', { name: ADD_TO_CART_BUTTON })).not.toBeInTheDocument();
 });
 
-test('without onNavigate the inStock card renders no dead 위치 보기 button (§B40)', () => {
+test('without onNavigate the inStock card renders no dead 위치 안내 button (§B40)', () => {
   render(
     <AnswerCard
       ui={{

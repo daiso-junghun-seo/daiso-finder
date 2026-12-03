@@ -78,7 +78,9 @@ test('static copy constants reproduce the Bible final-copy table verbatim (Inter
   );
   expect(RETRY_BUTTON).toBe('다시 확인');
   expect(SUCCESS_IN_STOCK_STATUS).toBe('이 매장에 있어요');
-  expect(SUCCESS_IN_STOCK_CTA).toBe('위치 보기');
+  // §B57-17 / rfc-location-cta-label.md B1: names Flow 2's guidance, not the location line the card
+  // already printed. If this changes, it is a copy decision — record it.
+  expect(SUCCESS_IN_STOCK_CTA).toBe('위치 안내');
   expect(LIVE_FRESHNESS_CAPTION).toBe('방금 확인한 재고예요');
   expect(SUCCESS_OUT_BODY).toBe('지금은 품절이에요. 근처 매장 재고와 비슷한 상품을 보여드릴게요.');
   expect(SUCCESS_OUT_CTA).toBe('대안 보기');

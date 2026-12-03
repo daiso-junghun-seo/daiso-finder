@@ -24,7 +24,7 @@ const TEXT: CopyDict = {
   ERROR_NO_CACHE_BODY: 'Koneksi tidak stabil. Coba lagi atau tanyakan staf toko.',
   RETRY_BUTTON: 'Coba lagi',
   SUCCESS_IN_STOCK_STATUS: 'Tersedia di toko ini',
-  SUCCESS_IN_STOCK_CTA: 'Lihat lokasi',
+  SUCCESS_IN_STOCK_CTA: 'Panduan lokasi',
   LIVE_FRESHNESS_CAPTION: 'Baru diperiksa',
   SUCCESS_OUT_BODY: 'Saat ini kosong. Anda dapat melihat stok terdekat dan produk serupa.',
   SUCCESS_OUT_CTA: 'Lihat alternatif',

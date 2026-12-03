@@ -24,7 +24,7 @@ const TEXT: CopyDict = {
   ERROR_NO_CACHE_BODY: '通信が不安定です。再試行するか、店員に尋ねてください。',
   RETRY_BUTTON: '再確認',
   SUCCESS_IN_STOCK_STATUS: 'この店にあります',
-  SUCCESS_IN_STOCK_CTA: '場所を見る',
+  SUCCESS_IN_STOCK_CTA: '場所の案内',
   LIVE_FRESHNESS_CAPTION: 'たった今確認',
   SUCCESS_OUT_BODY: '現在在庫切れです。近くの在庫や類似商品を確認できます。',
   SUCCESS_OUT_CTA: '代替商品を見る',

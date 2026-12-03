@@ -47,7 +47,7 @@ export function AnswerCard({
   // Wired ONLY to the Empty render (Bible Interface §4: the Empty card carries its own scan CTA).
   // Scan-origin empties reuse it as the scan retry.
   onScan?: () => void;
-  // Flow 2 hand-off (Flow 1 Interface §L2 CTA 위치 보기). Passed only for Success + inStock with at
+  // Flow 2 hand-off (Flow 1 Interface §L2 CTA 위치 안내). Passed only for Success + inStock with at
   // least one position — the same condition as Flow 2's entry contract.
   onNavigate?: () => void;
   // Back-from-Flow-2 focus target: the surface hands focus back to this CTA on return.

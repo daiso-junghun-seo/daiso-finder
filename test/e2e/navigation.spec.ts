@@ -18,10 +18,10 @@ test.beforeEach(async ({ page }) => {
 async function answerThenNavigate(page: Page, scenario: string, extra = '') {
   await page.goto(`/?scenario=${scenario}${extra}`);
   await expect(page.locator('p', { hasText: '이 매장에 있어요' }).first()).toBeVisible();
-  await page.getByRole('button', { name: '위치 보기' }).click();
+  await page.getByRole('button', { name: '위치 안내' }).click();
 }
 
-test('위치 보기 hands the answer over as guidance and hides the Flow 1 dock', async ({ page }) => {
+test('위치 안내 hands the answer over as guidance and hides the Flow 1 dock', async ({ page }) => {
   await answerThenNavigate(page, 'inStock');
   await expect(page.locator('p.navigation-location')).toContainText('11층 56번');
   await expect(page.getByText('리빙 밀폐용기 1.2L')).toBeVisible();
@@ -41,7 +41,7 @@ test('back returns to the answer card with focus on the CTA that opened the flow
   await answerThenNavigate(page, 'inStock');
   await page.getByRole('button', { name: '뒤로' }).click();
   await expect(page.locator('p', { hasText: '이 매장에 있어요' }).first()).toBeVisible();
-  await expect(page.getByRole('button', { name: '위치 보기' })).toBeFocused();
+  await expect(page.getByRole('button', { name: '위치 안내' })).toBeFocused();
   await expect(page.getByLabel('상품 검색')).toBeVisible();
 });
 

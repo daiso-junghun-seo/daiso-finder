@@ -223,7 +223,7 @@ export function AvailabilitySurface() {
     void loadCategoryRecovery().catch(() => {});
   }, [categoryEntryShown]);
 
-  // Back returns focus to the 위치 보기 CTA that opened the flow — never <body>.
+  // Back returns focus to the 위치 안내 CTA that opened the flow — never <body>.
   useEffect(() => {
     if (wasNavigating.current && navigation === null) navigateButtonRef.current?.focus();
     wasNavigating.current = navigation !== null;
@@ -378,7 +378,7 @@ export function AvailabilitySurface() {
     if (entry) setNavigation(entry);
   };
 
-  // 위치 보기 is offered only under the flow's entry contract (Success + inStock + ≥1 position).
+  // 위치 안내 is offered only under the flow's entry contract (Success + inStock + ≥1 position).
   const navigable =
     ui.state === 'success' && ui.answer.kind === 'inStock' && ui.answer.locations.length > 0;
 

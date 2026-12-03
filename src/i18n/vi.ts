@@ -24,7 +24,7 @@ const TEXT: CopyDict = {
   ERROR_NO_CACHE_BODY: 'Kết nối không ổn định. Vui lòng thử lại hoặc hỏi nhân viên.',
   RETRY_BUTTON: 'Thử lại',
   SUCCESS_IN_STOCK_STATUS: 'Có hàng tại cửa hàng này',
-  SUCCESS_IN_STOCK_CTA: 'Xem vị trí',
+  SUCCESS_IN_STOCK_CTA: 'Hướng dẫn vị trí',
   LIVE_FRESHNESS_CAPTION: 'Vừa kiểm tra',
   SUCCESS_OUT_BODY: 'Hiện đã hết hàng. Có thể xem tồn kho gần đây và sản phẩm tương tự.',
   SUCCESS_OUT_CTA: 'Xem lựa chọn khác',

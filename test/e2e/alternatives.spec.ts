@@ -68,7 +68,7 @@ test('the Flow 2 sold-out exit opens Flow 3, and back restores the sold-out stat
   page,
 }) => {
   await page.goto('/?scenario=inStock&navRefresh=soldOut');
-  await page.getByRole('button', { name: '위치 보기' }).click();
+  await page.getByRole('button', { name: '위치 안내' }).click();
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
   const soldOutCta = page.getByRole('button', { name: OUT_CTA });
   await expect(soldOutCta).toBeVisible();

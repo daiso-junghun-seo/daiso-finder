@@ -32,7 +32,7 @@ const navigationStates = [
     url: '/?scenario=inStock',
     signature: '11층 56번',
     open: async (page: Page) => {
-      await page.getByRole('button', { name: '위치 보기' }).click();
+      await page.getByRole('button', { name: '위치 안내' }).click();
     },
   },
   {
@@ -40,7 +40,7 @@ const navigationStates = [
     url: '/?scenario=inStockMultiLocation',
     signature: '두 곳에 있어요',
     open: async (page: Page) => {
-      await page.getByRole('button', { name: '위치 보기' }).click();
+      await page.getByRole('button', { name: '위치 안내' }).click();
     },
   },
   {
@@ -48,7 +48,7 @@ const navigationStates = [
     url: '/?scenario=inStock&navRefresh=soldOut',
     signature: '방금 다시 확인해 보니 품절됐어요.',
     open: async (page: Page) => {
-      await page.getByRole('button', { name: '위치 보기' }).click();
+      await page.getByRole('button', { name: '위치 안내' }).click();
       // The harness keeps the entry refresh unchanged (guidance must render first); the app-resume
       // trigger is the second, designed refresh that reports 품절.
       await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
@@ -59,7 +59,7 @@ const navigationStates = [
     url: '/?scenario=inStock&navRefresh=still',
     signature: '재고는 아직 있다고 나오는데, 선반에 없다면 직원에게 문의해 주세요.',
     open: async (page: Page) => {
-      await page.getByRole('button', { name: '위치 보기' }).click();
+      await page.getByRole('button', { name: '위치 안내' }).click();
       await page.getByRole('button', { name: '못 찾겠어요' }).click();
     },
   },

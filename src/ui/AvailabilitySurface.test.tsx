@@ -508,7 +508,7 @@ describe('Flow 2 handoff (in-store navigation)', () => {
     });
   }
 
-  test('위치 보기 opens the guidance card from data in hand and hides the Flow 1 dock', async () => {
+  test('위치 안내 opens the guidance card from data in hand and hides the Flow 1 dock', async () => {
     const user = userEvent.setup();
     render(<AvailabilitySurface />);
     landOnSuccess();
@@ -552,7 +552,7 @@ describe('Flow 2 handoff (in-store navigation)', () => {
     expect(screen.getByText('다이소 강남점')).toBeInTheDocument();
   });
 
-  test('a location-missing Partial never offers 위치 보기 (no guidance to hand over)', () => {
+  test('a location-missing Partial never offers 위치 안내 (no guidance to hand over)', () => {
     render(<AvailabilitySurface />);
     act(() => {
       useAvailabilityStore.getState().dispatch({

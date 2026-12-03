@@ -42,7 +42,9 @@ export const ERROR_NO_CACHE_BODY = 'Connection is unstable. Please try again or 
 export const RETRY_BUTTON = 'Retry';
 
 export const SUCCESS_IN_STOCK_STATUS = 'In stock at this store';
-export const SUCCESS_IN_STOCK_CTA = 'View location';
+// RFC rfc-location-cta-label.md B1 (§B57-17): names Flow 2's guidance surface, not the location line
+// the card already printed. Twin of the ko string; the Bible D-row is pending.
+export const SUCCESS_IN_STOCK_CTA = 'Location guidance';
 export const LIVE_FRESHNESS_CAPTION = 'Just checked';
 
 export const SUCCESS_OUT_BODY = 'Out of stock for now. We can show nearby stock and similar items.';
@@ -303,7 +305,7 @@ export function announcementForEn(
         answer.kind === 'inStock' && answer.qtyUpperBound <= policy.lowQtyCutoff
           ? lowQtyCaption(answer.qtyUpperBound)
           : LIVE_FRESHNESS_CAPTION;
-      // Flow 2 restored 위치 보기 as a wired control, so its CTA is announced again (§B40).
+      // Flow 2 restored 위치 안내 as a wired control, so its CTA is announced again (§B40).
       return [facts.status, ...(line ? [line] : []), freshnessCap, facts.cta];
     }
     case 'partial': {

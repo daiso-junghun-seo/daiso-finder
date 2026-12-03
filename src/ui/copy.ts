@@ -44,7 +44,12 @@ export const ERROR_NO_CACHE_BODY =
 export const RETRY_BUTTON = '다시 확인';
 
 export const SUCCESS_IN_STOCK_STATUS = '이 매장에 있어요';
-export const SUCCESS_IN_STOCK_CTA = '위치 보기';
+// RFC rfc-location-cta-label.md B1 (owner-approved 2026-12-02, §B57-17): the card already prints the
+// location, so the old "View location" wording promised the one thing the shopper could already see.
+// The button opens Flow 2's guidance surface (enlarged location, re-check, 못 찾겠어 recovery), so it
+// now names that. The Bible copy table still carries the old string — the D-row is pending; this is
+// the approved order.
+export const SUCCESS_IN_STOCK_CTA = '위치 안내';
 export const LIVE_FRESHNESS_CAPTION = '방금 확인한 재고예요';
 
 export const SUCCESS_OUT_BODY = '지금은 품절이에요. 근처 매장 재고와 비슷한 상품을 보여드릴게요.';
@@ -197,7 +202,7 @@ export function announcementFor(
         answer.kind === 'inStock' && answer.qtyUpperBound <= policy.lowQtyCutoff
           ? lowQtyCaption(answer.qtyUpperBound)
           : LIVE_FRESHNESS_CAPTION;
-      // Flow 2 restored 위치 보기 as a wired control, so its CTA is announced again (§B40).
+      // Flow 2 restored 위치 안내 as a wired control, so its CTA is announced again (§B40).
       return [facts.status, ...(line ? [line] : []), freshnessCap, facts.cta];
     }
     case 'partial': {
