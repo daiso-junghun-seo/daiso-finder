@@ -138,12 +138,12 @@ function candidatesFromRelation(
 }
 
 // Telemetry only (docs/notes/o4-relation-telemetry.md). The vendor relation module answers an unknown
-// pdNo with a generic, cross-category list instead of an error (measured 2026-12-03: three made-up
-// codes returned the same 45 docs spanning 7 L1 categories, while 24 real anchors across 6 top
-// categories all returned one L1). Its breadth is the only in-band signal that the anchor did not
-// rank, so this logs the measured shape and never acts on it — suppressing or re-ranking a mixed list
-// is a Flow 3 contract decision, not an app one. Only counts leave this line: no pdNo, name, keyword,
-// store code, or category code.
+// pdNo with a generic, cross-category list instead of an error (2026-12-03: three made-up codes
+// returned the same 45 docs spanning 7 L1 categories, no error signal). Breadth alone does NOT prove
+// the anchor was missing, though: real anchors also span several L1 (measured 6/65, up to 8, stable
+// across repeats), so this is a shape counter, not a failure detector. It never acts on the number —
+// suppressing or re-ranking a mixed list is a Flow 3 contract decision, not an app one. Only counts
+// leave this line: no pdNo, name, keyword, store code, or category code.
 function logRelationShape(docs: SearchDoc[] | undefined, usable: number | null): void {
   let l1 = 0;
   if (docs !== undefined) {

@@ -491,8 +491,8 @@ test('relation telemetry: logs the ranking breadth, never the anchor or a name (
   try {
     route([
       ['/auth/request', authOk],
-      // Two docs in two different top-level categories: the shape a generic fallback has (a real
-      // anchor's list sits in one L1 — measured 24/24 on 2026-12-03).
+      // Two docs in two different top-level categories. Breadth is only a shape: real anchors can also
+      // span several L1 (measured 6/65), so the log must not be read as a failure verdict.
       [
         '/ds/recommend/dtlwith',
         relationOk([

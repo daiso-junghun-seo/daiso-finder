@@ -240,10 +240,10 @@ describe('keep product on store switch (2026-10-13)', () => {
 
     await user.click(screen.getByRole('button', { name: '매장 변경' }));
     await user.type(screen.getByPlaceholderText('매장명 또는 지역명으로 검색'), '을지로');
-    await user.click(await screen.findByRole('button', { name: '을지로점' }));
+    await user.click(await screen.findByRole('button', { name: '을지로점' }, { timeout: 3000 }));
 
-    expect(await screen.findByText('다이소 을지로점')).toBeInTheDocument();
-    expect(await screen.findByText('이 매장에 있어요')).toBeInTheDocument();
+    expect(await screen.findByText('다이소 을지로점', {}, { timeout: 3000 })).toBeInTheDocument();
+    expect(await screen.findByText('이 매장에 있어요', {}, { timeout: 3000 })).toBeInTheDocument();
     expect(searchControl.calls).toEqual([]);
   });
 
@@ -252,9 +252,12 @@ describe('keep product on store switch (2026-10-13)', () => {
     scanControl.decode = undefined;
     render(<AvailabilitySurface />);
     await user.click(screen.getByRole('button', { name: SCAN_BUTTON_LABEL }));
-    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    // The overlay mounts in an effect; on a loaded CI/agent machine 1s (Testing Library's default) was
+    // not enough in 2 of 4 full-suite runs while the same test passed standalone. This is a wait budget,
+    // not a product expectation: no behavior changed.
+    expect(await screen.findByRole('dialog', {}, { timeout: 3000 })).toBeInTheDocument();
     await decodeScan('19987');
-    expect(await screen.findByText('이 매장에 있어요')).toBeInTheDocument();
+    expect(await screen.findByText('이 매장에 있어요', {}, { timeout: 3000 })).toBeInTheDocument();
     searchControl.calls = [];
 
     await user.click(screen.getByRole('button', { name: '매장 변경' }));
