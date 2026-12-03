@@ -392,6 +392,25 @@ precache **47 entries / 1,150.82 KiB**). `/health` 200 · `systemctl` `active` �
 * **Bible D-행 대기**: 카피표는 여전히 `위치 보기`다. Bible이 read-only라 앱이 승인된 순서를 먼저 반영했다.
   10개 비-ko 로케일은 초안이며 원어민 검수는 미완이다. 롤백 = 키 1개(×12).
 
+**2026-12-03 `553475b`**: O4 — 관계 경로의 "모르는 앵커" 실패 모드를 관측 가능하게(§B57-18,
+[`../notes/o4-relation-telemetry.md`](../notes/o4-relation-telemetry.md)). 서버 핸들러만 바뀌었다 —
+관계 요청마다 `alt_relation_shape` 로그 한 줄(`n`·`l1`·`usable`). **응답 본문·헤더·클라이언트·요청 예산
+불변**이라 엔트리는 그대로(`assets/index-e5tUg05n.js` **193.00 kB / gzip 60.35 kB**), precache 47 entries
+/ 1,151.04 KiB, `/health` 200 · `deployed-sha` = `553475b`.
+
+* **라이브 검증(VM 내부 `127.0.0.1:8790`, 배포 직후)**: 같은 매장(`11199`)에서 두 호출.
+  모르는 앵커 `9999` → **`{"n":45,"l1":7,"usable":35}`** (200, `via:"relation"`, 일반 목록 3행 렌더),
+  실제 앵커 `1075034` → **`{"n":45,"l1":1,"usable":37}`**. 즉 계측이 두 경우를 **다른 숫자로** 남긴다.
+* 실측 근거(읽기 전용 27요청): 모르는 `pdNo` 3개 모두 45건·L1 7종·같은 첫 문서, 실제 앵커 24개는 L1 1종
+  24/24(L2는 4종까지 섞여 판별 불가).
+* **하지 않은 것**: `l1 > 1`을 실패로 판정하거나 목록을 숨기지 않는다 — 랭킹 계약이라 Bible 결정이다.
+  임계값도 정하지 않았다(표본 없이 정한 값은 근거가 아니다). `FLOW3_RELATION_LIVE`는 여전히 `false`.
+* **CI 예외 기록**: 이번 push도 `Required status check "gates" is expected`를 **우회**했다(저장소 소유자
+  bypass). 같은 트리에서 로컬 게이트 전부 통과(tsc·biome·vitest **1,130**·coverage st 94.70/br 88.17/
+  fn 94.15/ln 96.69·build·Playwright **102**)했지만 GitHub `gates` 결과로 확인된 것은 아니다.
+  다만 coverage 첫 회차에서 `AvailabilitySurface.test.tsx` 1건이 실패했고, **단독 실행과 전체 재실행
+  모두 통과**했다(재현되지 않는 타이밍성 실패 — 원인 미확정으로 남긴다).
+
 ### 12.2 검증 명령의 함정 — `gcloud compute ssh`가 따옴표를 지운다
 
 Windows에서 `gcloud compute ssh --command="... -d '{\"query\":\"강남\"}'"`로 보내면 plink가 원격
