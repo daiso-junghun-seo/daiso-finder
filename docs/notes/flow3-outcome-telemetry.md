@@ -18,17 +18,19 @@
 `/api/alternatives` 응답에만, 요청당 한 줄:
 
 ```json
-{"time":"...","event":"alt_outcome","route":"category","status":200,"result":"ready","rows":3,"omitted":0,"durationMs":145}
+{"time":"...","event":"alt_outcome","route":"relation","via":"relation","status":200,"result":"ready","rows":3,"omitted":0,"durationMs":465}
 ```
 
 | 필드 | 값 | 의미 |
 |---|---|---|
-| `route` | `keyword` / `category` / `unknown` | 어느 랭킹으로 물었는가. **본문의 값은 남기지 않는다**(타이핑 검색어·`strCd`·`ctgrNo`·`pdNo` 전부 로그에 없다) |
+| `route` | `keyword` / `category` / `relation` / `unknown` | 어느 파라미터로 물었는가. **본문의 값은 남기지 않는다**(타이핑 검색어·`strCd`·`ctgrNo`·`pdNo` 전부 로그에 없다) |
+| `via` | `relation` / `keyword` / `category` / `null` | **어느 랭킹이 실제로 답했는가** (응답 본문의 필드). `route:"relation"`인데 `via:"keyword"`면 관계 모듈이 실패·0건이라 키워드가 대신 답한 것 — 이 둘을 한 숫자로 세면 안 된다. 실패 응답은 `null`(몰랐다) |
 | `result` | `ready` / `empty` / `failed` / `rejected` / `unknown` | 아래 §3 |
 | `rows` / `omitted` | 정수 또는 `null` | 응답이 실제로 담고 있던 수. **`null`은 "0"이 아니라 "몰랐다"** |
 
 `route`만으로 Flow 3 키워드 경로와 Flow 1 카테고리 회복 경로를 분리해서 볼 수 있다(`/api/alternatives`를
-둘이 공유하므로).
+둘이 공유하므로). `via`는 2026-12-02 O1 다크 빌드와 함께 붙었다 — 플래그가 꺼져 있는 동안
+`route:"relation"`은 **0건이어야 정상**이다.
 
 ## 3. 판정 규칙 (`scripts/api-outcome.mjs`, 테스트 7건)
 
@@ -59,6 +61,11 @@ sudo journalctl -u daiso-finder-proxy --since "7 days ago" --no-pager -o cat \
       ready: ([.[] | select(.result=="ready")] | length),
       empty: ([.[] | select(.result=="empty")] | length),
       failed: ([.[] | select(.result=="failed")] | length)})'
+
+# 관계 랭킹의 실제 기여도 (플래그 on 후): 히트 vs 키워드 폴백
+sudo journalctl -u daiso-finder-proxy --since "7 days ago" --no-pager -o cat \
+  | grep '"event":"alt_outcome"' \
+  | jq -r 'select(.route=="relation") | .via' | sort | uniq -c
 ```
 
 `omitted > 0`인 `ready` 행이 섞여 있으므로 "3행을 다 채웠는가"(§10 row count utilization)는 `rows`로 따로 센다.
@@ -71,6 +78,10 @@ sudo journalctl -u daiso-finder-proxy --since "7 days ago" --no-pager -o cat \
 - **2초 예산 초과로 클라이언트가 끊은 요청** — 프록시는 핸들러를 끝까지 실행하므로 늦게 끝난 응답도
   `ready`로 남을 수 있다. 즉 이 로그의 `durationMs`는 **클라이언트 체감 시간이 아니다**.
 - 로그 보존은 journald 설정을 따른다(§운영의 `--vacuum-time`). 디스크가 아니라 정책이 상한이다.
+- **관계 모듈이 "모르는 상품번호"를 일반 목록으로 대체한 경우**는 구분할 수 없다 — 응답에 그 신호가 없고,
+  우리 계측에는 `via:"relation"` 정상 히트로 보인다(2026-12-02 라이브 관측, `store-api-observations.md`).
+- **관계 실패 vs 관계 0건**도 `via`만으로는 구분되지 않는다(둘 다 키워드 폴백 → `via:"keyword"`). 구분이
+  필요해지면 응답 계약에 필드를 더하는 별도 결정이다. 지금은 지어내지 않는다.
 
 ## 6. 되돌리기
 

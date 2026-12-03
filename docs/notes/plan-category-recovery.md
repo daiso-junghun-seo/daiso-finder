@@ -1,6 +1,6 @@
 # 실행 계획 — 카테고리 회복 경로 (Flow 1 no-match)
 
-상태: **S1~S4 구현·검증 완료, `CATEGORY_RECOVERY_LIVE = false`로 머지 대기(S5).** owner가 RFC §7 권고(C 먼저)를 승인한 2026-11-30 기준 계획이며, 2026-12-01 S1 착수 중 **계획 오류 1건을 발견해 정정**했다(§2.0). B1~B4는 2026-12-01 owner 승인(구현 반영), Bible Decision Log 기록만 남았다.
+상태: **S5까지 완료 — 2026-12-02 `6cae1dc`로 `CATEGORY_RECOVERY_LIVE = true` 배포, 라이브에서 실제 브라우저로 무매치 → 버튼 → 13노드 → 재고 3행까지 확인.** 이 계획은 owner가 RFC §7 권고(C 먼저)를 승인한 2026-11-30 기준이며, 2026-12-01 S1 착수 중 **계획 오류 1건을 발견해 정정**했다(§2.0). B1~B4는 2026-12-01 owner 승인(구현 반영), Bible Decision Log 기록만 남았다. 플래그는 실기기 확인 없이 켰고(owner 지시), 롤백은 상수 1줄이다 — 배포 기록은 [`../deploy/gcp-e2-micro.md`](../deploy/gcp-e2-micro.md) §12.1, 열린 질문은 §B57-16.
 
 근거: [`rfc-category-axis.md`](rfc-category-axis.md) §7 측정 · §B57-12 · `category-taxonomy-2026-11-27.json`.
 
@@ -152,6 +152,9 @@ S1을 쓰기 전 코드를 확인한 결과, `AvailabilityAnswer`는 **상품 1�
 
 - 머지 시 `CATEGORY_RECOVERY_LIVE = false` — 코드·테스트는 들어가고 진입 버튼은 렌더되지 않는다(`NEARBY_LIVE` 선례).
 - 실기기 확인 후 true로 올려 재배포. 롤백은 상수 1줄.
+- **실제로는(2026-12-02)**: owner가 "둘 다"(O1 다크 빌드 + 플래그 on)를 택해 **실기기 확인 전에 켰다**.
+  라이브 검증은 실제 브라우저로 했고(무매치 → 버튼 → 13노드 → 재고 3행), 실기기 확인은 여전히 미완이다.
+  이 예외는 §B57-16에 기록했다.
 
 ---
 
