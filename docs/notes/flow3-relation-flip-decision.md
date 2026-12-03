@@ -1,11 +1,22 @@
 # Flow 3 관계 랭킹 플래그 on 판단 — 사전 결정 문서 (2026-12-03)
 
-> **문서 상태**: APP-SIDE PRE-DECISION. **앱은 이 플래그를 켜지 않는다.** `FLOW3_RELATION_LIVE = false`는
-> owner/Bible 결정 전까지 그대로다. 이 문서는 결정에 필요한 사실과 선택지를 정리할 뿐, 결정을 대신하지
-> 않는다. Product Bible은 read-only다.
+> **문서 상태**: DECIDED — owner가 **A(다크 유지·미채택)** 를 선택했다(2026-12-03). 즉
+> `FLOW3_RELATION_LIVE = false`는 **당분간 확정**이며 `dtlwith`(O1)는 채택하지 않는다. 아래 §1~§7은
+> 결정 당시의 사실·선택지 기록으로 남긴다. Product Bible은 read-only다.
 >
 > 관계: [`rfc-flow3-similarity.md`](rfc-flow3-similarity.md)(O1~O4) · [`o4-relation-telemetry.md`](o4-relation-telemetry.md)
 > (계측과 그 정정) · [`open-questions.md`](open-questions.md) B57-15~19.
+
+## 0. 결정 기록 (2026-12-03)
+
+- **owner 선택: A — 다크 유지·미채택.** 관계 경로는 `FLOW3_RELATION_LIVE = false`로 두고 `/ds/recommend/dtlwith`
+  랭킹을 제품 의존성으로 채택하지 않는다. 이 결정은 **카논 변경 0**(Bible §4·§9 그대로)이며 사용자에게 보이는
+  변화가 없다. O1 코드·`alt_relation_shape` 계측은 **다크로 남긴다**(롤백·재검토 비용 0).
+- **근거**: (1) 켜려면 Bible §9의 "no recommendation service"를 바꾸는 D-행이 먼저 필요하다. (2) 켤 근거였던
+  "실패 모드 관측 가능성"이 O4 정정으로 **무너졌다**(§3). (3) 이 흐름의 원래 문제(외국인 영어 0건)는 **카테고리
+  회복**이 계약 변경 없이 이미 덮는다.
+- **다시 논의하는 조건**: 앵커 소실 빈도·랭킹 품질(U1·U2)을 **사용자 노출 없이** 잴 수단이 생기거나, Bible이
+  §9 예외를 D-행으로 만들 때. 그 전에는 이 결정을 뒤집지 않는다.
 
 ## 1. 켜면 무엇이 바뀌나
 

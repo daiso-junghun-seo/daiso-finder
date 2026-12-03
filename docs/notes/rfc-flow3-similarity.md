@@ -258,6 +258,14 @@ owner가 "둘 다"를 택해 **O1을 다크 플래그로 구현·배포했고, �
 - **여전히 미해결**: 앵커가 조회와 탭 사이에 사라지는 **빈도**는 사용자 노출 없이 잴 수 없다. 플래그 판단은
   [`flow3-relation-flip-decision.md`](flow3-relation-flip-decision.md)로 분리했다.
 
+## 6.3 최종 결정 — O1 미채택 (2026-12-03)
+
+owner가 **A(다크 유지·미채택)** 를 선택했다. `FLOW3_RELATION_LIVE = false`는 당분간 확정이고
+`dtlwith`(O1)는 제품 의존성으로 채택하지 않는다. 카논 변경 0, 사용자 노출 변화 0. O1 코드와
+`alt_relation_shape` 계측은 **다크로 남긴다**(재검토 비용 0). 결정 근거·재논의 조건은
+[`flow3-relation-flip-decision.md`](flow3-relation-flip-decision.md) §0. **이 RFC의 O1은 "구현했으나 미채택"**
+으로 종결한다.
+
 ## 7. What this RFC does NOT claim
 
 - `dtlwith`가 **더 좋은 대안**을 준다고 주장하지 않는다. 좋아 보인다는 것과 매장에서 쇼퍼에게 나은 것은

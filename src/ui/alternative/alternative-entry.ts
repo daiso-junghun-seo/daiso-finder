@@ -19,6 +19,8 @@ export const NEARBY_LIVE = false;
 // kept as the server-side fallback term. The flip is a Bible decision (§9 forbids a recommendation
 // service among this flow's dependencies) — see docs/notes/rfc-flow3-similarity.md. Rollback = this one
 // constant; the server answers both shapes and simply never receives `relatedPdNo` while it is false.
+// 2026-12-03: owner decided A (dark, not adopted) — stay false; see
+// docs/notes/flow3-relation-flip-decision.md §0. The code is kept dark for a cheap future review.
 export const FLOW3_RELATION_LIVE = false;
 
 // Interface §3: "similar-in-store leads by default; nearby leads only when this store cannot serve the
