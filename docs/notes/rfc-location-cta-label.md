@@ -142,3 +142,48 @@ Flow 2가 하는 일의 절반만 말한다. 다만 B1도 "위치"를 유지하�
 - `src/ui/copy.ts` + `src/i18n/{en,es,fr,id,ja,mn,ru,th,vi,zh-CN,zh-TW}.ts` — `SUCCESS_IN_STOCK_CTA` 1키.
 - `src/ui/AnswerCard.test.tsx`·`src/i18n/strings.test.ts` 등 라벨을 참조하는 테스트, 320px 2줄 가드.
 - 배포는 카피 1키라 번들 크기 영향 없음(엔트리 해시만 바뀔 수 있다).
+
+## 8. 결과 — owner 승인 B1 구현·배포 (2026-12-03 `7a63965`)
+
+owner가 "권고대로 진행"으로 **B1(라벨만 변경)** 을 승인했다. C(카드에서 위치 줄 제거)는 채택하지 않았다.
+
+### 8.1 실제로 바꾼 문자열 (12개)
+
+| locale | 변경 전 | 변경 후 | 비고 |
+|---|---|---|---|
+| ko | `위치 보기` | `위치 안내` | 확정 |
+| en | `View location` | `Location guidance` | 확정 |
+| es | `Ver ubicación` | `Guía de ubicación` | 초안 |
+| fr | `Voir l'emplacement` | `Guide en magasin` | 초안 — 직역(`Guide de l'emplacement`)이 320px에서 길어 의미역 |
+| id | `Lihat lokasi` | `Panduan lokasi` | 초안 |
+| ja | `場所を見る` | `場所の案内` | 초안 |
+| mn | `Байршил харах` | `Байршлын заавар` | 초안 |
+| ru | `Где это` | `Гид по магазину` | 초안 — 직역이 길어 의미역 |
+| th | `ดูตำแหน่ง` | `แนะนำตำแหน่ง` | 초안 |
+| vi | `Xem vị trí` | `Hướng dẫn vị trí` | 초안 |
+| zh-CN | `查看位置` | `位置指引` | 초안 |
+| zh-TW | `查看位置` | `位置指引` | 초안 |
+
+**ko/en 외 10개는 초안이다** — 원어민 검수는 이 결정으로 닫히지 않는다(§6의 상시 갭).
+
+### 8.2 바뀌지 않은 것
+
+키(`SUCCESS_IN_STOCK_CTA`)·배선·Flow 1→2 전이·Flow 2 진입 조건(위치 데이터 존재)·`exactly one L2
+next action`·카드 판독 순서(Interface §6). 즉 **문자열만** 바뀌었다. 롤백은 그 키 하나(×12)다.
+
+### 8.3 실측 (공개 URL, 헤드리스 Chromium, 2026-12-03)
+
+- 명동역점(`strCd 10803`) 선택 → `휴지` 검색 → 후보 1건 → **재고 있음 카드**. 카드 버튼 = `매장 변경`,
+  **`위치 안내`**, `담기`, `바코드 스캔`. 구 라벨 `위치 보기` 매치 **0개**.
+- `위치 안내` 탭 → Flow 2: `위치 / 11층 56구역` + `못 찾겠어`. 전이·포커스 정상.
+- 320px ru: CTA **2줄**(h 48.5px, line-height 22.5), 가로 넘침 없음(`scrollWidth` = `clientWidth` = 262).
+- 게이트: tsc/biome clean, vitest **1,128/1,128**, coverage 94.69/88.12/94.15/96.68(불변), Playwright
+  **102**, 엔트리 193.00 kB / gzip 60.35 kB, precache 47 entries / 1,151.04 KiB.
+
+### 8.4 남은 것
+
+- **Bible D-행**: `Interface/availability-check.md` §4 카피표(§6 목업 포함)가 아직 `위치 보기`다. 앱은
+  승인된 순서를 먼저 반영했다 — Bible은 read-only라 agent가 고치지 않는다.
+- 10개 로케일 원어민 검수(§8.1).
+- **이 변경이 어색함을 없앴다는 증거는 없다.** 필드 검증은 여전히 하지 않았다. B1로 부족하면 다음
+  지렛대는 C다(§4).
