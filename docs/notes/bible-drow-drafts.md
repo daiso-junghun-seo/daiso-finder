@@ -1,0 +1,82 @@
+# Bible D-행 초안 — owner 붙여넣기용 (2026-12-03)
+
+> **문서 상태**: APP-SIDE DRAFT. **Product Bible은 agent에게 read-only다 — 이 문서는 Bible을 고치지
+> 않았다.** 아래 표 행을 owner가 `../product-bible/09_Appendix/INDEX.md` §8 Decision Log Archive에
+> 붙여넣고, 각 행이 가리키는 Bible 파일을 직접 수정한다. 근거·측정은 앱 저장소의 `docs/notes/`에 있다.
+>
+> 마지막 D-번호 = **D085**. D086 이후는 비어 있다(2026-12-03 확인).
+
+## 0. 무엇을 붙여넣고, 무엇을 붙여넣지 않는가
+
+| # | D-행 | 상태 | Bible에서 고칠 곳 |
+|---|---|---|---|
+| D086 | Flow 1 Empty의 카테고리 회복 (B1~B4) | 승인됨(owner 2026-12-01) | Experience/Interface/Engineering `availability-check.md` |
+| D087 | 카테고리 라벨 다국어 = D069 확장 (B2) | 승인됨 | Interface `availability-check.md`(새 목록 표면) |
+| D088 | 성공 카드 CTA `위치 보기` → `위치 안내` (B57-17) | 승인됨(owner 2026-12-03) | Interface `availability-check.md`, Interface `in-store-navigation.md` |
+| D089 | Flow 3 유사도 = 리터럴 재검색 유지, 관계 모듈 미채택 (B57-19) | 승인됨(owner 2026-12-03) | **수정 없음** — 기록만(§4/§9가 이미 그 문장) |
+
+**붙여넣지 않는 것**: **§9 "no recommendation service" 예외 D-행.** B57-16 시점에는 O1(관계 모듈)을
+켤 계획이라 예외가 필요했지만, owner가 A(미채택)를 택해 **예외 자체가 필요 없어졌다**. §4·§9는 지금
+문장 그대로가 정본이다.
+
+## 1. 붙여넣을 표 행 (그대로 복사)
+
+`09_Appendix/INDEX.md`의 Decision Log Archive 표에서 **D085 행 다음**에 넣는다.
+
+```markdown
+| D086 | 2026-12-03 | 06_Product/daiso-companion | Flow 1's Empty state gains a category recovery: when a search or scan matches nothing, the answer offers `카테고리로 찾기`, which opens a Flow 1-owned list of the L1 product categories and then the same in-store three-row result surface used elsewhere. The list is a recovery affordance inside Flow 1, never a home or browse surface (Anti-goal 2) and never Flow 3's surface (B4); it adds no seventh top-level UI state — a category that cannot produce three in-stock rows with locations falls through to the existing Empty ladder unchanged (B3). Category codes are opaque vendor values and are never invented or cached as constants. | A non-Korean shopper cannot type the Korean product name and the packaging stays Korean (D068, D069), so the literal search dead-ends on the input side; the vendor already exposes the category tree and returns in-stock products with locations for it, so the dead end becomes a confirmable path without a similarity model, recommendation service, or AI. | junghun.seo |
+| D087 | 2026-12-03 | 06_Product/daiso-companion | Extended D069 to product category labels: an L1 category name is rendered in the shopper's own language, while the vendor category code and the Korean `nameKo` fallback stay untranslated. The app owns the label table because the vendor publishes no multilingual category names; an unknown code degrades to Korean rather than to a blank button or an invented name. | The category recovery exists for a shopper whose query cannot match Korean packaging; showing that recovery list only in Korean would rebuild the same wall one step later. The label is what the shopper must understand, the code is identity — the D069 split applies unchanged. | junghun.seo |
+| D088 | 2026-12-03 | 06_Product/daiso-companion | Changed the Success-in-stock CTA copy from `위치 보기` to `위치 안내` (English `Location guidance`) in the Interface copy table and everywhere the hand-off is named, because the card already prints the floor and zone. The button opens Flow 2's guidance surface (enlarged location, freshness re-check, multiple positions, `못 찾겠어` recovery); behaviour and the Flow 2 entry condition are unchanged, and no map or route is promised. The ten non-Korean locales are first drafts pending native-speaker review. | The label promised to reveal the one thing the card already shows, which reads as a second and different location action; the destination is guidance, not a map. | junghun.seo |
+| D089 | 2026-12-03 | 06_Product/daiso-companion | Flow 3's similarity remains the literal keyword re-search of §4. The vendor relation module (`/ds/recommend/dtlwith`) is not adopted as a dependency, no §9 exception is made, and the dark implementation stays dark behind a flag. The relation-shape telemetry (`alt_relation_shape`: row count, distinct top-level category count, usable count) is retained as an inert counter and changes nothing in §4 or §9. | The module answers an unknown product number with a generic cross-category list and no error, and a wider sample showed the response's category breadth cannot separate that fallback from a legitimate cross-category list (65 anchors measured, 6 mixed, up to 8 top-level categories versus the fallback's 7), so the planned observability precondition for flipping it is not met. The only shopper problem it was meant to address — a non-Korean zero-result search — is already covered by the category recovery (D086), which needs no contract change. | junghun.seo |
+```
+
+## 2. D086이 요구하는 Bible 수정 (B1~B4)
+
+| 파일 | 무엇을 |
+|---|---|
+| `Experience/availability-check.md` §4 Empty | Next에 **카테고리로 찾기**를 추가. "목록은 회복 affordance이며 탐색 표면이 아니다"를 명시. 6상태는 그대로(7번째 상태 없음). |
+| `Interface/availability-check.md` §Final copy table | Empty 행에 `Button`/`CTA`로 `카테고리로 찾기` 추가 + 새 목록 표면(제목·13노드·`다른 카테고리 보기`)의 상태·목업. **B4**: Flow 3의 두 그룹 행 표면을 재사용하지 않고 **Flow 1 전용 목록 표면**임을 적는다. |
+| `Engineering/availability-check.md` §4/§6 | 파이프라인에 `ctgrNo` 조회(카테고리 목록 → 매장 재고 3행)와 실패 모드(502는 오류, 0건은 빈 답)를 추가. `keyword`와 `ctgrNo`는 **동시에 보내지 않는다**. |
+| `Engineering/data-contract.md` | 카테고리 목록 엔드포인트(13 L1, 캠페인 `상품권`·`국민득템` 제외, count는 런타임 값)를 관측 사실로 기록. |
+
+**B3 확인**: 카테고리 결과가 3행 미만/0건이면 기존 Empty 사다리(직원·재검색)를 **그대로** 쓴다.
+새 top-level `UiState`를 만들지 않는다(앱도 `noMatch` 배열 안에서만 렌더).
+
+## 3. D087이 요구하는 Bible 수정 (B2)
+
+- `Interface/availability-check.md`의 새 목록 표면 절에: 라벨은 로케일 언어, **코드와 `nameKo`는 원문**,
+  미지 코드는 `nameKo` 폴백. 13×12 표는 앱이 소유(`src/i18n/category-labels.ts`)하며 Bible은 규칙만 정한다.
+- D069 본문은 **고치지 않는다** — "제품 범위" 문장에 카테고리 라벨이 포함된다는 확장만 D-행으로 남긴다.
+
+## 4. D088이 요구하는 Bible 수정 (B57-17)
+
+`위치 보기`를 **전부** `위치 안내`로. 2026-12-03 기준 위치(줄 번호는 편집 후 밀릴 수 있으니 문자열로 검색):
+
+| 파일 | 줄 | 문맥 |
+|---|---|---|
+| `Interface/availability-check.md` | 46 | Next-action button 표의 L2 목록 |
+| `Interface/availability-check.md` | 153 | Final copy table `Success in stock \| CTA` |
+| `Interface/availability-check.md` | 286 | 상태 목업의 L2 CTA 주석 |
+| `Interface/availability-check.md` | 376 | Label 목록 |
+| `Interface/availability-check.md` | 384 | Primary 색 사용처 |
+| `Interface/availability-check.md` | 432 | "exactly one L2 next action" 문장 |
+| `Interface/in-store-navigation.md` | 39 | "entered from the availability answer's ..." |
+| `Interface/in-store-navigation.md` | 82 | Flow 1 Success → Guidance 다이어그램 |
+| `Interface/in-store-navigation.md` | 143·156 | Partial에서 CTA가 없는 이유 설명 |
+
+영어 문장은 `View location` → `Location guidance`로 함께 바꾼다(현재 Bible은 한국어 라벨만 인용하므로
+영문 표기가 있으면 같이).
+
+## 5. D089 — 수정 없음, 기록만
+
+- `Engineering/alternative-discovery.md` §4(리터럴 재검색)·§9(no recommendation service)는 **그대로가
+  정본**이다. D089는 "측정해 보았고 채택하지 않았다"를 남겨, 다음 사람이 같은 조사를 반복하지 않게 한다.
+- 측정 정본: [`o4-relation-telemetry.md`](o4-relation-telemetry.md) §2.1·§7,
+  [`flow3-relation-flip-decision.md`](flow3-relation-flip-decision.md) §0,
+  [`store-api-observations.md`](store-api-observations.md) `dtlwith` 절.
+
+## 6. 붙여넣은 뒤 앱에서 할 일
+
+1. `docs/notes/open-questions.md` B57-16·B57-17·B57-19의 "Bible D-행 대기"를 **D086~D089로 닫는다**.
+2. `docs/HANDOFF.md`의 "Bible D-행 대기" 문구를 실제 D-번호로 바꾼다.
+3. D088의 10개 로케일 초안은 [`review/README.md`](../review/README.md) 패킷으로 원어민 검수에 넘긴다.

@@ -49,3 +49,4 @@ test-results/
 .headroom/
 .superpowers/
 .claude/
+.tmp-locale-dump.*

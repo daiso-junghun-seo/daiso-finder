@@ -14,7 +14,9 @@
 import type { Locale } from './locale';
 
 // code → 12 labels. Key order is irrelevant; unknown codes fall through to nameKo.
-const LABELS: Record<string, Record<Locale, string>> = {
+// Exported so scripts/export-locale-review.mjs can enumerate the review surface without
+// parsing this file's text. The table stays the single source; nothing else reads it.
+export const LABELS: Record<string, Record<Locale, string>> = {
   CTGR_01050: {
     ko: '뷰티/위생',
     en: 'Beauty & hygiene',
