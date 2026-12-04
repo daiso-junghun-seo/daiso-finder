@@ -52,7 +52,13 @@ test('a failed cart chunk renders the honest stand-in and keeps the dialog contr
 test('a composing Escape never dismisses the loading shell', async () => {
   const h = handlers();
   render(<CartSheetLoader cart={cart} otherStoreCount={0} locale="ko" {...h} />);
-  expect(await screen.findByRole('dialog', { name: '장바구니 · 명동역점' })).toBeInTheDocument();
+  // Assert inside waitFor, not `findByRole(...)` + `toBeInTheDocument()`: the rejected chunk replaces
+  // the Suspense shell with the stand-in, and both are the same labelled dialog. findByRole runs its
+  // query inside an async act, so the swap can land during that await and the matcher then sees a
+  // detached node. Re-running the query is the point here — either node is the shell contract.
+  await waitFor(() =>
+    expect(screen.getByRole('dialog', { name: '장바구니 · 명동역점' })).toBeInTheDocument(),
+  );
   fireEvent.keyDown(document, { key: 'Escape', isComposing: true });
   expect(h.onClose).not.toHaveBeenCalled();
   fireEvent.keyDown(document, { key: 'Escape' });

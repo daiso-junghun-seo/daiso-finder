@@ -64,18 +64,23 @@ async function decodeScan(value: string) {
   });
 }
 
-// Wait for the scanner dialog to be open. NOT `await screen.findByRole('dialog')` followed by
-// `.toBeInTheDocument()`: the scanner sits behind a lazy boundary (ScannerOverlayLoader), which paints
-// a same-shape dialog shell (SheetShell) while the chunk loads and then swaps it for the overlay's own
-// dialog. findByRole runs its query inside an async act, so the swap can land during that await — the
-// query returns the shell, and the matcher then finds that node already detached. That is an artifact
-// of the bundle split, not product behaviour: the shopper sees one dialog the whole time.
-// Asserting *inside* waitFor re-runs the query, so a swap between query and matcher simply retries.
-// (Raising the timeout, the earlier attempt, cannot help: the node is not late, it is replaced.)
+// Wait for the scanner dialog to be open *and* loaded. NOT `await screen.findByRole('dialog')`
+// followed by `.toBeInTheDocument()`: the scanner sits behind a lazy boundary
+// (ScannerOverlayLoader), which paints a same-shape dialog shell (SheetShell) while the chunk loads
+// and then swaps it for the overlay's own dialog. findByRole runs its query inside an async act, so
+// the swap can land during that await — the query returns the shell, and the matcher then finds that
+// node already detached. That is an artifact of the bundle split, not product behaviour: the shopper
+// sees one dialog the whole time. (Raising the timeout cannot help: the node is not late, it is
+// replaced.)
+//
+// Waiting for the loaded overlay removes the race instead of retrying through it, and every caller
+// below needs a node that survives — a click target or a placement reference. The shell's own
+// first-frame contract is pinned by ScannerOverlayLoader.test.tsx, so nothing is lost by waiting
+// here. <video> is the structural difference: only the loaded overlay renders it.
 async function expectScanDialogOpen() {
   await waitFor(
     () => {
-      expect(screen.getByRole('dialog')).toBeInTheDocument();
+      expect(screen.getByRole('dialog').querySelector('video')).not.toBeNull();
     },
     { timeout: 3000 },
   );
@@ -1127,15 +1132,9 @@ describe('barcode scan entry', () => {
     const user = userEvent.setup();
     const { container } = render(<AvailabilitySurface />);
     await user.click(screen.getByRole('button', { name: SCAN_BUTTON_LABEL }));
-    // Read the dialog only once the loaded overlay owns it: the shell the lazy boundary paints while
-    // the chunk loads carries none of the viewfinder markup, so a <video> inside the dialog means the
-    // swap is over and the placement assertions below see the node the shopper actually keeps.
-    await waitFor(
-      () => {
-        expect(screen.getByRole('dialog').querySelector('video')).not.toBeNull();
-      },
-      { timeout: 3000 },
-    );
+    // Read the dialog only once the loaded overlay owns it (see expectScanDialogOpen): the placement
+    // assertions below must see the node the shopper actually keeps, not the shell it replaces.
+    await expectScanDialogOpen();
     const dialog = screen.getByRole('dialog');
     expect(dialog).toBeInTheDocument();
     // The overlay mounts OUTSIDE .surface-content, as a sibling of the sheet. That container carries
@@ -1160,7 +1159,8 @@ describe('barcode scan entry', () => {
     });
     const { container } = render(<AvailabilitySurface />);
     await user.click(screen.getByRole('button', { name: SCAN_BUTTON_LABEL }));
-    const dialog = await screen.findByRole('dialog');
+    await expectScanDialogOpen();
+    const dialog = screen.getByRole('dialog');
     expect(container.querySelector('.surface-content')).not.toContainElement(dialog);
     expect(container.querySelector('.surface-content')).toHaveAttribute('inert');
   });
@@ -1170,7 +1170,11 @@ describe('barcode scan entry', () => {
     render(<AvailabilitySurface />);
     const scanButton = screen.getByRole('button', { name: SCAN_BUTTON_LABEL });
     await user.click(scanButton);
-    await user.click(await screen.findByRole('button', { name: '닫기' }));
+    // Click the loaded overlay's 닫기, not the shell's: awaiting findByRole for the button can hand
+    // back the shell's copy, which is detached by the time the click runs — the click then does
+    // nothing and the focus assertion fails for a reason that has nothing to do with the behaviour.
+    await expectScanDialogOpen();
+    await user.click(screen.getByRole('button', { name: '닫기' }));
     await waitFor(() => expect(scanButton).toHaveFocus());
   });
 
