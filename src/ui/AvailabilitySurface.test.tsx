@@ -64,6 +64,23 @@ async function decodeScan(value: string) {
   });
 }
 
+// Wait for the scanner dialog to be open. NOT `await screen.findByRole('dialog')` followed by
+// `.toBeInTheDocument()`: the scanner sits behind a lazy boundary (ScannerOverlayLoader), which paints
+// a same-shape dialog shell (SheetShell) while the chunk loads and then swaps it for the overlay's own
+// dialog. findByRole runs its query inside an async act, so the swap can land during that await — the
+// query returns the shell, and the matcher then finds that node already detached. That is an artifact
+// of the bundle split, not product behaviour: the shopper sees one dialog the whole time.
+// Asserting *inside* waitFor re-runs the query, so a swap between query and matcher simply retries.
+// (Raising the timeout, the earlier attempt, cannot help: the node is not late, it is replaced.)
+async function expectScanDialogOpen() {
+  await waitFor(
+    () => {
+      expect(screen.getByRole('dialog')).toBeInTheDocument();
+    },
+    { timeout: 3000 },
+  );
+}
+
 // Records every ProductSearchPort call the surface's production pipeline makes, delegating to the real
 // mock search so no other test's behaviour changes. Used to prove the scan path never searches at all.
 const searchControl = vi.hoisted(() => ({ calls: [] as string[] }));
@@ -252,10 +269,7 @@ describe('keep product on store switch (2026-10-13)', () => {
     scanControl.decode = undefined;
     render(<AvailabilitySurface />);
     await user.click(screen.getByRole('button', { name: SCAN_BUTTON_LABEL }));
-    // The overlay mounts in an effect; on a loaded CI/agent machine 1s (Testing Library's default) was
-    // not enough in 2 of 4 full-suite runs while the same test passed standalone. This is a wait budget,
-    // not a product expectation: no behavior changed.
-    expect(await screen.findByRole('dialog', {}, { timeout: 3000 })).toBeInTheDocument();
+    await expectScanDialogOpen();
     await decodeScan('19987');
     expect(await screen.findByText('이 매장에 있어요', {}, { timeout: 3000 })).toBeInTheDocument();
     searchControl.calls = [];
@@ -1018,7 +1032,7 @@ describe('barcode scan entry', () => {
     const user = userEvent.setup();
     render(<AvailabilitySurface />);
     await user.click(screen.getByRole('button', { name: SCAN_BUTTON_LABEL }));
-    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    await expectScanDialogOpen();
     await decodeScan('19987');
     expect(await screen.findByText('이 매장에 있어요')).toBeInTheDocument();
     expect(searchControl.calls).toEqual([]);
@@ -1113,7 +1127,16 @@ describe('barcode scan entry', () => {
     const user = userEvent.setup();
     const { container } = render(<AvailabilitySurface />);
     await user.click(screen.getByRole('button', { name: SCAN_BUTTON_LABEL }));
-    const dialog = await screen.findByRole('dialog');
+    // Read the dialog only once the loaded overlay owns it: the shell the lazy boundary paints while
+    // the chunk loads carries none of the viewfinder markup, so a <video> inside the dialog means the
+    // swap is over and the placement assertions below see the node the shopper actually keeps.
+    await waitFor(
+      () => {
+        expect(screen.getByRole('dialog').querySelector('video')).not.toBeNull();
+      },
+      { timeout: 3000 },
+    );
+    const dialog = screen.getByRole('dialog');
     expect(dialog).toBeInTheDocument();
     // The overlay mounts OUTSIDE .surface-content, as a sibling of the sheet. That container carries
     // `inert` while a modal is open, so an overlay nested inside it would render itself inert; and
@@ -1158,7 +1181,7 @@ describe('barcode scan entry', () => {
     const recentBefore = useAvailabilityStore.getState().recentSearches;
     render(<AvailabilitySurface />);
     await user.click(screen.getByRole('button', { name: SCAN_BUTTON_LABEL }));
-    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    await expectScanDialogOpen();
     await decodeScan('19987');
     expect(await screen.findByText('이 매장에 있어요')).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
