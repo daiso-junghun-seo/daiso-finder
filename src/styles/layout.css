@@ -742,7 +742,7 @@ main h1 {
 .cta--primary.cta--compact {
   width: auto;
   min-height: 44px;
-  padding: 8px 18px;
+  padding: 8px 12px;
 }
 
 /* Answer hero: price · location reads one notch above Heading (still the Heading role).

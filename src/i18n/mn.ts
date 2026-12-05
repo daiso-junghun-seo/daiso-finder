@@ -25,15 +25,15 @@ const TEXT: CopyDict = {
   ERROR_NO_CACHE_BODY: 'Холболт тогтворгүй байна. Дахин оролдох эсвэл ажилтнаас асууна уу.',
   RETRY_BUTTON: 'Дахин шалгах',
   SUCCESS_IN_STOCK_STATUS: 'Энэ дэлгүүрт байна',
-  SUCCESS_IN_STOCK_CTA: 'Байршлын заавар',
+  SUCCESS_IN_STOCK_CTA: 'Байршил',
   LIVE_FRESHNESS_CAPTION: 'Сая шалгасан',
   SUCCESS_OUT_BODY:
     'Одоогоор дууссан байна. Ойролцоох нөөц болон төстэй бүтээгдэхүүнийг харж болно.',
-  SUCCESS_OUT_CTA: 'Хөлөг сонголт харах',
+  SUCCESS_OUT_CTA: 'Төстэй',
   SUCCESS_OUT_SECONDARY_CTA: 'Нөхөн нийлүүлэлтийн мэдэгдэл',
   SUCCESS_ENDED_BODY:
     'Энэ бүтээгдэхүүн үйлдвэрлэлээс хасагдсан. Төстэй бүтээгдэхүүнийг харж болно.',
-  SUCCESS_ENDED_CTA: 'Хөлөг сонголт харах',
+  SUCCESS_ENDED_CTA: 'Төстэй',
   SUCCESS_NOT_CARRIED_BODY:
     'Энэ дэлгүүр энэ бүтээгдэхүүнийг зардаггүй. Ойролцоох дэлгүүрийг харж болно.',
   SUCCESS_NOT_CARRIED_CTA: 'Ойролцоох дэлгүүр харах',

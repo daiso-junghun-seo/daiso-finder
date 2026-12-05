@@ -140,13 +140,13 @@
 | `STORE_SELECT_SEARCH_PLACEHOLDER` | 매장명 또는 지역명으로 검색 | Search by store or area name | 店舗名または地域名で検索 |  |
 | `STORE_SELECT_TITLE` | 매장 선택 | Select store | 店舗を選択 |  |
 | `SUCCESS_ENDED_BODY` | 판매가 끝난 상품이에요. 비슷한 상품을 보여드릴게요. | This product has been discontinued. We can show similar items. | 販売終了した商品です。類似商品を確認できます。 |  |
-| `SUCCESS_ENDED_CTA` | 대안 보기 | See alternatives | 代替商品を見る |  |
-| `SUCCESS_IN_STOCK_CTA` | 위치 안내 | Location guidance | 場所の案内 |  |
+| `SUCCESS_ENDED_CTA` | 대안 보기 | Alternatives | 代替 |  |
+| `SUCCESS_IN_STOCK_CTA` | 위치 안내 | Location | 場所 |  |
 | `SUCCESS_IN_STOCK_STATUS` | 이 매장에 있어요 | In stock at this store | この店にあります |  |
 | `SUCCESS_NOT_CARRIED_BODY` | 이 매장에서는 팔지 않는 상품이에요. 근처 매장을 보여드릴게요. | This store does not carry this product. We can show nearby stores. | この店では取り扱っていない商品です。近くの店舗を確認できます。 |  |
 | `SUCCESS_NOT_CARRIED_CTA` | 근처 매장 보기 | See nearby stores | 近くの店舗を見る |  |
 | `SUCCESS_OUT_BODY` | 지금은 품절이에요. 근처 매장 재고와 비슷한 상품을 보여드릴게요. | Out of stock for now. We can show nearby stock and similar items. | 現在在庫切れです。近くの在庫や類似商品を確認できます。 |  |
-| `SUCCESS_OUT_CTA` | 대안 보기 | See alternatives | 代替商品を見る |  |
+| `SUCCESS_OUT_CTA` | 대안 보기 | Alternatives | 代替 |  |
 | `SUCCESS_OUT_SECONDARY_CTA` | 재입고 알림 | Restock alerts | 入荷通知 |  |
 | `SUCCESS_RESTOCKING_CTA` | 재입고 알림 | Restock alerts | 入荷通知 |  |
 
@@ -179,7 +179,7 @@
 | `cartTotalLabel` | `(5000)` | 합계 5,000원 | Total ₩5,000 | 合計 ₩5,000 |  |
 | `emptyBody` | `('스킨팩')` | '스킨팩'(으)로 등록된 상품을 찾지 못했어요. 바코드를 스캔하거나 다른 이름으로 검색해 보세요. | No product registered as '스킨팩'. Scan the barcode or try another name. | 「스킨팩」という商品は登録されていません。バーコードをスキャンするか、別の名前でお試しください。 |  |
 | `extraPositionsLabel` | `(3)` | 다른 위치 3곳 더 ▾ | 3 more locations ▾ | 他に 3 か所 ▾ |  |
-| `factsFor` | `({ kind })` | inStock: 이 매장에 있어요 / 위치 안내 · temporarilyOut: 지금은 품절이에요. 근처 매장 재고와 비슷한 상품을 보여드릴게요. / 대안 보기 · discontinued: 판매가 끝난 상품이에요. 비슷한 상품을 보여드릴게요. / 대안 보기 · notCarried: 이 매장에서는 팔지 않는 상품이에요. 근처 매장을 보여드릴게요. / 근처 매장 보기 · restockArriving: 2026-12-10 전후에 들어올 예정이에요. / 재입고 알림 | inStock: In stock at this store / Location guidance · temporarilyOut: Out of stock for now. We can show nearby stock and similar items. / See alternatives · discontinued: This product has been discontinued. We can show similar items. / See alternatives · notCarried: This store does not carry this product. We can show nearby stores. / See nearby stores · restockArriving: Expected around 2026-12-10. / Restock alerts | inStock: この店にあります / 場所の案内 · temporarilyOut: 現在在庫切れです。近くの在庫や類似商品を確認できます。 / 代替商品を見る · discontinued: 販売終了した商品です。類似商品を確認できます。 / 代替商品を見る · notCarried: この店では取り扱っていない商品です。近くの店舗を確認できます。 / 近くの店舗を見る · restockArriving: 2026-12-10前後に入荷予定です。 / 入荷通知 |  |
+| `factsFor` | `({ kind })` | inStock: 이 매장에 있어요 / 위치 안내 · temporarilyOut: 지금은 품절이에요. 근처 매장 재고와 비슷한 상품을 보여드릴게요. / 대안 보기 · discontinued: 판매가 끝난 상품이에요. 비슷한 상품을 보여드릴게요. / 대안 보기 · notCarried: 이 매장에서는 팔지 않는 상품이에요. 근처 매장을 보여드릴게요. / 근처 매장 보기 · restockArriving: 2026-12-10 전후에 들어올 예정이에요. / 재입고 알림 | inStock: In stock at this store / Location · temporarilyOut: Out of stock for now. We can show nearby stock and similar items. / Alternatives · discontinued: This product has been discontinued. We can show similar items. / Alternatives · notCarried: This store does not carry this product. We can show nearby stores. / See nearby stores · restockArriving: Expected around 2026-12-10. / Restock alerts | inStock: この店にあります / 場所 · temporarilyOut: 現在在庫切れです。近くの在庫や類似商品を確認できます。 / 代替 · discontinued: 販売終了した商品です。類似商品を確認できます。 / 代替 · notCarried: この店では取り扱っていない商品です。近くの店舗を確認できます。 / 近くの店舗を見る · restockArriving: 2026-12-10前後に入荷予定です。 / 入荷通知 |  |
 | `lowQtyCaption` | `(2)` | 재고 2개 이하 · 방금 확인 | 2 or fewer left · just checked | 残り 2 個以下 · たった今確認 |  |
 | `navigationFreshnessCaption` | `(now-180000, now)` | 3분 전에 확인한 재고예요 | Checked 3 min ago | 3 分前に確認 |  |
 | `navigationMultiHeading` | `(3)` | 3곳에 있어요 | It is in 3 places | 3 か所にあります |  |

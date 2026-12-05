@@ -140,13 +140,13 @@
 | `STORE_SELECT_SEARCH_PLACEHOLDER` | 매장명 또는 지역명으로 검색 | Search by store or area name | Tìm theo tên cửa hàng hoặc khu vực |  |
 | `STORE_SELECT_TITLE` | 매장 선택 | Select store | Chọn cửa hàng |  |
 | `SUCCESS_ENDED_BODY` | 판매가 끝난 상품이에요. 비슷한 상품을 보여드릴게요. | This product has been discontinued. We can show similar items. | Sản phẩm đã ngừng kinh doanh. Có thể xem sản phẩm tương tự. |  |
-| `SUCCESS_ENDED_CTA` | 대안 보기 | See alternatives | Xem lựa chọn khác |  |
-| `SUCCESS_IN_STOCK_CTA` | 위치 안내 | Location guidance | Hướng dẫn vị trí |  |
+| `SUCCESS_ENDED_CTA` | 대안 보기 | Alternatives | Tương tự |  |
+| `SUCCESS_IN_STOCK_CTA` | 위치 안내 | Location | Vị trí |  |
 | `SUCCESS_IN_STOCK_STATUS` | 이 매장에 있어요 | In stock at this store | Có hàng tại cửa hàng này |  |
 | `SUCCESS_NOT_CARRIED_BODY` | 이 매장에서는 팔지 않는 상품이에요. 근처 매장을 보여드릴게요. | This store does not carry this product. We can show nearby stores. | Cửa hàng này không bán sản phẩm này. Có thể xem cửa hàng gần đây. |  |
 | `SUCCESS_NOT_CARRIED_CTA` | 근처 매장 보기 | See nearby stores | Xem cửa hàng gần đây |  |
 | `SUCCESS_OUT_BODY` | 지금은 품절이에요. 근처 매장 재고와 비슷한 상품을 보여드릴게요. | Out of stock for now. We can show nearby stock and similar items. | Hiện đã hết hàng. Có thể xem tồn kho gần đây và sản phẩm tương tự. |  |
-| `SUCCESS_OUT_CTA` | 대안 보기 | See alternatives | Xem lựa chọn khác |  |
+| `SUCCESS_OUT_CTA` | 대안 보기 | Alternatives | Tương tự |  |
 | `SUCCESS_OUT_SECONDARY_CTA` | 재입고 알림 | Restock alerts | Thông báo nhập hàng |  |
 | `SUCCESS_RESTOCKING_CTA` | 재입고 알림 | Restock alerts | Thông báo nhập hàng |  |
 
@@ -179,7 +179,7 @@
 | `cartTotalLabel` | `(5000)` | 합계 5,000원 | Total ₩5,000 | Tổng ₩5,000 |  |
 | `emptyBody` | `('스킨팩')` | '스킨팩'(으)로 등록된 상품을 찾지 못했어요. 바코드를 스캔하거나 다른 이름으로 검색해 보세요. | No product registered as '스킨팩'. Scan the barcode or try another name. | Không có sản phẩm nào đăng ký là '스킨팩'. Hãy quét mã vạch hoặc thử tên khác. |  |
 | `extraPositionsLabel` | `(3)` | 다른 위치 3곳 더 ▾ | 3 more locations ▾ | Thêm 3 vị trí ▾ |  |
-| `factsFor` | `({ kind })` | inStock: 이 매장에 있어요 / 위치 안내 · temporarilyOut: 지금은 품절이에요. 근처 매장 재고와 비슷한 상품을 보여드릴게요. / 대안 보기 · discontinued: 판매가 끝난 상품이에요. 비슷한 상품을 보여드릴게요. / 대안 보기 · notCarried: 이 매장에서는 팔지 않는 상품이에요. 근처 매장을 보여드릴게요. / 근처 매장 보기 · restockArriving: 2026-12-10 전후에 들어올 예정이에요. / 재입고 알림 | inStock: In stock at this store / Location guidance · temporarilyOut: Out of stock for now. We can show nearby stock and similar items. / See alternatives · discontinued: This product has been discontinued. We can show similar items. / See alternatives · notCarried: This store does not carry this product. We can show nearby stores. / See nearby stores · restockArriving: Expected around 2026-12-10. / Restock alerts | inStock: Có hàng tại cửa hàng này / Hướng dẫn vị trí · temporarilyOut: Hiện đã hết hàng. Có thể xem tồn kho gần đây và sản phẩm tương tự. / Xem lựa chọn khác · discontinued: Sản phẩm đã ngừng kinh doanh. Có thể xem sản phẩm tương tự. / Xem lựa chọn khác · notCarried: Cửa hàng này không bán sản phẩm này. Có thể xem cửa hàng gần đây. / Xem cửa hàng gần đây · restockArriving: Dự kiến có hàng khoảng 2026-12-10. / Thông báo nhập hàng |  |
+| `factsFor` | `({ kind })` | inStock: 이 매장에 있어요 / 위치 안내 · temporarilyOut: 지금은 품절이에요. 근처 매장 재고와 비슷한 상품을 보여드릴게요. / 대안 보기 · discontinued: 판매가 끝난 상품이에요. 비슷한 상품을 보여드릴게요. / 대안 보기 · notCarried: 이 매장에서는 팔지 않는 상품이에요. 근처 매장을 보여드릴게요. / 근처 매장 보기 · restockArriving: 2026-12-10 전후에 들어올 예정이에요. / 재입고 알림 | inStock: In stock at this store / Location · temporarilyOut: Out of stock for now. We can show nearby stock and similar items. / Alternatives · discontinued: This product has been discontinued. We can show similar items. / Alternatives · notCarried: This store does not carry this product. We can show nearby stores. / See nearby stores · restockArriving: Expected around 2026-12-10. / Restock alerts | inStock: Có hàng tại cửa hàng này / Vị trí · temporarilyOut: Hiện đã hết hàng. Có thể xem tồn kho gần đây và sản phẩm tương tự. / Tương tự · discontinued: Sản phẩm đã ngừng kinh doanh. Có thể xem sản phẩm tương tự. / Tương tự · notCarried: Cửa hàng này không bán sản phẩm này. Có thể xem cửa hàng gần đây. / Xem cửa hàng gần đây · restockArriving: Dự kiến có hàng khoảng 2026-12-10. / Thông báo nhập hàng |  |
 | `lowQtyCaption` | `(2)` | 재고 2개 이하 · 방금 확인 | 2 or fewer left · just checked | Còn 2 hoặc ít hơn · vừa kiểm tra |  |
 | `navigationFreshnessCaption` | `(now-180000, now)` | 3분 전에 확인한 재고예요 | Checked 3 min ago | Đã kiểm tra 3 phút trước |  |
 | `navigationMultiHeading` | `(3)` | 3곳에 있어요 | It is in 3 places | Có ở 3 vị trí |  |

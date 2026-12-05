@@ -44,15 +44,15 @@ export const RETRY_BUTTON = 'Retry';
 export const SUCCESS_IN_STOCK_STATUS = 'In stock at this store';
 // RFC rfc-location-cta-label.md B1 (§B57-17): names Flow 2's guidance surface, not the location line
 // the card already printed. Twin of the ko string; the Bible D-row is pending.
-export const SUCCESS_IN_STOCK_CTA = 'Location guidance';
+export const SUCCESS_IN_STOCK_CTA = 'Location';
 export const LIVE_FRESHNESS_CAPTION = 'Just checked';
 
 export const SUCCESS_OUT_BODY = 'Out of stock for now. We can show nearby stock and similar items.';
-export const SUCCESS_OUT_CTA = 'See alternatives';
+export const SUCCESS_OUT_CTA = 'Alternatives';
 export const SUCCESS_OUT_SECONDARY_CTA = 'Restock alerts';
 
 export const SUCCESS_ENDED_BODY = 'This product has been discontinued. We can show similar items.';
-export const SUCCESS_ENDED_CTA = 'See alternatives';
+export const SUCCESS_ENDED_CTA = 'Alternatives';
 
 export const SUCCESS_NOT_CARRIED_BODY =
   'This store does not carry this product. We can show nearby stores.';

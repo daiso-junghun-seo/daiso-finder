@@ -24,14 +24,14 @@ const TEXT: CopyDict = {
   ERROR_NO_CACHE_BODY: 'Connexion instable. Réessayez ou demandez au personnel.',
   RETRY_BUTTON: 'Réessayer',
   SUCCESS_IN_STOCK_STATUS: 'Disponible dans ce magasin',
-  SUCCESS_IN_STOCK_CTA: 'Guide en magasin',
+  SUCCESS_IN_STOCK_CTA: 'Rayon',
   LIVE_FRESHNESS_CAPTION: "Vérifié à l'instant",
   SUCCESS_OUT_BODY:
     'Rupture de stock pour le moment. Vous pouvez voir le stock à proximité et des produits similaires.',
-  SUCCESS_OUT_CTA: 'Voir les alternatives',
+  SUCCESS_OUT_CTA: 'Alternatives',
   SUCCESS_OUT_SECONDARY_CTA: 'Alerte de réapprovisionnement',
   SUCCESS_ENDED_BODY: "Ce produit n'est plus fabriqué. Vous pouvez voir des produits similaires.",
-  SUCCESS_ENDED_CTA: 'Voir les alternatives',
+  SUCCESS_ENDED_CTA: 'Alternatives',
   SUCCESS_NOT_CARRIED_BODY:
     'Ce magasin ne vend pas ce produit. Vous pouvez voir les magasins à proximité.',
   SUCCESS_NOT_CARRIED_CTA: 'Voir les magasins à proximité',

@@ -140,13 +140,13 @@
 | `STORE_SELECT_SEARCH_PLACEHOLDER` | 매장명 또는 지역명으로 검색 | Search by store or area name | Rechercher par magasin ou quartier |  |
 | `STORE_SELECT_TITLE` | 매장 선택 | Select store | Choisir un magasin |  |
 | `SUCCESS_ENDED_BODY` | 판매가 끝난 상품이에요. 비슷한 상품을 보여드릴게요. | This product has been discontinued. We can show similar items. | Ce produit n'est plus fabriqué. Vous pouvez voir des produits similaires. |  |
-| `SUCCESS_ENDED_CTA` | 대안 보기 | See alternatives | Voir les alternatives |  |
-| `SUCCESS_IN_STOCK_CTA` | 위치 안내 | Location guidance | Guide en magasin |  |
+| `SUCCESS_ENDED_CTA` | 대안 보기 | Alternatives | Alternatives |  |
+| `SUCCESS_IN_STOCK_CTA` | 위치 안내 | Location | Rayon |  |
 | `SUCCESS_IN_STOCK_STATUS` | 이 매장에 있어요 | In stock at this store | Disponible dans ce magasin |  |
 | `SUCCESS_NOT_CARRIED_BODY` | 이 매장에서는 팔지 않는 상품이에요. 근처 매장을 보여드릴게요. | This store does not carry this product. We can show nearby stores. | Ce magasin ne vend pas ce produit. Vous pouvez voir les magasins à proximité. |  |
 | `SUCCESS_NOT_CARRIED_CTA` | 근처 매장 보기 | See nearby stores | Voir les magasins à proximité |  |
 | `SUCCESS_OUT_BODY` | 지금은 품절이에요. 근처 매장 재고와 비슷한 상품을 보여드릴게요. | Out of stock for now. We can show nearby stock and similar items. | Rupture de stock pour le moment. Vous pouvez voir le stock à proximité et des produits similaires. |  |
-| `SUCCESS_OUT_CTA` | 대안 보기 | See alternatives | Voir les alternatives |  |
+| `SUCCESS_OUT_CTA` | 대안 보기 | Alternatives | Alternatives |  |
 | `SUCCESS_OUT_SECONDARY_CTA` | 재입고 알림 | Restock alerts | Alerte de réapprovisionnement |  |
 | `SUCCESS_RESTOCKING_CTA` | 재입고 알림 | Restock alerts | Alerte de réapprovisionnement |  |
 
@@ -179,7 +179,7 @@
 | `cartTotalLabel` | `(5000)` | 합계 5,000원 | Total ₩5,000 | Total ₩5,000 |  |
 | `emptyBody` | `('스킨팩')` | '스킨팩'(으)로 등록된 상품을 찾지 못했어요. 바코드를 스캔하거나 다른 이름으로 검색해 보세요. | No product registered as '스킨팩'. Scan the barcode or try another name. | Aucun produit enregistré sous « 스킨팩 ». Scannez le code-barres ou essayez un autre nom. |  |
 | `extraPositionsLabel` | `(3)` | 다른 위치 3곳 더 ▾ | 3 more locations ▾ | 3 autres emplacements ▾ |  |
-| `factsFor` | `({ kind })` | inStock: 이 매장에 있어요 / 위치 안내 · temporarilyOut: 지금은 품절이에요. 근처 매장 재고와 비슷한 상품을 보여드릴게요. / 대안 보기 · discontinued: 판매가 끝난 상품이에요. 비슷한 상품을 보여드릴게요. / 대안 보기 · notCarried: 이 매장에서는 팔지 않는 상품이에요. 근처 매장을 보여드릴게요. / 근처 매장 보기 · restockArriving: 2026-12-10 전후에 들어올 예정이에요. / 재입고 알림 | inStock: In stock at this store / Location guidance · temporarilyOut: Out of stock for now. We can show nearby stock and similar items. / See alternatives · discontinued: This product has been discontinued. We can show similar items. / See alternatives · notCarried: This store does not carry this product. We can show nearby stores. / See nearby stores · restockArriving: Expected around 2026-12-10. / Restock alerts | inStock: Disponible dans ce magasin / Guide en magasin · temporarilyOut: Rupture de stock pour le moment. Vous pouvez voir le stock à proximité et des produits similaires. / Voir les alternatives · discontinued: Ce produit n'est plus fabriqué. Vous pouvez voir des produits similaires. / Voir les alternatives · notCarried: Ce magasin ne vend pas ce produit. Vous pouvez voir les magasins à proximité. / Voir les magasins à proximité · restockArriving: Prévu vers le 2026-12-10. / Alerte de réapprovisionnement |  |
+| `factsFor` | `({ kind })` | inStock: 이 매장에 있어요 / 위치 안내 · temporarilyOut: 지금은 품절이에요. 근처 매장 재고와 비슷한 상품을 보여드릴게요. / 대안 보기 · discontinued: 판매가 끝난 상품이에요. 비슷한 상품을 보여드릴게요. / 대안 보기 · notCarried: 이 매장에서는 팔지 않는 상품이에요. 근처 매장을 보여드릴게요. / 근처 매장 보기 · restockArriving: 2026-12-10 전후에 들어올 예정이에요. / 재입고 알림 | inStock: In stock at this store / Location · temporarilyOut: Out of stock for now. We can show nearby stock and similar items. / Alternatives · discontinued: This product has been discontinued. We can show similar items. / Alternatives · notCarried: This store does not carry this product. We can show nearby stores. / See nearby stores · restockArriving: Expected around 2026-12-10. / Restock alerts | inStock: Disponible dans ce magasin / Rayon · temporarilyOut: Rupture de stock pour le moment. Vous pouvez voir le stock à proximité et des produits similaires. / Alternatives · discontinued: Ce produit n'est plus fabriqué. Vous pouvez voir des produits similaires. / Alternatives · notCarried: Ce magasin ne vend pas ce produit. Vous pouvez voir les magasins à proximité. / Voir les magasins à proximité · restockArriving: Prévu vers le 2026-12-10. / Alerte de réapprovisionnement |  |
 | `lowQtyCaption` | `(2)` | 재고 2개 이하 · 방금 확인 | 2 or fewer left · just checked | Il en reste 2 ou moins · vérifié à l’instant |  |
 | `navigationFreshnessCaption` | `(now-180000, now)` | 3분 전에 확인한 재고예요 | Checked 3 min ago | Vérifié il y a 3 min |  |
 | `navigationMultiHeading` | `(3)` | 3곳에 있어요 | It is in 3 places | Il est à 3 endroits |  |

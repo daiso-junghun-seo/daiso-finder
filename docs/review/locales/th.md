@@ -140,13 +140,13 @@
 | `STORE_SELECT_SEARCH_PLACEHOLDER` | 매장명 또는 지역명으로 검색 | Search by store or area name | ค้นหาด้วยชื่อสาขาหรือพื้นที่ |  |
 | `STORE_SELECT_TITLE` | 매장 선택 | Select store | เลือกสาขา |  |
 | `SUCCESS_ENDED_BODY` | 판매가 끝난 상품이에요. 비슷한 상품을 보여드릴게요. | This product has been discontinued. We can show similar items. | สินค้านี้เลิกจำหน่ายแล้ว สามารถดูสินค้าคล้ายกันได้ |  |
-| `SUCCESS_ENDED_CTA` | 대안 보기 | See alternatives | ดูสินค้าทางเลือก |  |
-| `SUCCESS_IN_STOCK_CTA` | 위치 안내 | Location guidance | แนะนำตำแหน่ง |  |
+| `SUCCESS_ENDED_CTA` | 대안 보기 | Alternatives | ทางเลือก |  |
+| `SUCCESS_IN_STOCK_CTA` | 위치 안내 | Location | ตำแหน่ง |  |
 | `SUCCESS_IN_STOCK_STATUS` | 이 매장에 있어요 | In stock at this store | มีของที่สาขานี้ |  |
 | `SUCCESS_NOT_CARRIED_BODY` | 이 매장에서는 팔지 않는 상품이에요. 근처 매장을 보여드릴게요. | This store does not carry this product. We can show nearby stores. | สาขานี้ไม่จำหน่ายสินค้านี้ สามารถดูสาขาใกล้เคียงได้ |  |
 | `SUCCESS_NOT_CARRIED_CTA` | 근처 매장 보기 | See nearby stores | ดูสาขาใกล้เคียง |  |
 | `SUCCESS_OUT_BODY` | 지금은 품절이에요. 근처 매장 재고와 비슷한 상품을 보여드릴게요. | Out of stock for now. We can show nearby stock and similar items. | ตอนนี้สินค้าหมด สามารถดูสต็อกใกล้เคียงและสินค้าคล้ายกันได้ |  |
-| `SUCCESS_OUT_CTA` | 대안 보기 | See alternatives | ดูสินค้าทางเลือก |  |
+| `SUCCESS_OUT_CTA` | 대안 보기 | Alternatives | ทางเลือก |  |
 | `SUCCESS_OUT_SECONDARY_CTA` | 재입고 알림 | Restock alerts | แจ้งเตือนการเติมสินค้า |  |
 | `SUCCESS_RESTOCKING_CTA` | 재입고 알림 | Restock alerts | แจ้งเตือนการเติมสินค้า |  |
 
@@ -179,7 +179,7 @@
 | `cartTotalLabel` | `(5000)` | 합계 5,000원 | Total ₩5,000 | รวม ₩5,000 |  |
 | `emptyBody` | `('스킨팩')` | '스킨팩'(으)로 등록된 상품을 찾지 못했어요. 바코드를 스캔하거나 다른 이름으로 검색해 보세요. | No product registered as '스킨팩'. Scan the barcode or try another name. | ไม่พบสินค้าที่ลงทะเบียนเป็น '스킨팩' กรุณาสแกนบาร์โค้ดหรือลองชื่ออื่น |  |
 | `extraPositionsLabel` | `(3)` | 다른 위치 3곳 더 ▾ | 3 more locations ▾ | อีก 3 ตำแหน่ง ▾ |  |
-| `factsFor` | `({ kind })` | inStock: 이 매장에 있어요 / 위치 안내 · temporarilyOut: 지금은 품절이에요. 근처 매장 재고와 비슷한 상품을 보여드릴게요. / 대안 보기 · discontinued: 판매가 끝난 상품이에요. 비슷한 상품을 보여드릴게요. / 대안 보기 · notCarried: 이 매장에서는 팔지 않는 상품이에요. 근처 매장을 보여드릴게요. / 근처 매장 보기 · restockArriving: 2026-12-10 전후에 들어올 예정이에요. / 재입고 알림 | inStock: In stock at this store / Location guidance · temporarilyOut: Out of stock for now. We can show nearby stock and similar items. / See alternatives · discontinued: This product has been discontinued. We can show similar items. / See alternatives · notCarried: This store does not carry this product. We can show nearby stores. / See nearby stores · restockArriving: Expected around 2026-12-10. / Restock alerts | inStock: มีของที่สาขานี้ / แนะนำตำแหน่ง · temporarilyOut: ตอนนี้สินค้าหมด สามารถดูสต็อกใกล้เคียงและสินค้าคล้ายกันได้ / ดูสินค้าทางเลือก · discontinued: สินค้านี้เลิกจำหน่ายแล้ว สามารถดูสินค้าคล้ายกันได้ / ดูสินค้าทางเลือก · notCarried: สาขานี้ไม่จำหน่ายสินค้านี้ สามารถดูสาขาใกล้เคียงได้ / ดูสาขาใกล้เคียง · restockArriving: คาดว่าจะมีสินค้าประมาณ 2026-12-10 / แจ้งเตือนการเติมสินค้า |  |
+| `factsFor` | `({ kind })` | inStock: 이 매장에 있어요 / 위치 안내 · temporarilyOut: 지금은 품절이에요. 근처 매장 재고와 비슷한 상품을 보여드릴게요. / 대안 보기 · discontinued: 판매가 끝난 상품이에요. 비슷한 상품을 보여드릴게요. / 대안 보기 · notCarried: 이 매장에서는 팔지 않는 상품이에요. 근처 매장을 보여드릴게요. / 근처 매장 보기 · restockArriving: 2026-12-10 전후에 들어올 예정이에요. / 재입고 알림 | inStock: In stock at this store / Location · temporarilyOut: Out of stock for now. We can show nearby stock and similar items. / Alternatives · discontinued: This product has been discontinued. We can show similar items. / Alternatives · notCarried: This store does not carry this product. We can show nearby stores. / See nearby stores · restockArriving: Expected around 2026-12-10. / Restock alerts | inStock: มีของที่สาขานี้ / ตำแหน่ง · temporarilyOut: ตอนนี้สินค้าหมด สามารถดูสต็อกใกล้เคียงและสินค้าคล้ายกันได้ / ทางเลือก · discontinued: สินค้านี้เลิกจำหน่ายแล้ว สามารถดูสินค้าคล้ายกันได้ / ทางเลือก · notCarried: สาขานี้ไม่จำหน่ายสินค้านี้ สามารถดูสาขาใกล้เคียงได้ / ดูสาขาใกล้เคียง · restockArriving: คาดว่าจะมีสินค้าประมาณ 2026-12-10 / แจ้งเตือนการเติมสินค้า |  |
 | `lowQtyCaption` | `(2)` | 재고 2개 이하 · 방금 확인 | 2 or fewer left · just checked | เหลือ 2 ชิ้นหรือน้อยกว่า · เพิ่งตรวจสอบ |  |
 | `navigationFreshnessCaption` | `(now-180000, now)` | 3분 전에 확인한 재고예요 | Checked 3 min ago | ตรวจสอบเมื่อ 3 นาทีที่แล้ว |  |
 | `navigationMultiHeading` | `(3)` | 3곳에 있어요 | It is in 3 places | มี 3 ตำแหน่ง |  |

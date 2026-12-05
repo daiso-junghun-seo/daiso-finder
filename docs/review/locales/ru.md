@@ -140,13 +140,13 @@
 | `STORE_SELECT_SEARCH_PLACEHOLDER` | 매장명 또는 지역명으로 검색 | Search by store or area name | Поиск по магазину или району |  |
 | `STORE_SELECT_TITLE` | 매장 선택 | Select store | Выбор магазина |  |
 | `SUCCESS_ENDED_BODY` | 판매가 끝난 상품이에요. 비슷한 상품을 보여드릴게요. | This product has been discontinued. We can show similar items. | Товар снят с производства. Можно посмотреть похожие товары. |  |
-| `SUCCESS_ENDED_CTA` | 대안 보기 | See alternatives | Посмотреть альтернативы |  |
-| `SUCCESS_IN_STOCK_CTA` | 위치 안내 | Location guidance | Гид по магазину |  |
+| `SUCCESS_ENDED_CTA` | 대안 보기 | Alternatives | Аналоги |  |
+| `SUCCESS_IN_STOCK_CTA` | 위치 안내 | Location | Место |  |
 | `SUCCESS_IN_STOCK_STATUS` | 이 매장에 있어요 | In stock at this store | Есть в этом магазине |  |
 | `SUCCESS_NOT_CARRIED_BODY` | 이 매장에서는 팔지 않는 상품이에요. 근처 매장을 보여드릴게요. | This store does not carry this product. We can show nearby stores. | Этот магазин не продаёт этот товар. Можно посмотреть ближайшие магазины. |  |
 | `SUCCESS_NOT_CARRIED_CTA` | 근처 매장 보기 | See nearby stores | Ближайшие магазины |  |
 | `SUCCESS_OUT_BODY` | 지금은 품절이에요. 근처 매장 재고와 비슷한 상품을 보여드릴게요. | Out of stock for now. We can show nearby stock and similar items. | Сейчас нет в наличии. Можно посмотреть наличие рядом и похожие товары. |  |
-| `SUCCESS_OUT_CTA` | 대안 보기 | See alternatives | Посмотреть альтернативы |  |
+| `SUCCESS_OUT_CTA` | 대안 보기 | Alternatives | Аналоги |  |
 | `SUCCESS_OUT_SECONDARY_CTA` | 재입고 알림 | Restock alerts | Уведомить о поступлении |  |
 | `SUCCESS_RESTOCKING_CTA` | 재입고 알림 | Restock alerts | Уведомить о поступлении |  |
 
@@ -179,7 +179,7 @@
 | `cartTotalLabel` | `(5000)` | 합계 5,000원 | Total ₩5,000 | Итого ₩5,000 |  |
 | `emptyBody` | `('스킨팩')` | '스킨팩'(으)로 등록된 상품을 찾지 못했어요. 바코드를 스캔하거나 다른 이름으로 검색해 보세요. | No product registered as '스킨팩'. Scan the barcode or try another name. | Товар «스킨팩» не зарегистрирован. Отсканируйте штрихкод или попробуйте другое название. |  |
 | `extraPositionsLabel` | `(3)` | 다른 위치 3곳 더 ▾ | 3 more locations ▾ | Ещё 3 мест ▾ |  |
-| `factsFor` | `({ kind })` | inStock: 이 매장에 있어요 / 위치 안내 · temporarilyOut: 지금은 품절이에요. 근처 매장 재고와 비슷한 상품을 보여드릴게요. / 대안 보기 · discontinued: 판매가 끝난 상품이에요. 비슷한 상품을 보여드릴게요. / 대안 보기 · notCarried: 이 매장에서는 팔지 않는 상품이에요. 근처 매장을 보여드릴게요. / 근처 매장 보기 · restockArriving: 2026-12-10 전후에 들어올 예정이에요. / 재입고 알림 | inStock: In stock at this store / Location guidance · temporarilyOut: Out of stock for now. We can show nearby stock and similar items. / See alternatives · discontinued: This product has been discontinued. We can show similar items. / See alternatives · notCarried: This store does not carry this product. We can show nearby stores. / See nearby stores · restockArriving: Expected around 2026-12-10. / Restock alerts | inStock: Есть в этом магазине / Гид по магазину · temporarilyOut: Сейчас нет в наличии. Можно посмотреть наличие рядом и похожие товары. / Посмотреть альтернативы · discontinued: Товар снят с производства. Можно посмотреть похожие товары. / Посмотреть альтернативы · notCarried: Этот магазин не продаёт этот товар. Можно посмотреть ближайшие магазины. / Ближайшие магазины · restockArriving: Ожидается около 2026-12-10. / Уведомить о поступлении |  |
+| `factsFor` | `({ kind })` | inStock: 이 매장에 있어요 / 위치 안내 · temporarilyOut: 지금은 품절이에요. 근처 매장 재고와 비슷한 상품을 보여드릴게요. / 대안 보기 · discontinued: 판매가 끝난 상품이에요. 비슷한 상품을 보여드릴게요. / 대안 보기 · notCarried: 이 매장에서는 팔지 않는 상품이에요. 근처 매장을 보여드릴게요. / 근처 매장 보기 · restockArriving: 2026-12-10 전후에 들어올 예정이에요. / 재입고 알림 | inStock: In stock at this store / Location · temporarilyOut: Out of stock for now. We can show nearby stock and similar items. / Alternatives · discontinued: This product has been discontinued. We can show similar items. / Alternatives · notCarried: This store does not carry this product. We can show nearby stores. / See nearby stores · restockArriving: Expected around 2026-12-10. / Restock alerts | inStock: Есть в этом магазине / Место · temporarilyOut: Сейчас нет в наличии. Можно посмотреть наличие рядом и похожие товары. / Аналоги · discontinued: Товар снят с производства. Можно посмотреть похожие товары. / Аналоги · notCarried: Этот магазин не продаёт этот товар. Можно посмотреть ближайшие магазины. / Ближайшие магазины · restockArriving: Ожидается около 2026-12-10. / Уведомить о поступлении |  |
 | `lowQtyCaption` | `(2)` | 재고 2개 이하 · 방금 확인 | 2 or fewer left · just checked | Осталось 2 или меньше · только что проверено |  |
 | `navigationFreshnessCaption` | `(now-180000, now)` | 3분 전에 확인한 재고예요 | Checked 3 min ago | Проверено 3 мин назад |  |
 | `navigationMultiHeading` | `(3)` | 3곳에 있어요 | It is in 3 places | Есть в 3 местах |  |
