@@ -439,6 +439,11 @@ precache **47 entries / 1,150.82 KiB**). `/health` 200 · `systemctl` `active` �
 * **하지 않은 것**: 사진 크기·카드 높이는 그대로. 320의 잔여 스크롤을 없애려면 사진/카드 높이를 건드려야 해서 이번 범위 밖으로 뒀다. 12개 라벨은 **초안**이며 원어민 검수 대상(`Rayon`=매대, `Similares`/`Tương tự`/`Төстэй`=유사, `Аналоги`=유사품으로 "대안"보다 좁다). 카피표 = [`../notes/rfc-success-alternatives-cta.md`](../notes/rfc-success-alternatives-cta.md) §5.1.
 * **CI 예외 기록**: 이번 push도 `gates`를 **우회**했다. 같은 트리에서 로컬 게이트 전부 통과(tsc clean·biome 249·vitest **1,134**·coverage st 94.71/br 88.18/fn 94.15/ln 96.70·build·Playwright **102**). `AvailabilitySurface.category.test.tsx > no-match › category list › this store rows › back returns to the no-match screen`가 전체 실행에서 1회 간헐 실패(단독 재실행 green, 이전에도 1회 기록된 동일 플레이크) — 두 번째 전체 실행에서 1,134 전부 통과.
 
+**2026-12-05 `f281a84`**: 중간 높이 폰의 사진 예산 조정. 성공 카드에 세 번째 액션(`대안 보기`)이 붙고 vi/es/fr은 가격 줄이 접혀, 375×667에서 컬럼이 요구하는 높이가 500px이 아니라 **532px**이 됐다. 실측(수정 전, 라이브): 375×667에서 `ru` docH **694**, `vi`·`es`·`fr` **675**, 나머지 667 — 도크가 이미 폴드에 닿은 상태에서 8~27px 스크롤. `@media (max-height: 720px)`의 `calc(100vh - 500px)` → **`calc(100vh - 532px)`** 로 바꿔 사진이 167px 대신 **135px**을 쓴다. 엔트리 `assets/index-BcXDEqxN.js` **193.19 kB / gzip 60.39 kB**, CSS `index-DqI71RMK.css` 19.18 kB, `/health` 200 · `deployed-sha` = `f281a84`.
+
+* **라이브 재측정(12로케일, 3뷰포트)**: **390×844** — 사진 253, 액션 1줄, docH 844/844, 도크 772–836(전 로케일 동일, 이번 변경 영향 없음). **375×667** — 사진 **135**, 액션 1줄, **12로케일 전부 docH 667/667**, 도크 595–659가 폴드 안(`ru`는 마지막 액션 하단 561). **320×568** — 변경 없음(≤640 규칙의 56px 사진 바닥이 그대로 적용). ko·ja·zh-CN·zh-TW·th·vi는 568, en·id·es·fr은 594, mn·ru는 614.
+* **320을 왜 그대로 뒀나**: 320×568에서 카드가 쓸 수 있는 높이는 **362px**(뷰포트 568 − 컬럼 오버헤드 206). 실측 카드 높이는 1줄 362 / 2줄 388 / 2줄+2줄 캡션(mn·ru) 407이다. 6개 로케일을 맞추려면 45px를 더 빼야 하는데 남은 레버는 **사진 24px 띠**(Bible §6이 성공 카드의 `photo + status + price + location` 2초 판독을 요구한다) 또는 **상태 글자 축소**(Display 역할)뿐이다. 둘 다 제품 결정이라 손대지 않았다 — 대신 마지막 액션 하단 498~518이 뷰포트 568 안, 도크 504~568 완전 노출이라 **가려지는 요소는 없다**(스크롤은 도크 아래 빈 공간).
+
 ### 12.2 검증 명령의 함정 — `gcloud compute ssh`가 따옴표를 지운다
 
 Windows에서 `gcloud compute ssh --command="... -d '{\"query\":\"강남\"}'"`로 보내면 plink가 원격
