@@ -274,7 +274,7 @@ sudo journalctl -u caddy -n 50 --no-pager
 | URL | <https://136-118-220-98.sslip.io> |
 | VM | `daiso-finder-proxy` · `us-west1-b` · `e2-micro` · 30 GB `pd-standard` |
 | 고정 IP | `136.118.220.98` (`daiso-proxy-ip`) |
-| 배포 커밋 | `d5a5c31` (부트스트랩) → **최근 갱신 `bc614eb` (2026-12-02)** |
+| 배포 커밋 | `d5a5c31` (부트스트랩) → **최근 갱신 `f5d02dc` (2026-12-05)** |
 | 부트스트랩 소요 | 약 10분 (`npm ci` 2분 + `tsc -b`/`vite build` 5~6분) |
 | 공개 `/health` | 200, TLS 포함 0.21 s |
 | `POST /api/stores` `{"query":"강남"}` | 200, 10개 매장, **0.149 s** |
@@ -417,6 +417,14 @@ precache **47 entries / 1,150.82 KiB**). `/health` 200 · `systemctl` `active` �
   스캔 다이얼로그 대기를 1초(기본)에서 3초로 늘렸고(`afa778d`), 전체 coverage **2회 연속 green**.
 * **`afa778d`는 재배포 없음**: 주석·테스트 대기시간·문서만 바뀌어 클라이언트·서버 동작 불변 →
   `deployed-sha`는 `553475b` 그대로. 이 push도 `gates`를 우회했고 로컬 게이트는 같은 값으로 통과.
+
+**2026-12-05 `f5d02dc`**: 성공 카드 보조 `대안 보기`(§B57-22, [`../notes/rfc-success-alternatives-cta.md`](../notes/rfc-success-alternatives-cta.md)). 정본 변경(D090 초안)이라 RFC·D-행 초안을 같은 커밋에 넣었다. 사용자 노출 변화는 **재고 있음 성공 카드에 `text-label` 보조 버튼 1개**이고, 주 CTA `위치 안내`·6상태·3행 상한·literal 재검색·`NEARBY_LIVE=false`는 불변. 엔트리 `assets/index-BF3nF_6O.js` **193.18 kB / gzip 60.38 kB**, `AlternativeSurface` 15.44 kB, precache **47 entries / 1,151.94 KiB**, `/health` 200 · `deployed-sha` = `f5d02dc`.
+
+* **라이브 검증(공개 URL, 헤드리스 Chromium 390×844)**: 서빙 번들이 로컬 빌드와 동일(`index-BF3nF_6O.js`). `강남역점` 선택 → `밀폐용기` → 후보 1건 → 성공 카드 버튼 = `매장 변경`·**`위치 안내`(cta--primary)**·**`대안 보기`(text-label, y 664)**·`담기`·`바코드 스캔`. `대안 보기` 탭 → Flow 3 제목 `이 매장에 있는 비슷한 상품`, 사유 줄 `다른 상품을 보고 있어요`, 행 3개 + 뒤로. Group B(근처 매장) 미발행 확인.
+* **레이아웃은 미해결로 남긴다**: CTA는 390×844 y 608–657, 360×640 y 404–453, 320×568 y 368–417로 화면 안(스크롤 없음)이었다. "레이아웃이 별로"의 원인은 특정되지 않아 고치지 않았다.
+* **CI 예외 기록**: 이번 push도 `Required status check "gates" is expected`를 **우회**했다(저장소 소유자 bypass). 같은 트리에서 로컬 게이트 전부 통과(tsc clean·biome 249·vitest **1,133**·coverage st 94.71/br 88.18/fn 94.15/ln 96.70·build·Playwright **102**)했지만 GitHub `gates` 결과로 확인된 것은 아니다.
+* **coverage flake 2건(첫 회차)**: `AvailabilitySurface.category.test.tsx`(카테고리 목록 lazy 청크의 라벨 미발견)와 `browserScanner.test.ts` 권한 거부 1건이 전체 실행에서 실패했고, **두 파일 단독 실행과 전체 재실행(1,133/1,133) 모두 통과**했다. 재현되지 않는다 — 원인 미확정으로 남긴다.
+* **Bible D-행 대기**: `Experience/alternative-discovery.md` §6의 "never beside a positive answer" 문장은 아직 그대로다. D090 초안 = [`../notes/bible-drow-drafts.md`](../notes/bible-drow-drafts.md) §6. 롤백 = `seeAlternatives` 조건에서 `inStock` 제거(1줄) + 카드 버튼 미렌더.
 
 ### 12.2 검증 명령의 함정 — `gcloud compute ssh`가 따옴표를 지운다
 

@@ -12,6 +12,7 @@
 - **결정**: owner가 "성공 카드에 보조 `대안 보기` 추가"를 선택(2026-12-04). 정본을 좁히는 결정이므로 [`notes/rfc-success-alternatives-cta.md`](notes/rfc-success-alternatives-cta.md)와 D090 초안([`notes/bible-drow-drafts.md`](notes/bible-drow-drafts.md) §6)을 함께 남겼다.
 - **구현**: `AlternativeReason`에 `inStock`, 성공 카드의 `text-label` 보조 버튼(주 CTA `위치 안내` 유지), Flow 3는 **Group A만** 발행(같은 상품의 타 매장은 이동 결정이므로). 새 사유 카피 1키×12로케일은 **초안**이며 원어민 검수 대상이다. 데이터 계약·6상태·3행 상한·literal 재검색·`NEARBY_LIVE=false` 불변.
 - **레이아웃**: 이 변경으로 해결되지 않는다. 실측상 CTA는 390×844 y 608–657, 360×640 y 404–453, 320×568 y 368–417로 화면 안이며 스크롤도 없었다. "별로"인 지점(사진 크기/목록 여백)은 owner 확인 전 고치지 않는다.
+- **배포·검증(2026-12-05)**: `f5d02dc`를 VM에 배포했다(`deployed-sha` 일치, 엔트리 `index-BF3nF_6O.js`). 라이브(390×844, 강남역점, `밀폐용기`)에서 성공 카드에 `대안 보기`(text-label)가 뜨고, 탭하면 Flow 3 `이 매장에 있는 비슷한 상품` + 사유 `다른 상품을 보고 있어요` + 3행으로 들어간다. 기록 정본 = [`deploy/gcp-e2-micro.md`](deploy/gcp-e2-micro.md) §12.1.
 
 ### 테스트 하네스 — 스캐너 다이얼로그 플레이크의 원인 (2026-12-04)
 
