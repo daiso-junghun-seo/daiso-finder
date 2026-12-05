@@ -506,7 +506,9 @@ test('short phones shrink the photo and the hero price, never the answer content
 
 test('mid-height phones budget the photo against the taller two-tier store bar', () => {
   const mid = blockFor('@media (max-height: 720px)');
-  expect(mid).toMatch(/\.answer-card \.product-photo\s*\{[^}]*max-height:\s*calc\(100vh - 500px\)/);
+  // 532, not 500 (2026-12-05): the success card's third action (대안 보기) and the wrapping
+  // price line in vi/es/fr pushed 375×667 back into page scroll (docH 675–694).
+  expect(mid).toMatch(/\.answer-card \.product-photo\s*\{[^}]*max-height:\s*calc\(100vh - 532px\)/);
 });
 
 test('200% scale stacks the search row instead of overflowing sideways', () => {

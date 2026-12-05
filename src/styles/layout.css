@@ -1375,11 +1375,15 @@ main h1 {
 /* Mid-height phones (641–720px, e.g. 375×667). The two-tier store bar added ~48px
    (2026-11-24: 62.5 → 110.5px at 375), so 30vh no longer leaves the CTA above the dock:
    measured add-bottom 624 against dock top 603. The photo takes whatever is left after the
-   ~500px the rest of the column needs (context row, card copy, dock); the 120px floor and
-   the ≤640px rule below still bound it. Above 720px the base clamp applies unchanged. */
+   rest of the column needs; the 120px floor and the ≤640px rule below still bound it.
+   The column needs ~532px, not 500 (2026-12-05): the success card now carries a third action
+   (`대안 보기`) beside the CTA, and `vi`/`es`/`fr` wrap the price line. Measured at 375×667
+   before this fix: `ru` docH 694, `vi`/`es`/`fr` 675, the rest 667 — 8–27px of page scroll
+   under a dock that had already reached the fold. At 532 every locale lands on 667 with the
+   photo still 135px. Above 720px the base clamp applies unchanged. */
 @media (max-height: 720px) {
   .answer-card .product-photo {
-    max-height: calc(100vh - 500px);
+    max-height: calc(100vh - 532px);
   }
 }
 
