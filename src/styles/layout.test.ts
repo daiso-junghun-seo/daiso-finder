@@ -282,6 +282,16 @@ test('.cta--primary is the full-width wired action on action tokens', () => {
   expect(rule).toMatch(/color:\s*var\(--action-fg\)/);
 });
 
+// 2026-12-05 owner layout feedback: the success card already prints price · floor/zone, so its
+// primary sits at content width next to the secondary text actions. The single fill and the
+// 44pt tap floor survive; the full-width bar stays for the one-CTA states.
+test('.cta--primary.cta--compact is content-width but keeps the 44pt floor', () => {
+  const rule = ruleFor('.cta--primary.cta--compact');
+  expect(rule).toMatch(/width:\s*auto/);
+  expect(rule).toMatch(/min-height:\s*44px/);
+  expect(rule).not.toMatch(/background/);
+});
+
 test('.skeleton-block is a decorative pulse: opacity only, aria-hidden in markup', () => {
   const rule = ruleFor('.skeleton-block');
   expect(rule).toMatch(/animation:\s*skeleton-pulse/);

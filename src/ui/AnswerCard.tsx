@@ -302,7 +302,7 @@ function renderSuccess(
           <button
             ref={navigateButtonRef}
             type="button"
-            className="text-label cta--primary"
+            className="text-label cta--primary cta--compact"
             onClick={onNavigate}
           >
             {facts.cta}

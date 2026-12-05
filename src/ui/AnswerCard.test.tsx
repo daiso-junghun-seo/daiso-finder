@@ -246,6 +246,9 @@ test('success inStock (ample qty) shows live freshness, price/location, and the 
   // Flow 2 restored 위치 안내 as a wired L2 CTA (§B40): it is the single primary action.
   const cta = screen.getByRole('button', { name: SUCCESS_IN_STOCK_CTA });
   expect(cta).toHaveClass('cta--primary');
+  // 2026-12-05: the success CTA is content-width, not a full-bleed bar (the location line above
+  // already carries the answer). The class is what layout.css keys off; the fill is unchanged.
+  expect(cta).toHaveClass('cta--compact');
   await user.click(cta);
   expect(onNavigate).toHaveBeenCalledTimes(1);
   // No onAdd passed — priceless or not, without the handler there is no button at all.

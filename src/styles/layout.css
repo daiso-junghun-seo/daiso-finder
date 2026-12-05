@@ -734,6 +734,17 @@ main h1 {
   padding: 12px 16px;
 }
 
+/* Success-in-stock action row (2026-12-05, owner layout feedback): the card already prints
+   price · floor/zone as the hero, so a full-bleed bar repeats the answer at maximum weight.
+   The same single primary now sits at content width on the line it shares with the secondary
+   text actions. It keeps the action-color fill, the 44pt floor, and stays the only filled
+   control in the card. Other states (one CTA, no secondaries) keep the full-width bar. */
+.cta--primary.cta--compact {
+  width: auto;
+  min-height: 44px;
+  padding: 8px 18px;
+}
+
 /* Answer hero: price · location reads one notch above Heading (still the Heading role).
    Tabular numerals keep prices aligned across rows (no dependency). Weight stays 700 —
    size carries the hero, not a fourth typeface weight (03 Should Not). */
