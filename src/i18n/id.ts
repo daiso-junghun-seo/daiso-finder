@@ -100,6 +100,7 @@ const TEXT: CopyDict = {
   ALT_REASON_NOT_CARRIED: 'Toko ini tidak menjual produk ini',
   ALT_REASON_FRANCHISE: 'Waralaba, stok tidak dapat diperiksa',
   ALT_REASON_FLOW2: 'Tidak ditemukan di rak',
+  ALT_REASON_IN_STOCK: 'Melihat produk lain',
   ALT_SIMILAR_HEADING: 'Produk serupa di toko ini',
   ALT_NEARBY_HEADING: 'Toko terdekat yang memiliki produk ini',
   ALT_LOADING_BOTH: 'Memeriksa produk serupa dan stok toko terdekat…',

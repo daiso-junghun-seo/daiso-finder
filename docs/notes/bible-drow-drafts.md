@@ -4,7 +4,8 @@
 > 않았다.** 아래 표 행을 owner가 `../product-bible/09_Appendix/INDEX.md` §8 Decision Log Archive에
 > 붙여넣고, 각 행이 가리키는 Bible 파일을 직접 수정한다. 근거·측정은 앱 저장소의 `docs/notes/`에 있다.
 >
-> 마지막 D-번호 = **D085**. D086 이후는 비어 있다(2026-12-03 확인).
+> 마지막 D-번호 = **D085**. D086 이후는 비어 있다(2026-12-03 확인). **2026-12-04 추가: D090**
+> (D086~D089는 그대로, D090은 성공 카드 보조 `대안 보기`).
 
 ## 0. 무엇을 붙여넣고, 무엇을 붙여넣지 않는가
 
@@ -14,6 +15,7 @@
 | D087 | 카테고리 라벨 다국어 = D069 확장 (B2) | 승인됨 | Interface `availability-check.md`(새 목록 표면) |
 | D088 | 성공 카드 CTA `위치 보기` → `위치 안내` (B57-17) | 승인됨(owner 2026-12-03) | Interface `availability-check.md`, Interface `in-store-navigation.md` |
 | D089 | Flow 3 유사도 = 리터럴 재검색 유지, 관계 모듈 미채택 (B57-19) | 승인됨(owner 2026-12-03) | **수정 없음** — 기록만(§4/§9가 이미 그 문장) |
+| D090 | 재고 있음 성공 카드의 보조 `대안 보기` (B57-22) | 승인됨(owner 2026-12-04) | Experience/Interface/Engineering `alternative-discovery.md`, Interface `availability-check.md` |
 
 **붙여넣지 않는 것**: **§9 "no recommendation service" 예외 D-행.** B57-16 시점에는 O1(관계 모듈)을
 켤 계획이라 예외가 필요했지만, owner가 A(미채택)를 택해 **예외 자체가 필요 없어졌다**. §4·§9는 지금
@@ -28,6 +30,7 @@
 | D087 | 2026-12-03 | 06_Product/daiso-companion | Extended D069 to product category labels: an L1 category name is rendered in the shopper's own language, while the vendor category code and the Korean `nameKo` fallback stay untranslated. The app owns the label table because the vendor publishes no multilingual category names; an unknown code degrades to Korean rather than to a blank button or an invented name. | The category recovery exists for a shopper whose query cannot match Korean packaging; showing that recovery list only in Korean would rebuild the same wall one step later. The label is what the shopper must understand, the code is identity — the D069 split applies unchanged. | junghun.seo |
 | D088 | 2026-12-03 | 06_Product/daiso-companion | Changed the Success-in-stock CTA copy from `위치 보기` to `위치 안내` (English `Location guidance`) in the Interface copy table and everywhere the hand-off is named, because the card already prints the floor and zone. The button opens Flow 2's guidance surface (enlarged location, freshness re-check, multiple positions, `못 찾겠어` recovery); behaviour and the Flow 2 entry condition are unchanged, and no map or route is promised. The ten non-Korean locales are first drafts pending native-speaker review. | The label promised to reveal the one thing the card already shows, which reads as a second and different location action; the destination is guidance, not a map. | junghun.seo |
 | D089 | 2026-12-03 | 06_Product/daiso-companion | Flow 3's similarity remains the literal keyword re-search of §4. The vendor relation module (`/ds/recommend/dtlwith`) is not adopted as a dependency, no §9 exception is made, and the dark implementation stays dark behind a flag. The relation-shape telemetry (`alt_relation_shape`: row count, distinct top-level category count, usable count) is retained as an inert counter and changes nothing in §4 or §9. | The module answers an unknown product number with a generic cross-category list and no error, and a wider sample showed the response's category breadth cannot separate that fallback from a legitimate cross-category list (65 anchors measured, 6 mixed, up to 8 top-level categories versus the fallback's 7), so the planned observability precondition for flipping it is not met. The only shopper problem it was meant to address — a non-Korean zero-result search — is already covered by the category recovery (D086), which needs no contract change. | junghun.seo |
+| D090 | 2026-12-04 | 06_Product/daiso-companion | A Success-in-stock answer now carries a secondary `대안 보기` (English `See alternatives`) in addition to its single primary `위치 안내`. The secondary opens Flow 3 in the same way the negative answers do, but issues Group A only (similar in-stock items at this store); Group B (the same product at nearby stores) is never issued from a positive answer. The button is a text-level secondary action, not a second primary. The guard in Experience §6 that alternatives never sit beside a positive answer is narrowed accordingly: alternatives may not become a browse surface or a standing entry on any screen, but an explicit post-answer tap from Success is permitted. | Measured field report: at the live surface a shopper who found the product had no way to see what else might serve the same need, and Flow 3's premise ("the shopper has just heard no") is not the only moment a plan B is useful. The change is deliberately shaped to leave Anti-goal 2 intact — no browse surface, no ranking, no sixth state, the same three-row literal re-search — and the primary answer still ends the search. Field validation of the two-action card is owned by the owner. | junghun.seo |
 ```
 
 ## 2. D086이 요구하는 Bible 수정 (B1~B4)
@@ -75,7 +78,24 @@
   [`flow3-relation-flip-decision.md`](flow3-relation-flip-decision.md) §0,
   [`store-api-observations.md`](store-api-observations.md) `dtlwith` 절.
 
-## 6. 붙여넣은 뒤 앱에서 할 일
+## 6. D090이 요구하는 Bible 수정 (B57-22)
+
+근거·측정·대안 검토 = [`rfc-success-alternatives-cta.md`](rfc-success-alternatives-cta.md).
+
+| 파일 | 무엇을 |
+|---|---|
+| `Interface/availability-check.md` §4 Final copy table | `Success in stock`에 `CTA / secondary \| 대안 보기` 행 추가. 목업(286–287)에는 주 CTA **아래** text 보조 한 줄. |
+| `Interface/availability-check.md` §4 (306) | "alternatives or nearby stores are always attached to a negative answer" → 성공 답에도 **보조**로 붙을 수 있으나 **Group B는 발행하지 않는다**로. |
+| `Interface/availability-check.md` §7 (432) | "exactly one L2 next action" → 주 next action은 하나, 성공 답에는 L3 보조 1개 허용. |
+| `Interface/availability-check.md` §4 (274) | `zero competing elements` = "경쟁하는 **주** 요소가 없다"(보조 액션은 허용). |
+| `Interface/alternative-discovery.md` §2 (39) | 진입 목록에 "재고 있음 답의 보조 `대안 보기`" 추가. §4 카피표/컨텍스트 헤더에 `inStock` 사유 문구. |
+| `Experience/alternative-discovery.md` (54·218) | "worst moment / never beside a positive answer"를 좁힌다: **탐색 표면화는 계속 금지**, 답 뒤의 명시적 보조 탭은 허용. Anti-goal 2 문장은 그대로 둔다(해석만 명확히). |
+| `Engineering/alternative-discovery.md` §4/§9 | 입력 계약에 성공 답 진입(Group A only) 추가. **§9 "no recommendation service" 불변.** |
+| `09_Appendix/INDEX.md` §8 | D090 행(위 §1 블록). |
+
+**바꾸지 않는 것**: 6상태, 3행 상한, literal 재검색(§4), `NEARBY_LIVE=false`, 타임아웃·재시도, 계측 스키마.
+
+## 7. 붙여넣은 뒤 앱에서 할 일
 
 1. `docs/notes/open-questions.md` B57-16·B57-17·B57-19의 "Bible D-행 대기"를 **D086~D089로 닫는다**.
 2. `docs/HANDOFF.md`의 "Bible D-행 대기" 문구를 실제 D-번호로 바꾼다.

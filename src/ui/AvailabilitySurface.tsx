@@ -559,11 +559,14 @@ export function AvailabilitySurface() {
     ).join('. ');
     // 담기 exists only for priced answers (§B47) — priceless kinds render no button at all.
     const priced = pricedAnswerOf(ui);
-    // 대안 보기 is wired only where the negative answer promises it (temporarilyOut, discontinued);
-    // 미취급·가맹점 keep their inert stub until their nearby branch can be answered (§B50-2, D5).
+    // 대안 보기 is wired wherever Flow 3 has something to answer: the two negative success kinds,
+    // plus (owner decision 2026-12-04) the inStock success card's secondary entry. 미취급·가맹점 keep
+    // their inert stub until their nearby branch can be answered (§B50-2, D5).
     const seeAlternatives =
       ui.state === 'success' &&
-      (ui.answer.kind === 'temporarilyOut' || ui.answer.kind === 'discontinued')
+      (ui.answer.kind === 'temporarilyOut' ||
+        ui.answer.kind === 'discontinued' ||
+        ui.answer.kind === 'inStock')
         ? handleSeeAlternatives
         : undefined;
     body = (

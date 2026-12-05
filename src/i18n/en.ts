@@ -339,6 +339,7 @@ export const ALT_REASON_DISCONTINUED = 'This product has been discontinued';
 export const ALT_REASON_NOT_CARRIED = 'This store does not carry this product';
 export const ALT_REASON_FRANCHISE = 'This is a franchise store, so stock cannot be checked';
 export const ALT_REASON_FLOW2 = 'Not found on the shelf';
+export const ALT_REASON_IN_STOCK = 'Looking at other products';
 export const ALT_SIMILAR_HEADING = 'Similar items in this store';
 export const ALT_NEARBY_HEADING = 'Nearby stores that have this item';
 export const ALT_LOADING_BOTH = 'Checking similar items and nearby store stock…';

@@ -46,6 +46,7 @@
 | `ALT_REASON_DISCONTINUED` | 판매가 끝난 상품이에요 | This product has been discontinued | Товар снят с производства |  |
 | `ALT_REASON_FLOW2` | 선반에서 찾지 못했어요 | Not found on the shelf | Не найдено на полке |  |
 | `ALT_REASON_FRANCHISE` | 가맹점이라 재고를 확인할 수 없어요 | This is a franchise store, so stock cannot be checked | Франшиза: наличие проверить нельзя |  |
+| `ALT_REASON_IN_STOCK` | 다른 상품을 보고 있어요 | Looking at other products | Смотрим другие товары |  |
 | `ALT_REASON_NOT_CARRIED` | 이 매장에서는 팔지 않는 상품이에요 | This store does not carry this product | Магазин не продаёт этот товар |  |
 | `ALT_REASON_TEMPORARILY_OUT` | 지금은 품절이에요 | It is out of stock right now | Сейчас нет в наличии |  |
 | `ALT_SIMILAR_EMPTY` | 이 매장에는 비슷한 상품이 없어요. | No similar items in this store. | В этом магазине нет похожих товаров. |  |
@@ -160,9 +161,9 @@
 | `altMapLinkLabel` | `('서울 강남구 강남대로 396')` | 서울 강남구 강남대로 396 — 지도 앱에서 열기 | 서울 강남구 강남대로 396 — open in maps | 서울 강남구 강남대로 396 — открыть на карте |  |
 | `altNearbyRowLabel` | `('강남역점', 350, '21:30', false)` | 강남역점 · 350m · 오후 9시까지 영업 · 재고 있어요 | 강남역점 · 350m · Open until 9 PM · In stock | 강남역점 · 350m · Открыто до 21:30 · В наличии |  |
 | `altSimilarRowLabel` | `({ productName: '마미케어 바다포도 스킨팩', price: 5000, qtyUpperBound: 2, locations: [{ floor: '3', zone: '12' }] }, { lowQtyCutoff: 3 })` | 마미케어 바다포도 스킨팩 · 5,000원 · 3층 12번 · 재고 2개 이하 · 방금 확인 | 마미케어 바다포도 스킨팩 · ₩5,000 · 3F · No. 12 · 2 or fewer left · just checked | 마미케어 바다포도 스킨팩 · ₩5,000 · 3F · No. 12 · осталось 2 или меньше |  |
-| `altStaleBody` | `(rel)` | 오늘 재고는 확인하지 못했어요 — 오늘 오전 9시 기준이에요. | Today's stock could not be checked — as of Today, 9 AM. | Наличие на сегодня проверить не удалось — по состоянию на сегодня 9. |  |
+| `altStaleBody` | `(rel)` | 오늘 재고는 확인하지 못했어요 — 오늘 오후 1시 기준이에요. | Today's stock could not be checked — as of Today, 1 PM. | Наличие на сегодня проверить не удалось — по состоянию на сегодня 13. |  |
 | `altStoreCardHeading` | `('강남역점', 350)` | 강남역점에 있어요 · 350m | 강남역점 has it · 350m | 강남역점: есть в наличии · 350m |  |
-| `cachedFreshnessCaption` | `(rel)` | 오늘 오전 9시에 확인한 정보예요 | Checked Today, 9 AM | Проверено сегодня 9 |  |
+| `cachedFreshnessCaption` | `(rel)` | 오늘 오후 1시에 확인한 정보예요 | Checked Today, 1 PM | Проверено сегодня 13 |  |
 | `cartCheckLabel` | `('스킨팩')` | 스킨팩 합계에 포함 | Include 스킨팩 in total | Учитывать 스킨팩 в сумме |  |
 | `cartImportCrossStoreLabel` | `(1)` | 1개 상품을 불러왔어요. 다른 매장에서 담은 위치는 표시하지 않아요. | Loaded 1 items. Shelf locations from the other store were cleared. | Загружено товаров: 1. Места на полках другого магазина очищены. |  |
 | `cartImportDoneLabel` | `(2)` | 2개 상품을 불러왔어요 | Loaded 2 items | Загружено товаров: 2 |  |
@@ -183,10 +184,10 @@
 | `navigationFreshnessCaption` | `(now-180000, now)` | 3분 전에 확인한 재고예요 | Checked 3 min ago | Проверено 3 мин назад |  |
 | `navigationMultiHeading` | `(3)` | 3곳에 있어요 | It is in 3 places | Есть в 3 местах |  |
 | `navigationRecoveryOther` | `({ floor: '3', zone: '12' })` | 3층 12번에도 있어요. | It is also at 3F · No. 12. | Также в 3F · No. 12. |  |
-| `navigationStaleBody` | `(rel)` | 오늘 재고는 확인하지 못했어요 — 오늘 오전 9시에는 있었어요. | Could not check today’s stock — it was in stock Today, 9 AM. | Не удалось проверить наличие на сегодня — было в наличии сегодня 9. |  |
+| `navigationStaleBody` | `(rel)` | 오늘 재고는 확인하지 못했어요 — 오늘 오후 1시에는 있었어요. | Could not check today’s stock — it was in stock Today, 1 PM. | Не удалось проверить наличие на сегодня — было в наличии сегодня 13. |  |
 | `nearbyStoreRowLabel` | `('강남역점', 350)` | 강남역점 · 350m | 강남역점 · 350m | 강남역점 · 350m |  |
 | `partialLocationMissingConfirmed` | `(1000)` | 이 매장에 있어요 · 1,000원 | In stock here · ₩1,000 | Есть в этом магазине · ₩1,000 |  |
-| `partialStaleCacheBody` | `(rel)` | 이 매장에서 판매하는 상품이에요. 오늘 재고는 확인하지 못했어요 — 오늘 오전 9시에는 있었어요. | This store sells it. Could not check today’s stock — it was in stock Today, 9 AM. | Магазин продаёт товар. Наличие на сегодня проверить не удалось — было в наличии сегодня 9. |  |
+| `partialStaleCacheBody` | `(rel)` | 이 매장에서 판매하는 상품이에요. 오늘 재고는 확인하지 못했어요 — 오늘 오후 1시에는 있었어요. | This store sells it. Could not check today’s stock — it was in stock Today, 1 PM. | Магазин продаёт товар. Наличие на сегодня проверить не удалось — было в наличии сегодня 13. |  |
 | `restockBody` | `('2026-12-10')` | 2026-12-10 전후에 들어올 예정이에요. | Expected around 2026-12-10. | Ожидается около 2026-12-10. |  |
 | `scanEmptyBody` | `('1998700000001')` | '1998700000001' 바코드로 등록된 상품을 찾지 못했어요. 상품명으로 검색해 보세요. | No product registered for barcode '1998700000001'. Please search by product name. | Штрихкод «1998700000001» не зарегистрирован. Найдите товар по названию. |  |
 | `storeLine` | `('강남역점')` | 다이소 강남역점 | DAISO 강남역점 | DAISO 강남역점 |  |

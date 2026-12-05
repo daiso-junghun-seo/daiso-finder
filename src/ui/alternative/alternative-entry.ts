@@ -25,6 +25,9 @@ export const FLOW3_RELATION_LIVE = false;
 
 // Interface §3: "similar-in-store leads by default; nearby leads only when this store cannot serve the
 // need at all (not carried; franchise)". 판매종료 withholds nearby entirely.
+// `inStock` (2026-12-04, owner decision) is entered on purpose from a successful answer, so there is
+// no unmet need to serve elsewhere: Group A only. Issuing nearby would answer "where else can I buy
+// what is already in my hand" and add a travel decision nobody asked for (H5).
 const ENTRY_MATRIX: Record<AlternativeReason, { issued: IssuedSlots; lead: 'similar' | 'nearby' }> =
   {
     temporarilyOut: { issued: { similar: true, nearby: true }, lead: 'similar' },
@@ -32,6 +35,7 @@ const ENTRY_MATRIX: Record<AlternativeReason, { issued: IssuedSlots; lead: 'simi
     notCarried: { issued: { similar: true, nearby: true }, lead: 'nearby' },
     franchise: { issued: { similar: false, nearby: true }, lead: 'nearby' },
     flow2: { issued: { similar: true, nearby: true }, lead: 'similar' },
+    inStock: { issued: { similar: true, nearby: false }, lead: 'similar' },
   };
 
 function negativeReasonOf(answer: AvailabilityAnswer): AlternativeReason | null {
@@ -44,8 +48,11 @@ function negativeReasonOf(answer: AvailabilityAnswer): AlternativeReason | null 
       return 'notCarried';
     case 'franchiseUndeterminable':
       return 'franchise';
-    // inStock / restockArriving are not negative answers — they have no Flow 3 entry.
+    // Only the four negative answers open Flow 3 on their own. `inStock` is reachable ONLY through the
+    // success card's secondary button (the entry is built on tap, never during render), and
+    // restockArriving has no second plan to offer.
     case 'inStock':
+      return 'inStock';
     case 'restockArriving':
       return null;
   }

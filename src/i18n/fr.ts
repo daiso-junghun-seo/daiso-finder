@@ -106,6 +106,7 @@ const TEXT: CopyDict = {
   ALT_REASON_NOT_CARRIED: 'Ce magasin ne le vend pas',
   ALT_REASON_FRANCHISE: 'Franchise : stock non vérifiable',
   ALT_REASON_FLOW2: 'Introuvable en rayon',
+  ALT_REASON_IN_STOCK: 'Vous regardez d’autres produits',
   ALT_SIMILAR_HEADING: 'Produits similaires dans ce magasin',
   ALT_NEARBY_HEADING: 'Magasins à proximité qui l’ont',
   ALT_LOADING_BOTH: 'Vérification des produits similaires et du stock des magasins à proximité…',

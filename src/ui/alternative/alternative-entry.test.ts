@@ -55,18 +55,34 @@ test('temporarilyOut opens Group A only in production (nearby withheld)', () => 
   expect(entry.origin).toBe('flow1');
 });
 
-test.each(['inStock', 'restockArriving'] as const)('%s has no Flow 3 entry', (kind) => {
-  const answer: AvailabilityAnswer =
-    kind === 'inStock'
-      ? {
-          kind,
-          productName: 'x',
-          price: 1000,
-          locations: [{ floor: '1', zone: '1' }],
-          qtyUpperBound: 1,
-        }
-      : { kind, productName: 'x', price: 1000, lchDay: '2026-07-20' };
+test('restockArriving has no Flow 3 entry', () => {
+  const answer: AvailabilityAnswer = {
+    kind: 'restockArriving',
+    productName: 'x',
+    price: 1000,
+    lchDay: '2026-07-20',
+  };
   expect(alternativeEntryOf({ ui: success(answer), store: STORE, last: typed })).toBeNull();
+});
+
+// Owner decision 2026-12-04 (docs/notes/rfc-success-alternatives-cta.md): a "yes" can still ask for a
+// second look — but only in this store. Nearby stays unissued, because the same item at another store
+// is not an alternative to a product already in your hand.
+test('inStock opens Flow 3 with Group A only', () => {
+  const answer: AvailabilityAnswer = {
+    kind: 'inStock',
+    productName: '밀폐용기 6P 세트',
+    price: 1000,
+    locations: [{ floor: '1', zone: '1' }],
+    qtyUpperBound: 5,
+  };
+  const entry = alternativeEntryOf({ ui: success(answer), store: STORE, last: typed });
+  expect(entry).not.toBeNull();
+  expect(entry?.reason).toBe('inStock');
+  expect(entry?.issued).toEqual({ similar: true, nearby: false });
+  expect(entry?.lead).toBe('similar');
+  expect(entry?.keyword).toBe('밀폐용기');
+  expect(entry?.origin).toBe('flow1');
 });
 
 test('pre-answer states and a missing store produce no entry', () => {

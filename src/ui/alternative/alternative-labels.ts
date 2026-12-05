@@ -18,5 +18,7 @@ export function altReasonLabel(reason: AlternativeReason, S: CopyTable): string 
       return S.ALT_REASON_FRANCHISE;
     case 'flow2':
       return S.ALT_REASON_FLOW2;
+    case 'inStock':
+      return S.ALT_REASON_IN_STOCK;
   }
 }

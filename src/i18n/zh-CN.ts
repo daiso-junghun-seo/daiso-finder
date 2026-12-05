@@ -98,6 +98,7 @@ const TEXT: CopyDict = {
   ALT_REASON_NOT_CARRIED: '这家店不经营该商品',
   ALT_REASON_FRANCHISE: '这是加盟店，无法确认库存',
   ALT_REASON_FLOW2: '货架上没有找到',
+  ALT_REASON_IN_STOCK: '正在查看其他商品',
   ALT_SIMILAR_HEADING: '这家店的类似商品',
   ALT_NEARBY_HEADING: '有该商品的附近门店',
   ALT_LOADING_BOTH: '正在确认类似商品和附近门店库存……',

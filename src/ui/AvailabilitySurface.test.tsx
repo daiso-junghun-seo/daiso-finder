@@ -613,6 +613,28 @@ describe('Flow 3 entry (alternative discovery)', () => {
     await user.click(screen.getByRole('button', { name: NAV_BACK_LABEL }));
     expect(screen.getByRole('button', { name: SUCCESS_OUT_CTA })).toHaveFocus();
   });
+
+  // Owner decision 2026-12-04 (docs/notes/rfc-success-alternatives-cta.md): a successful answer can
+  // open Flow 3 too, through its secondary 대안 보기. The card keeps its single primary (위치 안내).
+  test('a yes reaches Flow 3 through the success card’s secondary 대안 보기', async () => {
+    const user = userEvent.setup();
+    render(<AvailabilitySurface />);
+    act(() => {
+      useAvailabilityStore.getState().dispatch({
+        type: 'RESULT',
+        answer: mockAnswers.inStock,
+        freshness: { class: 'live', observedAt: Date.now() },
+      });
+    });
+
+    const alt = screen.getByRole('button', { name: SUCCESS_OUT_CTA });
+    expect(alt).not.toHaveClass('cta--primary');
+    await user.click(alt);
+    expect(await screen.findByRole('heading', { name: ALT_SIMILAR_HEADING })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: NAV_BACK_LABEL }));
+    expect(screen.getByRole('button', { name: SUCCESS_OUT_CTA })).toHaveFocus();
+  });
 });
 
 describe('candidates (search-first flow)', () => {

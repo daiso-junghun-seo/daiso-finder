@@ -102,6 +102,7 @@ const TEXT: CopyDict = {
   ALT_REASON_NOT_CARRIED: 'Cửa hàng này không bán sản phẩm này',
   ALT_REASON_FRANCHISE: 'Là nhượng quyền nên không kiểm tra được tồn kho',
   ALT_REASON_FLOW2: 'Không thấy trên kệ',
+  ALT_REASON_IN_STOCK: 'Đang xem sản phẩm khác',
   ALT_SIMILAR_HEADING: 'Sản phẩm tương tự tại cửa hàng này',
   ALT_NEARBY_HEADING: 'Cửa hàng gần đây có sản phẩm này',
   ALT_LOADING_BOTH: 'Đang kiểm tra sản phẩm tương tự và tồn kho cửa hàng gần đây…',

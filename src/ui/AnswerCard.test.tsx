@@ -252,6 +252,50 @@ test('success inStock (ample qty) shows live freshness, price/location, and the 
   expect(screen.queryByRole('button', { name: ADD_TO_CART_BUTTON })).not.toBeInTheDocument();
 });
 
+// Owner decision 2026-12-04 (docs/notes/rfc-success-alternatives-cta.md): a yes also offers a
+// secondary 대안 보기. It must never compete with the primary: no cta--primary fill, and 위치 안내
+// stays the only primary on the card.
+test('success inStock offers 대안 보기 as a secondary, non-primary action', async () => {
+  const user = userEvent.setup();
+  const onSeeAlternatives = vi.fn();
+  render(
+    <AnswerCard
+      ui={{
+        state: 'success',
+        query: '밀폐용기',
+        answer: mockAnswers.inStock,
+        freshness: { class: 'live', observedAt: NOW },
+      }}
+      policy={defaultPolicy}
+      nowMs={NOW}
+      onNavigate={vi.fn()}
+      onSeeAlternatives={onSeeAlternatives}
+    />,
+  );
+  const alt = screen.getByRole('button', { name: SUCCESS_OUT_CTA });
+  expect(alt).not.toHaveClass('cta--primary');
+  expect(screen.getByRole('button', { name: SUCCESS_IN_STOCK_CTA })).toHaveClass('cta--primary');
+  await user.click(alt);
+  expect(onSeeAlternatives).toHaveBeenCalledTimes(1);
+});
+
+test('without onSeeAlternatives the inStock card renders no 대안 보기 button', () => {
+  render(
+    <AnswerCard
+      ui={{
+        state: 'success',
+        query: '밀폐용기',
+        answer: mockAnswers.inStock,
+        freshness: { class: 'live', observedAt: NOW },
+      }}
+      policy={defaultPolicy}
+      nowMs={NOW}
+      onNavigate={vi.fn()}
+    />,
+  );
+  expect(screen.queryByRole('button', { name: SUCCESS_OUT_CTA })).not.toBeInTheDocument();
+});
+
 test('without onNavigate the inStock card renders no dead 위치 안내 button (§B40)', () => {
   render(
     <AnswerCard

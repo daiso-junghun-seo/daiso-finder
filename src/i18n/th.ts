@@ -97,6 +97,7 @@ const TEXT: CopyDict = {
   ALT_REASON_NOT_CARRIED: 'สาขานี้ไม่จำหน่ายสินค้านี้',
   ALT_REASON_FRANCHISE: 'เป็นแฟรนไชส์จึงตรวจสอบสต็อกไม่ได้',
   ALT_REASON_FLOW2: 'ไม่พบบนชั้น',
+  ALT_REASON_IN_STOCK: 'กำลังดูสินค้าอื่น',
   ALT_SIMILAR_HEADING: 'สินค้าคล้ายกันในสาขานี้',
   ALT_NEARBY_HEADING: 'สาขาใกล้เคียงที่มีสินค้านี้',
   ALT_LOADING_BOTH: 'กำลังตรวจสอบสินค้าคล้ายกันและสต็อกสาขาใกล้เคียง…',

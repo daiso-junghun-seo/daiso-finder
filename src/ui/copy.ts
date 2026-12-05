@@ -403,6 +403,9 @@ export const ALT_REASON_DISCONTINUED = '판매가 끝난 상품이에요';
 export const ALT_REASON_NOT_CARRIED = '이 매장에서는 팔지 않는 상품이에요';
 export const ALT_REASON_FRANCHISE = '가맹점이라 재고를 확인할 수 없어요';
 export const ALT_REASON_FLOW2 = '선반에서 찾지 못했어요';
+// Owner decision 2026-12-04 (docs/notes/rfc-success-alternatives-cta.md): the success card's secondary
+// entry. It names what the shopper chose to do, not a problem — nothing is wrong with the answer.
+export const ALT_REASON_IN_STOCK = '다른 상품을 보고 있어요';
 
 export const ALT_SIMILAR_HEADING = '이 매장에 있는 비슷한 상품';
 export const ALT_NEARBY_HEADING = '이 상품이 있는 근처 매장';

@@ -101,6 +101,7 @@ const TEXT: CopyDict = {
   ALT_REASON_NOT_CARRIED: 'Магазин не продаёт этот товар',
   ALT_REASON_FRANCHISE: 'Франшиза: наличие проверить нельзя',
   ALT_REASON_FLOW2: 'Не найдено на полке',
+  ALT_REASON_IN_STOCK: 'Смотрим другие товары',
   ALT_SIMILAR_HEADING: 'Похожие товары в этом магазине',
   ALT_NEARBY_HEADING: 'Ближайшие магазины с этим товаром',
   ALT_LOADING_BOTH: 'Проверяем похожие товары и наличие в ближайших магазинах…',

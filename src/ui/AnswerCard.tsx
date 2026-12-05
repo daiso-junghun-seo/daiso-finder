@@ -270,6 +270,7 @@ function renderSuccess(
   const {
     ADD_TO_CART_BUTTON,
     LIVE_FRESHNESS_CAPTION,
+    SUCCESS_OUT_CTA,
     extraPositionsLabel,
     factsFor,
     lowQtyCaption,
@@ -310,6 +311,21 @@ function renderSuccess(
         {rest.length > 0 && (
           <button type="button" className="text-caption">
             {extraPositionsLabel(rest.length)}
+          </button>
+        )}
+        {/* Owner decision 2026-12-04 (docs/notes/rfc-success-alternatives-cta.md): Flow 3 becomes
+            reachable from a yes, as a SECONDARY action. It deliberately is not cta--primary — 위치
+            안내 stays the single primary and the card keeps its "one glance, no competition"
+            contract. The label is Flow 3's own entry vocabulary (the same text the negative states
+            use), so the shopper meets one name for one destination. */}
+        {onSeeAlternatives && (
+          <button
+            ref={alternativesButtonRef}
+            type="button"
+            className="text-label"
+            onClick={onSeeAlternatives}
+          >
+            {SUCCESS_OUT_CTA}
           </button>
         )}
         {addButton(ADD_TO_CART_BUTTON, onAdd)}

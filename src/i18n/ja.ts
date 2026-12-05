@@ -99,6 +99,7 @@ const TEXT: CopyDict = {
   ALT_REASON_NOT_CARRIED: 'この店では取り扱っていません',
   ALT_REASON_FRANCHISE: 'フランチャイズ店のため在庫を確認できません',
   ALT_REASON_FLOW2: '棚で見つかりませんでした',
+  ALT_REASON_IN_STOCK: 'ほかの商品を見ています',
   ALT_SIMILAR_HEADING: 'この店の類似商品',
   ALT_NEARBY_HEADING: 'この商品がある近くの店舗',
   ALT_LOADING_BOTH: '類似商品と近くの店舗の在庫を確認しています……',

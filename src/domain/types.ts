@@ -45,12 +45,16 @@ export type AvailabilityAnswer =
 // Flow 3 (Alternative Discovery). Group A is a similar in-stock item at the SAME store; Group B is
 // the SAME pdNo at a nearby stock-confirmable store. Rows, not answers: every row already carries its
 // whole decision (Interface §3).
+// `inStock` is the owner-decided secondary entry from a successful answer (2026-12-04, RFC
+// docs/notes/rfc-success-alternatives-cta.md): the shopper chose to look further while the answer
+// already says "yes". It issues Group A only — the same item at other stores is noise when it is here.
 export type AlternativeReason =
   | 'temporarilyOut'
   | 'discontinued'
   | 'notCarried'
   | 'franchise'
-  | 'flow2';
+  | 'flow2'
+  | 'inStock';
 
 export interface SimilarAlternative {
   pdNo: string;
