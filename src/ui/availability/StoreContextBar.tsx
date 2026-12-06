@@ -17,6 +17,8 @@ export function StoreContextBar({
   install,
   onInstall,
   installButtonRef,
+  onOpenAppearance,
+  appearanceButtonRef,
 }: {
   store: StoreContext;
   locale: Locale;
@@ -27,6 +29,8 @@ export function StoreContextBar({
   install?: 'button' | 'guide';
   onInstall?: () => void;
   installButtonRef?: Ref<HTMLButtonElement>;
+  onOpenAppearance?: () => void;
+  appearanceButtonRef?: Ref<HTMLButtonElement>;
 }) {
   return (
     <GlassSurface className="store-context-surface">
@@ -40,6 +44,8 @@ export function StoreContextBar({
         install={install}
         onInstall={onInstall}
         installButtonRef={installButtonRef}
+        onOpenAppearance={onOpenAppearance}
+        appearanceButtonRef={appearanceButtonRef}
       />
     </GlassSurface>
   );

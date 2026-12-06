@@ -30,6 +30,15 @@ import {
 } from '../infra/recent-views';
 import { loadStoreContext, saveStoreContext } from '../infra/store-context';
 import { mergeImportedCart } from './cart-share';
+import {
+  type Theme,
+  applyTheme,
+  clearStoredTheme,
+  loadTheme,
+  resolveTheme,
+  saveTheme,
+  stripThemeParam,
+} from './theme';
 
 interface AvailabilityStore {
   ui: UiState;
@@ -48,6 +57,10 @@ interface AvailabilityStore {
   // Guidance language (ko default). Match tokens (product/store names, prices, floors/zones)
   // never translate (D069) — this only picks which guidance table renders (i18n/strings).
   locale: Locale;
+  // Appearance: a concrete theme, or null = follow the operating system (the default). Owner
+  // decision 2026-12-06 (B57-26/D091): the shopper may choose, so this is stored; `?theme=` still
+  // wins for the load that carries it and is never written back.
+  theme: Theme | null;
   dispatch: (event: StoreEvent) => void;
   openSheet: () => void;
   closeSheet: () => void;
@@ -70,6 +83,9 @@ interface AvailabilityStore {
   openCart: () => void;
   closeCart: () => void;
   setLocale: (locale: Locale) => void;
+  // null = "follow the system": drops the stored choice and the URL parameter so later loads
+  // agree with what the shopper just saw.
+  setTheme: (theme: Theme | null) => void;
 }
 
 const persisted = loadStoreContext();
@@ -85,6 +101,12 @@ const initialLocale =
         stored: loadLocale(),
         navigatorLanguage: window.navigator.language,
       });
+// Same shape for appearance: the URL wins for this load only, the stored pick after that, and
+// "nothing" means the OS decides. main.tsx applies this before the first paint.
+const initialTheme =
+  typeof window === 'undefined'
+    ? null
+    : resolveTheme({ search: window.location.search, stored: loadTheme() });
 
 export const useAvailabilityStore = create<AvailabilityStore>((set) => ({
   ui: initialState,
@@ -96,6 +118,7 @@ export const useAvailabilityStore = create<AvailabilityStore>((set) => ({
   carts: persistedCarts,
   cartOpen: false,
   locale: initialLocale,
+  theme: initialTheme,
   dispatch: (event) => set((s) => ({ ui: reduce(s.ui, event) })),
   openSheet: () => set({ sheetOpen: true }),
   closeSheet: () => set({ sheetOpen: false }),
@@ -172,5 +195,24 @@ export const useAvailabilityStore = create<AvailabilityStore>((set) => ({
         set({ locale });
       })
       .catch(() => {});
+  },
+  // Applying and persisting in one action keeps the DOM attribute, the stored value and the URL
+  // from drifting apart: a picked theme must survive the reload, and a `?theme=` deep link must
+  // not silently overwrite the choice the shopper made in the sheet.
+  setTheme: (theme) => {
+    if (theme === null) {
+      clearStoredTheme();
+    } else {
+      saveTheme(theme);
+    }
+    applyTheme(theme);
+    if (typeof window !== 'undefined') {
+      const { pathname, search, hash } = window.location;
+      const next = stripThemeParam(search);
+      if (next !== search) {
+        window.history.replaceState(null, '', `${pathname}${next}${hash}`);
+      }
+    }
+    set({ theme });
   },
 }));

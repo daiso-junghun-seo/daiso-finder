@@ -26,6 +26,8 @@ export function StoreContextLine({
   install,
   onInstall,
   installButtonRef,
+  onOpenAppearance,
+  appearanceButtonRef,
 }: {
   store: StoreContext;
   locale: Locale;
@@ -40,6 +42,10 @@ export function StoreContextLine({
   install?: 'button' | 'guide';
   onInstall?: () => void;
   installButtonRef?: Ref<HTMLButtonElement>;
+  // Appearance picker (owner decision 2026-12-06): a 44px icon keeps the utility row's width,
+  // which is the constraint the 2026-11-24 two-tier split was built around.
+  onOpenAppearance?: () => void;
+  appearanceButtonRef?: Ref<HTMLButtonElement>;
 }) {
   const S = strings(locale);
   return (
@@ -72,6 +78,21 @@ export function StoreContextLine({
             onClick={onInstall}
           >
             {S.INSTALL_BUTTON}
+          </button>
+        )}
+        {/* Appearance picker: icon-only so the row's measured width holds (the locale select is
+            a fixed 136px on purpose — CLS). The glyph is decorative; the name is localized. */}
+        {onOpenAppearance && (
+          <button
+            ref={appearanceButtonRef}
+            type="button"
+            className="text-label appearance-button"
+            aria-label={S.APPEARANCE_LABEL}
+            aria-haspopup="dialog"
+            title={S.APPEARANCE_LABEL}
+            onClick={onOpenAppearance}
+          >
+            <span aria-hidden="true">◐</span>
           </button>
         )}
         {/* Language picker (12 languages). Each option names itself; the fixed-width select

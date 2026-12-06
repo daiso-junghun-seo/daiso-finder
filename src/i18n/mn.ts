@@ -18,6 +18,11 @@ const TEXT: CopyDict = {
   INSTALL_GUIDE_STEP_SHARE: '"Хуваалцах" товчийг дарна уу.',
   INSTALL_GUIDE_STEP_ADD: '"Нүүр дэлгэцэнд нэмэх"-ийг сонгоно уу.',
   INSTALL_GUIDE_NOTE: 'Нүүр дэлгэцэн дээрх дүрсээс DAISO Finder-ийг нээнэ үү.',
+  APPEARANCE_LABEL: 'Дэлгэцийн загвар',
+  APPEARANCE_SYSTEM: 'Системийн дагуу',
+  APPEARANCE_LIGHT: 'Гэрэлтэй',
+  APPEARANCE_DARK: 'Харанхуй',
+  APPEARANCE_NEOBRUTALISM: 'Необрутализм',
   LOADING_CARD_COPY: 'Энэ дэлгүүрийн нөөцийг шалгаж байна…',
   LOADING_DELAY_LINE: 'Холболт удаан байна, бага зэрэг хүлээнэ үү.',
   ERROR_CACHED_BANNER:

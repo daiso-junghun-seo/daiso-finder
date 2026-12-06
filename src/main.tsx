@@ -6,14 +6,14 @@ import { isLocaleLoaded, loadLocaleTable } from './i18n/strings';
 import { initInstallCapture } from './pwa/install';
 import { AvailabilitySurface } from './ui/AvailabilitySurface';
 import { useAvailabilityStore } from './ui/store';
-import { applyTheme, themeFromSearch } from './ui/theme';
+import { applyTheme } from './ui/theme';
 import './styles/tokens.css';
 import './styles/layout.css';
 import './styles/neobrutalism.css';
 
 // Before React mounts, so the first paint already carries the theme: a later switch would flash the
-// default palette for a frame. No stored preference — see src/ui/theme.ts for why.
-applyTheme(themeFromSearch(window.location.search));
+// system palette for a frame. The store resolved it (URL > stored choice > system) at import time.
+applyTheme(useAvailabilityStore.getState().theme);
 
 // Lazy so a run without ?debug=1 never imports, parses or executes the panel or its stylesheet. (The
 // service worker still precaches both chunks — `workbox.globPatterns` sweeps every emitted asset; see

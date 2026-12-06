@@ -133,3 +133,37 @@ describe('locale switch', () => {
     expect(strings('ja').HOW_IT_WORKS_LABEL).toBe('使い方');
   });
 });
+
+// Owner decision 2026-12-06 (§B57-26/D091): the appearance pick is stored, applied immediately and
+// wins over the `?theme=` deep link for later loads — so the store, not the sheet, owns the three
+// side effects (localStorage, `data-theme`, URL) as one action.
+describe('appearance switch', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    document.documentElement.removeAttribute('data-theme');
+    window.history.replaceState(null, '', '/');
+    useAvailabilityStore.setState({ theme: null });
+  });
+
+  test('a picked theme persists, paints immediately, and strips the deep-link parameter', () => {
+    window.history.replaceState(null, '', '/?lang=ja&theme=dark');
+    useAvailabilityStore.getState().setTheme('neobrutalism');
+
+    expect(useAvailabilityStore.getState().theme).toBe('neobrutalism');
+    expect(localStorage.getItem('daiso.theme')).toBe('neobrutalism');
+    expect(document.documentElement.dataset.theme).toBe('neobrutalism');
+    // The other parameter survives; only the appearance one is consumed by the pick.
+    expect(window.location.search).toBe('?lang=ja');
+  });
+
+  test('choosing "follow the system" clears the stored pick and the attribute', () => {
+    localStorage.setItem('daiso.theme', 'dark');
+    document.documentElement.dataset.theme = 'dark';
+
+    useAvailabilityStore.getState().setTheme(null);
+
+    expect(useAvailabilityStore.getState().theme).toBeNull();
+    expect(localStorage.getItem('daiso.theme')).toBeNull();
+    expect(document.documentElement.hasAttribute('data-theme')).toBe(false);
+  });
+});

@@ -55,10 +55,11 @@
   --color-neutral-border: #d0d0d0;
 }
 
-/* Neubrutalism (owner request, 2026-12-05). An opt-in third theme, selected per load with
-   `?theme=neobrutalism`; the default and OS-following behaviour are untouched. Tokens only —
-   the structural rules (hard borders, offset shadows, no blur) live in neobrutalism.css, because
-   they replace D083's glass treatment rather than recolouring it.
+/* Neubrutalism (owner request 2026-12-05; user-selectable since 2026-12-06). A third theme the
+   shopper picks in the header sheet (`?theme=` deep links it for a single load); the default is
+   still the OS-following pair below. Tokens only — the structural rules (hard borders, offset
+   shadows, no blur) live in neobrutalism.css, because they replace D083's glass treatment rather
+   than recolouring it.
 
    Contrast is verified mechanically in contrast.test.ts like the other two themes, and the glass
    tint stays *opaque* on purpose: neubrutalism refuses blur, so there is no backdrop to composite
@@ -98,8 +99,10 @@
   --radius-pill: 0px;
 }
 
+/* System dark. Scoped to `:not([data-theme])` so an explicit choice (light, dark, neubrutalism)
+   always wins over the OS — before this, the media query would repaint a picked light theme. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme]) {
     --color-bg: #121212;
     --color-text: #f2f2f2;
     --color-accent: #ff4d5e;
@@ -121,6 +124,34 @@
     --color-error: #ff8a80;
     --color-neutral-border: #3a3a3a;
   }
+}
+
+/* Explicit dark (picked in the theme sheet, 2026-12-06). These declarations are deliberately a
+   second copy of the media block above: CSS cannot share declarations across an @media boundary
+   without a preprocessor, and the alternative — mapping through a second namespace — doubles the
+   indirection for no reader benefit. tokens.test.ts pins the two blocks to the same values, so
+   drift fails the build instead of shipping a theme that only looks right in one mode.
+   Light needs no block: the base `:root` above IS light, and the scoped media query leaves it be. */
+:root[data-theme="dark"] {
+  --color-bg: #121212;
+  --color-text: #f2f2f2;
+  --color-accent: #ff4d5e;
+  --action-bg: #f5f5f5;
+  --action-fg: #121212;
+  --ground: #000000;
+  --surface-solid: #1c1c1e;
+  --shadow-card: 0 0 0 transparent;
+  --tint-success: #0f2a1a;
+  --tint-error: #331413;
+  --tint-neutral: #262628;
+  --text-secondary: #c7c7c7;
+  --surface-glass-tint: rgba(18, 18, 18, 0.85);
+  --surface-glass-tint-raised: rgba(18, 18, 18, 0.92);
+  --glass-text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --surface-scrim: rgba(0, 0, 0, 0.6);
+  --color-success: #4ade80;
+  --color-error: #ff8a80;
+  --color-neutral-border: #3a3a3a;
 }
 
 /* Layout reset (2026-11-08-layout-hardening-design.md §1). Three UA defaults were

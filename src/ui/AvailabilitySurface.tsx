@@ -101,6 +101,8 @@ export function AvailabilitySurface() {
   const closeScanner = useAvailabilityStore((s) => s.closeScanner);
   const locale = useAvailabilityStore((s) => s.locale);
   const setLocale = useAvailabilityStore((s) => s.setLocale);
+  const theme = useAvailabilityStore((s) => s.theme);
+  const setTheme = useAvailabilityStore((s) => s.setTheme);
   const S = strings(locale);
   const [input, setInput] = useState('');
   const changeStoreRef = useRef<HTMLButtonElement>(null);
@@ -146,6 +148,12 @@ export function AvailabilitySurface() {
   const installButtonRef = useRef<HTMLButtonElement>(null);
   const wasInstallGuideOpen = useRef(false);
 
+  // Appearance sheet (owner decision 2026-12-06): the pick is applied by the store the moment the
+  // radio changes, so this state only owns the modal's visibility and its focus hand-off.
+  const [appearanceOpen, setAppearanceOpen] = useState(false);
+  const appearanceButtonRef = useRef<HTMLButtonElement>(null);
+  const wasAppearanceOpen = useRef(false);
+
   useEffect(() => {
     // The ?scenario= harness drives the Playwright state sweep against the MOCK pipeline. It must never
     // run in a production build: a crafted URL could otherwise paint a fabricated answer over live data,
@@ -187,6 +195,12 @@ export function AvailabilitySurface() {
     if (wasInstallGuideOpen.current && !installGuideOpen) installButtonRef.current?.focus();
     wasInstallGuideOpen.current = installGuideOpen;
   }, [installGuideOpen]);
+
+  // Same contract for the appearance sheet: focus goes back to the header icon that opened it.
+  useEffect(() => {
+    if (wasAppearanceOpen.current && !appearanceOpen) appearanceButtonRef.current?.focus();
+    wasAppearanceOpen.current = appearanceOpen;
+  }, [appearanceOpen]);
 
   // Any state change away from Success invalidates the Flow 2 handoff: a new lookup, a store change
   // (CHANGE_STORE lands Default), or an error drops the card instead of showing guidance for a
@@ -490,11 +504,13 @@ export function AvailabilitySurface() {
     <LiveRegion key={cart.cartNotice.id} message={cart.cartNotice.text} visuallyHidden />
   );
 
-  // While a modal (sheet, scanner, cart, or install guide) is open the background is inert
-  // (aria-modal made real): unreachable by keyboard and hidden from AT. First run renders the
+  // While a modal (sheet, scanner, cart, install guide, or appearance) is open the background is
+  // inert (aria-modal made real): unreachable by keyboard and hidden from AT. First run renders the
   // sheet alone, so no container exists to mark.
   const backgroundInert =
-    sheetOpen || scannerOpen || cart.cartOpen || installGuideOpen ? '' : undefined;
+    sheetOpen || scannerOpen || cart.cartOpen || installGuideOpen || appearanceOpen
+      ? ''
+      : undefined;
 
   const alternativeSurface = alternative && (
     <Suspense fallback={<AlternativeLoading entry={alternative} locale={locale} />}>
@@ -601,6 +617,8 @@ export function AvailabilitySurface() {
           install={install.mode === 'none' ? undefined : install.mode}
           onInstall={handleInstall}
           installButtonRef={installButtonRef}
+          onOpenAppearance={() => setAppearanceOpen(true)}
+          appearanceButtonRef={appearanceButtonRef}
           onBack={
             categoryOpen
               ? () => setCategoryOpen(false)
@@ -642,6 +660,10 @@ export function AvailabilitySurface() {
         onShopAt={handleShopAt}
         installGuideOpen={installGuideOpen}
         onCloseInstallGuide={() => setInstallGuideOpen(false)}
+        appearanceOpen={appearanceOpen}
+        appearance={theme}
+        onSelectAppearance={(choice) => setTheme(choice === 'system' ? null : choice)}
+        onCloseAppearance={() => setAppearanceOpen(false)}
       />
     </main>
   );

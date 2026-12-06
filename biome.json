@@ -51,7 +51,8 @@
         "src/ui/components/CartSheetLoader.tsx",
         "src/ui/components/ScannerOverlayLoader.tsx",
         "src/ui/components/SheetShell.tsx",
-        "src/ui/components/ScannerOverlay.tsx"
+        "src/ui/components/ScannerOverlay.tsx",
+        "src/ui/components/ThemeSheet.tsx"
       ],
       "linter": {
         "rules": {

@@ -2,7 +2,8 @@
    2026-12-05). tokens.css carries the palette; this file replaces D083's glass treatment with the
    style's grammar: solid black outlines, hard offset shadows, squared corners, zero blur.
 
-   Opt-in per load (`?theme=neobrutalism`, see src/ui/theme.ts). Nothing here applies without the
+   One of three themes the shopper picks in the header sheet since 2026-12-06 (`?theme=neobrutalism`
+   still deep links it for a single load, see src/ui/theme.ts). Nothing here applies without the
    `data-theme` attribute, so the default and OS-following themes are untouched.
 
    Every selector is prefixed with `:root[data-theme='neobrutalism']` (0,2,0) so it beats the
@@ -39,8 +40,15 @@
    21px of page scroll, where the default theme lands on 844 exactly. The card's own height grows
    9px and the store bar 6px, and the dock's controls 6px. The photo pays for that below. */
 :root[data-theme="neobrutalism"] button,
-:root[data-theme="neobrutalism"] input,
+:root[data-theme="neobrutalism"] input:not([type="radio"]),
 :root[data-theme="neobrutalism"] select {
+  border: 2px solid var(--color-neutral-border);
+}
+
+/* The appearance sheet's rows are labels, not buttons, so the outline rule above misses them;
+   they are still objects in this style's grammar. The radio inside stays a native radio — a
+   2px box around a 20px control would read as a second, fake control. */
+:root[data-theme="neobrutalism"] .appearance-option {
   border: 2px solid var(--color-neutral-border);
 }
 

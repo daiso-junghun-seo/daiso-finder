@@ -33,6 +33,14 @@ export const INSTALL_GUIDE_STEP_SHARE = 'Tap the Share button.';
 export const INSTALL_GUIDE_STEP_ADD = "Choose 'Add to Home Screen'.";
 export const INSTALL_GUIDE_NOTE = 'Open DAISO Finder from the icon on your Home Screen.';
 
+// Appearance picker (owner decision 2026-12-06, §B57-26/D091). New surface, so these are drafts
+// like every other non-Korean string: they need native review before they are called final.
+export const APPEARANCE_LABEL = 'Appearance';
+export const APPEARANCE_SYSTEM = 'System';
+export const APPEARANCE_LIGHT = 'Light';
+export const APPEARANCE_DARK = 'Dark';
+export const APPEARANCE_NEOBRUTALISM = 'Neubrutalism';
+
 export const LOADING_CARD_COPY = 'Checking this store’s stock…';
 export const LOADING_DELAY_LINE = 'The connection is slow, taking a little longer.';
 

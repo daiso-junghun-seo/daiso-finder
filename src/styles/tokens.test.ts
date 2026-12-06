@@ -93,6 +93,50 @@ test('the neubrutalism block restates every theme-sensitive token and squares th
   expect(neoBlock).toMatch(/--surface-glass-tint:\s*#fffdf5/);
 });
 
+// Owner decision 2026-12-06: dark is now selectable, so the OS pair alone is not enough — a picked
+// dark theme must also win on a light OS. The media block is scoped to `:not([data-theme])` for
+// that reason, and this test keeps the scope from being "simplified" away.
+const EXPLICIT_DARK_MARKER = ':root[data-theme="dark"]';
+
+test('the system dark media query never repaints an explicit theme choice', () => {
+  const cssNoComments = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  const mediaStart = cssNoComments.indexOf(DARK_MARKER);
+  const explicitStart = cssNoComments.indexOf(EXPLICIT_DARK_MARKER);
+  expect(mediaStart).toBeGreaterThan(-1);
+  expect(explicitStart).toBeGreaterThan(mediaStart);
+  const mediaBlock = cssNoComments.slice(mediaStart, explicitStart);
+  expect(mediaBlock).toMatch(/:root:not\(\[data-theme\]\)\s*\{/);
+});
+
+test('the explicit dark theme restates the system dark palette exactly', () => {
+  const cssNoComments = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  const explicitStart = cssNoComments.indexOf(EXPLICIT_DARK_MARKER);
+  expect(explicitStart).toBeGreaterThan(-1);
+  // The media block ends where the explicit block begins, so this comparison is only valid with
+  // the explicit block placed after it — which is also what keeps the neubrutalism slice clean.
+  const mediaBlock = cssNoComments.slice(cssNoComments.indexOf(DARK_MARKER), explicitStart);
+  const explicitBlock = cssNoComments.slice(explicitStart);
+
+  const declarations = (block: string) => {
+    const map = new Map<string, string>();
+    for (const match of block.matchAll(/--([\w-]+)\s*:\s*([^;]+);/g)) {
+      const [, name, value] = match;
+      if (name !== undefined && value !== undefined) map.set(name, value.trim());
+    }
+    return map;
+  };
+
+  const system = declarations(mediaBlock);
+  const explicit = declarations(explicitBlock);
+  expect(system.size).toBeGreaterThan(0);
+  // Drift between the two copies is the failure mode: a token missing here means dark looks right
+  // when the OS asks for it and wrong when the shopper picks it (or vice versa).
+  expect(explicit.size).toBe(system.size);
+  for (const [token, value] of system) {
+    expect(explicit.get(token)).toBe(value);
+  }
+});
+
 test('typography utility classes exist for Display/Heading/Body/Caption/Label (Interface §5)', () => {
   for (const cls of [
     '.text-display',

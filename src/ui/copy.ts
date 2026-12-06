@@ -34,6 +34,15 @@ export const INSTALL_GUIDE_STEP_SHARE = '공유 버튼을 누르세요.';
 export const INSTALL_GUIDE_STEP_ADD = "'홈 화면에 추가'를 선택하세요.";
 export const INSTALL_GUIDE_NOTE = '홈 화면의 DAISO Finder 아이콘으로 바로 열 수 있어요.';
 
+// Appearance picker (owner decision 2026-12-06, §B57-26/D091). App-owned, not Bible copy: the
+// canon had no appearance setting before this, so these five strings are new surface, drafts
+// pending native review like the rest. Match tokens (product, store, price) never appear here.
+export const APPEARANCE_LABEL = '화면 테마';
+export const APPEARANCE_SYSTEM = '시스템 설정 따름';
+export const APPEARANCE_LIGHT = '밝게';
+export const APPEARANCE_DARK = '어둡게';
+export const APPEARANCE_NEOBRUTALISM = '네오 브루털리즘';
+
 export const LOADING_CARD_COPY = '이 매장 재고를 확인하고 있어요…';
 export const LOADING_DELAY_LINE = '연결이 느려서 확인이 조금 걸리고 있어요.';
 

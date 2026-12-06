@@ -616,6 +616,25 @@ main h1 {
   min-width: 0;
 }
 
+/* Appearance picker (owner decision 2026-12-06, §B57-26/D091). Icon-only on purpose: the utility
+   row's width is the constraint the 2026-11-24 two-tier split was built around (install + a fixed
+   136px language select already sit at 286 of 358px at 390 in the worst locale), so the control
+   costs its 44px touch target and no label. The half-filled circle reads as light/dark, which is
+   the axis the sheet decides; the accessible name is localized.
+   Measured at 390 after adding it: utilities row 286→338 of 352px, header 111px unchanged. */
+.store-context-line .appearance-button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 1.125rem;
+  line-height: 1;
+}
+
 /* Flow 2 back control (Interface/in-store-navigation.md §2 L4). The arrow is decorative;
    the accessible name is NAV_BACK_LABEL. Same 44px target, quiet ink, no underline. */
 .store-context-line .store-context-back {
@@ -709,6 +728,46 @@ main h1 {
   flex: 1 1 auto;
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+/* Appearance sheet (owner decision 2026-12-06, §B57-26/D091): four single-choice rows under the
+   same sheet chrome. Each row is a 44px touch target and the whole row is the label, so the tap
+   area is not the 20px radio. Native radios keep arrow-key navigation and the platform's own
+   checked mark; the paint above only brings them into this app's voice. */
+.appearance-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.appearance-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: 44px;
+  padding: 0 var(--space-md);
+  border: 1px solid var(--color-neutral-border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-solid);
+  cursor: pointer;
+}
+
+/* The base touch-target rule (button, input) applies 44px minimums and control paint to every
+   input; a radio is neither 44px nor boxed, so it opts out here at higher specificity. */
+.appearance-option input[type="radio"] {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  accent-color: var(--action-bg);
 }
 
 .store-selection-sheet__results button {

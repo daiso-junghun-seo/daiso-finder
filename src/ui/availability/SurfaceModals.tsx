@@ -8,6 +8,8 @@ import type { CartMatchResult } from '../cart-match';
 import { CartSheetLoader } from '../components/CartSheetLoader';
 import { InstallGuideSheet } from '../components/InstallGuideSheet';
 import { ScannerOverlayLoader } from '../components/ScannerOverlayLoader';
+import { ThemeSheet } from '../components/ThemeSheet';
+import { type Theme, type ThemeChoice, choiceOf } from '../theme';
 
 // Modal siblings of .surface-content, in one place so the DOM order (and therefore stacking) cannot
 // drift: store sheet, viewfinder, cart sheet, install guide. Scrim first, dialog last; the cart and
@@ -32,6 +34,10 @@ export function SurfaceModals({
   onShopAt,
   installGuideOpen,
   onCloseInstallGuide,
+  appearanceOpen,
+  appearance,
+  onSelectAppearance,
+  onCloseAppearance,
 }: {
   sheetOpen: boolean;
   sheet: ReactNode;
@@ -52,6 +58,10 @@ export function SurfaceModals({
   onShopAt: (store: StoreContext, result: CartMatchResult) => void;
   installGuideOpen: boolean;
   onCloseInstallGuide: () => void;
+  appearanceOpen: boolean;
+  appearance: Theme | null;
+  onSelectAppearance: (choice: ThemeChoice) => void;
+  onCloseAppearance: () => void;
 }) {
   return (
     <>
@@ -93,6 +103,17 @@ export function SurfaceModals({
         <>
           <div className="sheet-scrim" aria-hidden="true" />
           <InstallGuideSheet locale={locale} onClose={onCloseInstallGuide} />
+        </>
+      )}
+      {appearanceOpen && (
+        <>
+          <div className="sheet-scrim" aria-hidden="true" />
+          <ThemeSheet
+            locale={locale}
+            current={choiceOf(appearance)}
+            onSelect={onSelectAppearance}
+            onClose={onCloseAppearance}
+          />
         </>
       )}
     </>

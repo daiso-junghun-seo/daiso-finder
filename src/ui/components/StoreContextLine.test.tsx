@@ -91,3 +91,38 @@ test('the iOS install entry announces that it opens the guide dialog', () => {
     'dialog',
   );
 });
+
+// Appearance picker (owner decision 2026-12-06): an icon-only button, so its accessible name and
+// the dialog announcement are the contract — the glyph itself is decorative and never announced.
+test('the appearance button is labeled and announces that it opens a dialog', async () => {
+  const onOpenAppearance = vi.fn();
+  render(
+    <StoreContextLine
+      store={{ strCd: '0', strNm: '명동역점' }}
+      locale="ko"
+      onSelectLocale={() => {}}
+      onOpenAppearance={onOpenAppearance}
+    />,
+  );
+  const button = screen.getByRole('button', { name: '화면 테마' });
+  expect(button).toHaveAttribute('aria-haspopup', 'dialog');
+  // The half-filled circle is chrome; screen readers get the localized label instead.
+  expect(button).toHaveTextContent('◐');
+  await userEvent.click(button);
+  expect(onOpenAppearance).toHaveBeenCalledTimes(1);
+});
+
+test('the appearance button translates with the UI language', () => {
+  render(
+    <StoreContextLine
+      store={{ strCd: '0', strNm: '명동역점' }}
+      locale="en"
+      onSelectLocale={() => {}}
+      onOpenAppearance={() => {}}
+    />,
+  );
+  expect(screen.getByRole('button', { name: 'Appearance' })).toBeInTheDocument();
+  // The store name is a match token and never translates (D069); only the "DAISO" wordmark prefix
+  // follows the guidance language.
+  expect(screen.getByText('DAISO 명동역점')).toBeInTheDocument();
+});

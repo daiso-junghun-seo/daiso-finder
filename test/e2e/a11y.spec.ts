@@ -282,4 +282,39 @@ for (const scheme of schemes) {
       ).toEqual([]);
     });
   }
+
+  // Appearance sheet (owner decision 2026-12-06, §B57-26/D091): a new modal surface enters the
+  // same net as every other dialog — the radio group and its scrim must be clean in both schemes.
+  test(`appearance sheet has no serious or critical axe violations (${scheme})`, async ({
+    page,
+  }) => {
+    await emulateScanScheme(page, scheme);
+    await page.addInitScript(() => {
+      localStorage.setItem(
+        'daiso.storeContext',
+        JSON.stringify({ strCd: '001', strNm: '명동역점' }),
+      );
+    });
+    await page.goto('/?scenario=inStock');
+    await page.getByRole('button', { name: '화면 테마' }).click();
+    await expect(page.getByRole('dialog', { name: '화면 테마' })).toBeVisible();
+
+    const results = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    const blocking = results.violations.filter(
+      (violation) => violation.impact === 'serious' || violation.impact === 'critical',
+    );
+    expect(
+      blocking.map(
+        (violation) =>
+          `${violation.id}: ${violation.help} (${violation.nodes.length} nodes: ${violation.nodes
+            .map(
+              (node) =>
+                `${node.target.join(' ')}${node.failureSummary ? ` ? ${violation.failureSummary.split('\n').at(-1)?.trim()}` : ''}`,
+            )
+            .join(', ')})`,
+      ),
+    ).toEqual([]);
+  });
 }

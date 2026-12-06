@@ -73,3 +73,15 @@ test('the theme pays its border cost out of the photo in every height band', () 
   // photo budget would be paying for the outlines with the fold.
   expect(photoRules).not.toContain('clamp(120px,30vh,260px)');
 });
+
+test('the blanket control outline skips native radios', () => {
+  // The appearance sheet renders real radios (2026-12-06). A bare `input` part in the outline rule
+  // would put a 2px box around a 20px control, which reads as a fake second control rather than
+  // as this style's grammar.
+  const withoutComments = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  const parts = [...withoutComments.matchAll(/(^|\})\s*([^{}@]+)\{/g)].flatMap((m) =>
+    (m[2] ?? '').split(',').map((s) => s.trim()),
+  );
+  expect(parts).not.toContain(`${PREFIX} input`);
+  expect(parts).toContain(`${PREFIX} input:not([type="radio"])`);
+});
