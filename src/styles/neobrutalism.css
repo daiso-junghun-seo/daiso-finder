@@ -33,7 +33,11 @@
   background: var(--surface-solid);
 }
 
-/* Outlines go on every control — that is the style's baseline, and it costs no layout. */
+/* Outlines go on every control — that is the style's baseline. It does cost layout: 4px per
+   control and 6px per card, which the answer screen has no slack for. Measured on the deployed
+   build 2026-12-06 (out-of-stock card with the restock row, 390×844): docH 865 against 844, i.e.
+   21px of page scroll, where the default theme lands on 844 exactly. The card's own height grows
+   9px and the store bar 6px, and the dock's controls 6px. The photo pays for that below. */
 :root[data-theme="neobrutalism"] button,
 :root[data-theme="neobrutalism"] input,
 :root[data-theme="neobrutalism"] select {
@@ -64,4 +68,28 @@
    hairlines so they remain visible over a dark frame. */
 :root[data-theme="neobrutalism"] .scanner-overlay__aim span {
   border-width: 3px;
+}
+
+/* The theme pays for its own chrome out of the photo. layout.css already treats the photo as a
+   budget rather than content ("the photo yields to the viewport"), and the answer is the peak
+   moment, so the 21px the borders cost comes off the photo — 24px, measured cost plus 3px of
+   margin. Tall phones take it off the 30vh ceiling; mid-height phones (375×667) take it off the
+   same 100vh budget layout.css subtracts from, so the whole column still lands inside the fold. */
+:root[data-theme="neobrutalism"] .answer-card .product-photo {
+  max-height: clamp(96px, calc(30vh - 24px), 236px);
+}
+
+@media (max-height: 720px) {
+  :root[data-theme="neobrutalism"] .answer-card .product-photo {
+    max-height: calc(100vh - 556px);
+  }
+}
+
+/* Short phones keep layout.css's 56px floor: at 320×568 the page already scrolls in the default
+   theme (a documented, owner-accepted trade-off), so the theme must not quietly shrink the photo
+   further; the base rule above would otherwise raise it back to ~146px. */
+@media (max-height: 640px) {
+  :root[data-theme="neobrutalism"] .answer-card .product-photo {
+    max-height: 56px;
+  }
 }

@@ -56,3 +56,20 @@ test('the offset shadow is scoped to the card, not to rows and dock controls', (
     expect(selector).toMatch(/\.answer-card button|\.status-pill/);
   }
 });
+
+test('the theme pays its border cost out of the photo in every height band', () => {
+  // Measured on the deployed build 2026-12-06: the outlines add 21px to the answer screen and the
+  // page scrolled at 390×844 where the default theme landed on 844 exactly. The fix must exist in
+  // all three bands, because a band left unset falls back to the *base* rule and the photo jumps
+  // back up (56 → ~146px at 320×568).
+  const photoRules = [...css.matchAll(/max-height:\s*([^;{}]+);/g)].map((m) =>
+    (m[1] ?? '').replace(/\s+/g, ''),
+  );
+  const expected = ['clamp(96px,calc(30vh-24px),236px)', 'calc(100vh-556px)', '56px'];
+  for (const value of expected) {
+    expect(photoRules).toContain(value);
+  }
+  // The themed photo must stay smaller than layout.css's clamp ceiling — a theme that grew the
+  // photo budget would be paying for the outlines with the fold.
+  expect(photoRules).not.toContain('clamp(120px,30vh,260px)');
+});
