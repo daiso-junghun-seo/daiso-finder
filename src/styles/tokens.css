@@ -55,6 +55,49 @@
   --color-neutral-border: #d0d0d0;
 }
 
+/* Neubrutalism (owner request, 2026-12-05). An opt-in third theme, selected per load with
+   `?theme=neobrutalism`; the default and OS-following behaviour are untouched. Tokens only —
+   the structural rules (hard borders, offset shadows, no blur) live in neobrutalism.css, because
+   they replace D083's glass treatment rather than recolouring it.
+
+   Contrast is verified mechanically in contrast.test.ts like the other two themes, and the glass
+   tint stays *opaque* on purpose: neubrutalism refuses blur, so there is no backdrop to composite
+   against and the text sits directly on --surface-solid. */
+:root[data-theme="neobrutalism"] {
+  --color-bg: #fffdf5;
+  --color-text: #101010;
+  --color-accent: #ff2d55;
+  /* Yellow field + black ink is the whole point of the style, so the ground is loud and every
+     surface that carries text stays paper. */
+  --ground: #ffe14d;
+  --surface-solid: #fffdf5;
+  --text-primary: #101010;
+  --text-secondary: #3d3d3d;
+  --action-bg: #101010;
+  --action-fg: #ffffff;
+  --focus-ring: 3px solid #101010;
+  --tint-success: #c9f7d8;
+  --tint-error: #ffd6d2;
+  --tint-neutral: #efece1;
+  --color-success: #06713a;
+  --color-error: #b3261e;
+  --color-neutral-border: #101010;
+  /* Hard offset, never a soft drop: the shadow is a second outline, not depth. */
+  --shadow-card: 6px 6px 0 #101010;
+  --glass-border: 3px solid #101010;
+  --surface-glass-tint: #fffdf5;
+  --surface-glass-tint-raised: #ffffff;
+  --glass-blur: 0px;
+  --glass-text-shadow: none;
+  --surface-scrim: rgba(16, 16, 16, 0.55);
+  /* Squared corners are load-bearing for the style: pills and cards both go to 0. */
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-pill: 0px;
+}
+
 @media (prefers-color-scheme: dark) {
   :root {
     --color-bg: #121212;

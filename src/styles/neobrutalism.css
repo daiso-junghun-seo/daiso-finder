@@ -1,0 +1,67 @@
+/* src/styles/neobrutalism.css — the structural half of the neubrutalism theme (owner request,
+   2026-12-05). tokens.css carries the palette; this file replaces D083's glass treatment with the
+   style's grammar: solid black outlines, hard offset shadows, squared corners, zero blur.
+
+   Opt-in per load (`?theme=neobrutalism`, see src/ui/theme.ts). Nothing here applies without the
+   `data-theme` attribute, so the default and OS-following themes are untouched.
+
+   Every selector is prefixed with `:root[data-theme='neobrutalism']` (0,2,0) so it beats the
+   theme-agnostic rules in layout.css and glass.css without `!important` — including
+   `.glass-surface.answer-card` (0,2,0), which zeroes the card border for the glass look, and the
+   `@supports` block that turns on backdrop-filter. Those two need the extra class/element in the
+   selector; the rest win on the attribute alone. */
+
+:root[data-theme="neobrutalism"] .glass-surface {
+  background: var(--surface-solid);
+  border: var(--glass-border);
+  box-shadow: var(--shadow-card);
+  text-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  transition: none;
+}
+
+/* The card keeps its outline: the glass pass removed it, but here the border *is* the shape. */
+:root[data-theme="neobrutalism"] .glass-surface.answer-card {
+  border: var(--glass-border);
+  box-shadow: var(--shadow-card);
+}
+
+/* Adaptive transparency brightens the surface on hover/focus; on paper that reads as a fade. */
+:root[data-theme="neobrutalism"] .glass-surface:hover,
+:root[data-theme="neobrutalism"] .glass-surface:focus-within {
+  background: var(--surface-solid);
+}
+
+/* Outlines go on every control — that is the style's baseline, and it costs no layout. */
+:root[data-theme="neobrutalism"] button,
+:root[data-theme="neobrutalism"] input,
+:root[data-theme="neobrutalism"] select {
+  border: 2px solid var(--color-neutral-border);
+}
+
+/* The offset shadow is for controls that sit *on* the card as objects — the answer's actions and
+   the status band. List rows (candidates, stores) and the controls packed inside the dock keep the
+   outline only: three stacked shadows inside one bordered bar read as noise, and the rows already
+   carry a border that separates them. */
+:root[data-theme="neobrutalism"] .answer-card button,
+:root[data-theme="neobrutalism"] .status-pill {
+  box-shadow: 3px 3px 0 var(--color-neutral-border);
+}
+
+:root[data-theme="neobrutalism"] .status-pill {
+  border: 2px solid var(--color-neutral-border);
+}
+
+/* Pressing pushes the control into the shadow instead of fading it — the one motion the style
+   admits. It is an instant state change, not an animation, so it survives reduced-motion. */
+:root[data-theme="neobrutalism"] .answer-card button:active {
+  transform: translate(3px, 3px);
+  box-shadow: none;
+}
+
+/* Scanner aim brackets are drawn against the camera image, not on the page; they stay white
+   hairlines so they remain visible over a dark frame. */
+:root[data-theme="neobrutalism"] .scanner-overlay__aim span {
+  border-width: 3px;
+}

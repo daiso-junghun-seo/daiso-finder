@@ -4,6 +4,9 @@
 import css from './tokens.css?raw';
 
 const DARK_MARKER = '@media (prefers-color-scheme: dark)';
+// The neubrutalism block sits between :root and the dark @media, so the three themes are sliceable
+// without a CSS parser: light | neubrutalism | dark.
+const NEO_MARKER = ':root[data-theme="neobrutalism"]';
 
 type ThemeTokens = Map<string, string>;
 type RGBA = { r: number; g: number; b: number; a: number };
@@ -25,13 +28,23 @@ function extractTokens(block: string): ThemeTokens {
 }
 
 const darkMarkerIndex = css.indexOf(DARK_MARKER);
-const lightBlock = css.slice(0, darkMarkerIndex);
+const neoMarkerIndex = css.indexOf(NEO_MARKER);
+if (neoMarkerIndex === -1 || neoMarkerIndex > darkMarkerIndex) {
+  // Fail collection loudly: silently slicing the wrong block would keep every contrast test green
+  // while measuring the light palette three times.
+  throw new Error('neubrutalism token block not found before the dark @media block');
+}
+const lightBlock = css.slice(0, neoMarkerIndex);
+const neoBlockRaw = css.slice(neoMarkerIndex, darkMarkerIndex);
 const darkBlockRaw = css.slice(darkMarkerIndex);
 
 const lightTokens = extractTokens(lightBlock);
+const neoOverrides = extractTokens(neoBlockRaw);
 const darkOverrides = extractTokens(darkBlockRaw);
 // Dark theme = light merged with its overrides (brief's parser contract).
 const darkTokens: ThemeTokens = new Map([...lightTokens, ...darkOverrides]);
+// Neubrutalism = light merged with its overrides. It deliberately ignores prefers-color-scheme.
+const neoTokens: ThemeTokens = new Map([...lightTokens, ...neoOverrides]);
 
 /** Resolves one level of `var(--x)` indirection against the given theme's token map. */
 function resolveRaw(tokens: ThemeTokens, name: string): string {
@@ -128,6 +141,7 @@ function solidRatio(tokens: ThemeTokens, textToken: string, bgToken: string): nu
 const THEMES: { name: string; tokens: ThemeTokens }[] = [
   { name: 'light', tokens: lightTokens },
   { name: 'dark', tokens: darkTokens },
+  { name: 'neobrutalism', tokens: neoTokens },
 ];
 
 const THRESHOLD = 4.5;
@@ -256,9 +270,14 @@ test('parser found both themes (guards against silent regex drift)', () => {
   for (const token of REQUIRED) {
     expect(lightTokens.has(token)).toBe(true);
     expect(darkTokens.has(token)).toBe(true);
+    expect(neoTokens.has(token)).toBe(true);
   }
   // Light and dark must actually diverge — otherwise the dark override block was not found.
   expect(resolveRaw(darkTokens, '--color-bg')).not.toBe(resolveRaw(lightTokens, '--color-bg'));
   expect(resolveRaw(darkTokens, '--color-bg')).toBe('#121212');
   expect(resolveRaw(lightTokens, '--color-bg')).toBe('#ffffff');
+  // Same guard for the opt-in theme: if its block were swallowed by the light slice, every
+  // contrast check above would still pass while measuring the wrong palette.
+  expect(resolveRaw(neoTokens, '--color-bg')).toBe('#fffdf5');
+  expect(resolveRaw(neoTokens, '--ground')).toBe('#ffe14d');
 });

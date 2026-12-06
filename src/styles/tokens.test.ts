@@ -37,23 +37,60 @@ test('display type rides the rounded stack (SF Rounded where available)', () => 
   expect(css).toMatch(/--font-display:[^;]*ui-rounded/);
 });
 
+// Files quoted above the marker are the light theme; the neubrutalism block sits between the light
+// :root and the dark @media, so it is sliceable by marker without a CSS parser.
+const NEO_MARKER = ':root[data-theme="neobrutalism"]';
+
+const THEME_SENSITIVE = [
+  '--color-bg',
+  '--color-text',
+  '--color-accent',
+  '--text-secondary',
+  '--surface-glass-tint',
+  '--surface-glass-tint-raised',
+  '--glass-text-shadow',
+  '--surface-scrim',
+  '--color-success',
+  '--color-error',
+  '--color-neutral-border',
+];
+
 test('dark-mode overrides redefine every theme-sensitive token', () => {
   const darkBlock = css.slice(css.indexOf(DARK_MARKER));
-  for (const token of [
-    '--color-bg',
-    '--color-text',
-    '--color-accent',
-    '--text-secondary',
-    '--surface-glass-tint',
-    '--surface-glass-tint-raised',
-    '--glass-text-shadow',
-    '--surface-scrim',
-    '--color-success',
-    '--color-error',
-    '--color-neutral-border',
-  ]) {
+  for (const token of THEME_SENSITIVE) {
     expect(darkBlock).toMatch(new RegExp(`${token}\\s*:\\s*[^;]+;`));
   }
+});
+
+// 2026-12-05 owner request. The opt-in theme has to restate the whole palette, not just the loud
+// parts: a half-reskinned theme is the classic bug (yellow ground behind a light-theme glass tint).
+// The shape tokens are listed too, because squaring the corners is what makes the style read as
+// neubrutalism rather than as "the light theme with a border".
+test('the neubrutalism block restates every theme-sensitive token and squares the corners', () => {
+  const neoBlock = css.slice(css.indexOf(NEO_MARKER), css.indexOf(DARK_MARKER));
+  expect(neoBlock.length).toBeGreaterThan(0);
+  for (const token of [
+    ...THEME_SENSITIVE,
+    '--ground',
+    '--surface-solid',
+    '--text-primary',
+    '--action-bg',
+    '--action-fg',
+    '--shadow-card',
+    '--glass-border',
+    '--glass-blur',
+    '--radius-sm',
+    '--radius-md',
+    '--radius-lg',
+    '--radius-xl',
+    '--radius-pill',
+  ]) {
+    expect(neoBlock).toMatch(new RegExp(`${token}\\s*:\\s*[^;]+;`));
+  }
+  // Zero blur is the point: neubrutalism refuses D083's glass, so the tint must not be translucent.
+  expect(neoBlock).toMatch(/--glass-blur:\s*0px/);
+  expect(neoBlock).toMatch(/--radius-pill:\s*0px/);
+  expect(neoBlock).toMatch(/--surface-glass-tint:\s*#fffdf5/);
 });
 
 test('typography utility classes exist for Display/Heading/Body/Caption/Label (Interface §5)', () => {
