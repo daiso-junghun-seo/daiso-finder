@@ -7,13 +7,15 @@ import type { CartItem, StoreCart } from '../../infra/cart';
 import type { CartMatchResult } from '../cart-match';
 import { CartSheetLoader } from '../components/CartSheetLoader';
 import { InstallGuideSheet } from '../components/InstallGuideSheet';
+import { LanguageSheet } from '../components/LanguageSheet';
 import { ScannerOverlayLoader } from '../components/ScannerOverlayLoader';
-import { SettingsSheet } from '../components/SettingsSheet';
+import { ThemeSheet } from '../components/ThemeSheet';
 import { type Theme, type ThemeChoice, choiceOf } from '../theme';
 
 // Modal siblings of .surface-content, in one place so the DOM order (and therefore stacking) cannot
-// drift: store sheet, viewfinder, cart sheet, install guide. Scrim first, dialog last; the cart and
-// install sheets are last because they are the most recently opened overlays.
+// drift: store sheet, viewfinder, cart sheet, install guide, theme and language sheets. Scrim first,
+// dialog last; the cart and install sheets are last because they are the most recently opened
+// overlays.
 export function SurfaceModals({
   sheetOpen,
   sheet,
@@ -34,13 +36,13 @@ export function SurfaceModals({
   onShopAt,
   installGuideOpen,
   onCloseInstallGuide,
-  settingsOpen,
+  themeOpen,
   theme,
   onSelectTheme,
+  onCloseTheme,
+  languageOpen,
   onSelectLocale,
-  install,
-  onInstall,
-  onCloseSettings,
+  onCloseLanguage,
 }: {
   sheetOpen: boolean;
   sheet: ReactNode;
@@ -61,13 +63,13 @@ export function SurfaceModals({
   onShopAt: (store: StoreContext, result: CartMatchResult) => void;
   installGuideOpen: boolean;
   onCloseInstallGuide: () => void;
-  settingsOpen: boolean;
+  themeOpen: boolean;
   theme: Theme | null;
   onSelectTheme: (choice: ThemeChoice) => void;
+  onCloseTheme: () => void;
+  languageOpen: boolean;
   onSelectLocale: (locale: Locale) => void;
-  install?: 'button' | 'guide';
-  onInstall: () => void;
-  onCloseSettings: () => void;
+  onCloseLanguage: () => void;
 }) {
   return (
     <>
@@ -111,18 +113,21 @@ export function SurfaceModals({
           <InstallGuideSheet locale={locale} onClose={onCloseInstallGuide} />
         </>
       )}
-      {settingsOpen && (
+      {themeOpen && (
         <>
           <div className="sheet-scrim" aria-hidden="true" />
-          <SettingsSheet
+          <ThemeSheet
             locale={locale}
-            theme={choiceOf(theme)}
-            onSelectTheme={onSelectTheme}
-            onSelectLocale={onSelectLocale}
-            install={install}
-            onInstall={onInstall}
-            onClose={onCloseSettings}
+            current={choiceOf(theme)}
+            onSelect={onSelectTheme}
+            onClose={onCloseTheme}
           />
+        </>
+      )}
+      {languageOpen && (
+        <>
+          <div className="sheet-scrim" aria-hidden="true" />
+          <LanguageSheet locale={locale} onSelect={onSelectLocale} onClose={onCloseLanguage} />
         </>
       )}
     </>

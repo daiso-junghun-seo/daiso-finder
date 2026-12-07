@@ -21,10 +21,10 @@ async function answerThenNavigate(page: Page, scenario: string, extra = '') {
   await page.getByRole('button', { name: '위치 안내' }).click();
 }
 
-// Language lives in Settings since the 2026-12-07 header consolidation. Class-based selectors keep
+// Language lives in its own header sheet since the 2026-12-07 split. Class-based selectors keep
 // the helpers language-independent, which matters because the labels themselves are what changes.
 async function chooseLanguage(page: Page, locale: string) {
-  await page.locator('.settings-button').click();
+  await page.locator('.language-button').click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.getByRole('combobox').selectOption(locale);
 }

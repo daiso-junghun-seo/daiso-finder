@@ -23,7 +23,6 @@ const TEXT: CopyDict = {
   APPEARANCE_LIGHT: '淺色',
   APPEARANCE_DARK: '深色',
   APPEARANCE_NEOBRUTALISM: '新粗野主義',
-  SETTINGS_LABEL: '設定',
   LOADING_CARD_COPY: '正在確認這家店的庫存……',
   LOADING_DELAY_LINE: '網路較慢，請稍等。',
   ERROR_CACHED_BANNER: '網路不穩定。顯示最近確認的資訊。',

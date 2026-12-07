@@ -631,29 +631,39 @@ main h1 {
   line-height: 1;
 }
 
-/* The one utility left: Settings (appearance + language + install). Right-aligned, never wrapped. */
+/* Utility cluster: appearance, language and install (owner decision 2026-12-07). Right-aligned,
+   never wrapped. 4px between icons — the buttons themselves stay 44px. */
 .store-context-utilities {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: var(--space-sm);
+  gap: var(--space-xs);
   flex: none;
 }
 
-/* Settings entry (owner decision 2026-12-07). A 44px icon; the sheet behind it holds the controls
-   that used to crowd this row. The glyph is decorative; the accessible name is localized. */
-.store-context-line .settings-button {
+/* Header icon entries. Each is a 44px square with a decorative SVG glyph; the accessible name is
+   localized and the glyph never carries meaning alone. The tinted square makes it read as a
+   button in the light theme; neubrutalism replaces that with its 2px ink outline (base control
+   rule), so no per-theme rule is needed here. */
+.store-context-line .icon-button {
   flex: none;
   display: grid;
   place-items: center;
   inline-size: 44px;
+  block-size: 44px;
   padding: 0;
   border: 0;
-  background: transparent;
-  color: var(--text-secondary);
+  border-radius: var(--radius-pill);
+  background: var(--tint-neutral);
+  color: var(--text-primary);
   text-decoration: none;
-  font-size: 1.25rem;
   line-height: 1;
+}
+
+.store-context-line .icon-button svg {
+  display: block;
+  inline-size: 22px;
+  block-size: 22px;
 }
 
 /* Flow 2 back control (Interface/in-store-navigation.md §2 L4). The arrow is decorative;
@@ -791,29 +801,14 @@ main h1 {
   accent-color: var(--action-bg);
 }
 
-/* Settings sheet (owner decision 2026-12-07): appearance, language and install live under one
-   sheet, so each group gets a small label and the sheet's own rhythm instead of a separate chrome.
-   The language select fills the width here — it no longer has to fit beside other controls, so the
-   fixed 136px inline size that protected the header row is overridden. */
-.settings-section {
-  display: grid;
-  gap: var(--space-sm);
+/* Language sheet (owner decision 2026-12-07): one control, full width. The fixed 136px inline size
+   that protected the header row does not apply here, so the select fills the sheet. */
+.sheet-locale-row {
   margin-top: var(--space-md);
 }
 
-.settings-section h3 {
-  margin: 0;
-  color: var(--text-secondary);
-}
-
-.settings-section .locale-select {
+.sheet-locale-row .locale-select {
   inline-size: 100%;
-}
-
-/* The install row is one full-width action at the bottom, like the sheet's other list actions. */
-.settings-install {
-  inline-size: 100%;
-  margin-top: var(--space-md);
 }
 
 .store-selection-sheet__results button {

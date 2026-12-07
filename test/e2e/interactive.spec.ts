@@ -361,14 +361,14 @@ for (const viewport of phoneCases) {
   });
 }
 
-test('the store chip and Settings share one row on a 320px phone', async ({ page }) => {
+test('the store chip and the icon entries share one row on a 320px phone', async ({ page }) => {
   await seedPhone(page, 320, 568);
   await page.goto('/');
   const contextBox = await boxOf(page.locator('.store-context-context'), 'store context');
   const utilitiesBox = await boxOf(page.locator('.store-context-utilities'), 'store utilities');
   const geometry = `context y=${contextBox.y} h=${contextBox.height} · utilities y=${utilitiesBox.y}`;
-  // Owner decision 2026-12-07: the two-tier split is gone. Settings sits on the same line as the
-  // store chip at every supported width, and the header never grows a second row.
+  // Owner decision 2026-12-07: the two-tier split is gone. Appearance and language sit on the same
+  // line as the store chip at every supported width, and the header never grows a second row.
   expect(Math.abs(utilitiesBox.y - contextBox.y), geometry).toBeLessThanOrEqual(8);
   expect(utilitiesBox.x, geometry).toBeGreaterThanOrEqual(contextBox.x + contextBox.width - 1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
@@ -377,13 +377,11 @@ test('the store chip and Settings share one row on a 320px phone', async ({ page
   expect(barBox.height, `bar h=${barBox.height}`).toBeLessThan(100);
 });
 
-// §B51: the install entry moved into Settings with the 2026-12-07 header consolidation, and one tap
-// must still spend the one-shot prompt event.
-test('the install row appears in Settings and disappears once prompted', async ({ page }) => {
+// §B51: install is its own 44px header icon since the 2026-12-07 split, and one tap must still
+// spend the one-shot prompt event.
+test('the header install button appears and disappears once prompted', async ({ page }) => {
   await seedPhone(page, 320, 568);
   await page.goto('/');
-  await page.locator('.settings-button').click();
-  await expect(page.getByRole('dialog')).toBeVisible();
   await expect(page.getByRole('button', { name: '앱 설치' })).toHaveCount(0);
 
   await page.evaluate(() => {
@@ -397,18 +395,17 @@ test('the install row appears in Settings and disappears once prompted', async (
 
   const install = page.getByRole('button', { name: '앱 설치' });
   await expect(install).toBeVisible();
-  const rowBox = await boxOf(install, 'install row');
-  const sheetBox = await boxOf(page.locator('.store-selection-sheet'), 'settings sheet');
-  const geometry = `row [${rowBox.x}, ${rowBox.x + rowBox.width}] h=${rowBox.height} · sheet [${sheetBox.x}, ${sheetBox.x + sheetBox.width}]`;
-  // A full-width row inside the sheet, never over the store chip behind it, and a 44px target.
-  expect(rowBox.x, geometry).toBeGreaterThanOrEqual(sheetBox.x - 0.5);
-  expect(rowBox.x + rowBox.width, geometry).toBeLessThanOrEqual(sheetBox.x + sheetBox.width + 0.5);
-  expect(rowBox.height, geometry).toBeGreaterThanOrEqual(44);
+  const box = await boxOf(install, 'install button');
+  const barBox = await boxOf(page.locator('.store-context-surface'), 'store bar');
+  const geometry = `install [${box.x}, ${box.x + box.width}] h=${box.height} · bar [${barBox.x}, ${barBox.x + barBox.width}] h=${barBox.height}`;
+  // A 44px square inside the header row, never over the store chip or outside the bar.
+  expect(box.width, geometry).toBeGreaterThanOrEqual(44);
+  expect(box.height, geometry).toBeGreaterThanOrEqual(44);
+  expect(box.y, geometry).toBeGreaterThanOrEqual(barBox.y - 0.5);
+  expect(box.y + box.height, geometry).toBeLessThanOrEqual(barBox.y + barBox.height + 0.5);
 
   await install.click();
-  await expect(page.getByRole('dialog')).toHaveCount(0);
-  // Re-opening Settings shows the row is gone: the prompt was one-shot.
-  await page.locator('.settings-button').click();
+  // The prompt was one-shot: the button is gone after the tap.
   await expect(page.getByRole('button', { name: '앱 설치' })).toHaveCount(0);
 });
 

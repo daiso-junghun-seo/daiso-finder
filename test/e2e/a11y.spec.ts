@@ -283,9 +283,9 @@ for (const scheme of schemes) {
     });
   }
 
-  // Settings sheet (owner decision 2026-12-07): one entry now holds appearance, language and
-  // install, so the whole sheet — radio group, select and install row — is scanned in both schemes.
-  test(`settings sheet has no serious or critical axe violations (${scheme})`, async ({ page }) => {
+  // The two header sheets (owner decision 2026-12-07: appearance and language are separate
+  // buttons) each enter the same net as every other dialog, in both schemes.
+  test(`theme sheet has no serious or critical axe violations (${scheme})`, async ({ page }) => {
     await emulateScanScheme(page, scheme);
     await page.addInitScript(() => {
       localStorage.setItem(
@@ -294,8 +294,39 @@ for (const scheme of schemes) {
       );
     });
     await page.goto('/?scenario=inStock');
-    await page.getByRole('button', { name: '설정' }).click();
-    await expect(page.getByRole('dialog', { name: '설정' })).toBeVisible();
+    await page.getByRole('button', { name: '화면 테마' }).click();
+    await expect(page.getByRole('dialog', { name: '화면 테마' })).toBeVisible();
+
+    const results = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    const blocking = results.violations.filter(
+      (violation) => violation.impact === 'serious' || violation.impact === 'critical',
+    );
+    expect(
+      blocking.map(
+        (violation) =>
+          `${violation.id}: ${violation.help} (${violation.nodes.length} nodes: ${violation.nodes
+            .map(
+              (node) =>
+                `${node.target.join(' ')}${node.failureSummary ? ` ? ${violation.failureSummary.split('\n').at(-1)?.trim()}` : ''}`,
+            )
+            .join(', ')})`,
+      ),
+    ).toEqual([]);
+  });
+
+  test(`language sheet has no serious or critical axe violations (${scheme})`, async ({ page }) => {
+    await emulateScanScheme(page, scheme);
+    await page.addInitScript(() => {
+      localStorage.setItem(
+        'daiso.storeContext',
+        JSON.stringify({ strCd: '001', strNm: '명동역점' }),
+      );
+    });
+    await page.goto('/?scenario=inStock');
+    await page.getByRole('button', { name: '표시 언어' }).click();
+    await expect(page.getByRole('dialog', { name: '표시 언어' })).toBeVisible();
 
     const results = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])

@@ -146,13 +146,18 @@ export function AvailabilitySurface() {
   const install = useInstallEntry();
   const [installGuideOpen, setInstallGuideOpen] = useState(false);
   const wasInstallGuideOpen = useRef(false);
+  const installButtonRef = useRef<HTMLButtonElement>(null);
 
-  // Settings sheet (owner decision 2026-12-07): appearance, language and install behind one 44px
-  // entry. The pick is applied by the store the moment a radio changes, so this state only owns
-  // the modal's visibility and its focus hand-off.
-  const [settingsOpen, setSettingsOpen] = useState(false);
-  const settingsButtonRef = useRef<HTMLButtonElement>(null);
-  const wasSettingsOpen = useRef(false);
+  // Separate header entries (owner decision 2026-12-07): appearance and language each own a 44px
+  // icon button and a sheet, so a tap needs no further choice. The store owns the applied theme the
+  // moment a radio changes; these states only own modal visibility and the focus hand-off.
+  const [themeOpen, setThemeOpen] = useState(false);
+  const themeButtonRef = useRef<HTMLButtonElement>(null);
+  const wasThemeOpen = useRef(false);
+
+  const [languageOpen, setLanguageOpen] = useState(false);
+  const languageButtonRef = useRef<HTMLButtonElement>(null);
+  const wasLanguageOpen = useRef(false);
 
   useEffect(() => {
     // The ?scenario= harness drives the Playwright state sweep against the MOCK pipeline. It must never
@@ -190,22 +195,25 @@ export function AvailabilitySurface() {
     wasCartOpen.current = cart.cartOpen;
   }, [cart.cartOpen]);
 
-  // Closing the install guide returns focus to the settings entry that opened it (the install row
-  // lives inside the sheet, which is already closed by then) — never <body>.
+  // Closing the install guide returns focus to the header install button that opened it — never
+  // <body>.
   useEffect(() => {
-    if (wasInstallGuideOpen.current && !installGuideOpen) settingsButtonRef.current?.focus();
+    if (wasInstallGuideOpen.current && !installGuideOpen) installButtonRef.current?.focus();
     wasInstallGuideOpen.current = installGuideOpen;
   }, [installGuideOpen]);
 
-  // Same contract for the settings sheet: focus goes back to the ⋯ button that opened it — except
-  // when the install guide is taking over in the same commit (the install row lives here), where
-  // the guide's own 닫기 must keep focus instead of being stolen back.
+  // Same contract for the theme and language sheets: focus goes back to the icon button that opened
+  // each. The install guide can take over from the theme sheet in the same commit only in tests,
+  // but the guard keeps 닫기 from being stolen either way.
   useEffect(() => {
-    if (wasSettingsOpen.current && !settingsOpen && !installGuideOpen) {
-      settingsButtonRef.current?.focus();
-    }
-    wasSettingsOpen.current = settingsOpen;
-  }, [settingsOpen, installGuideOpen]);
+    if (wasThemeOpen.current && !themeOpen && !installGuideOpen) themeButtonRef.current?.focus();
+    wasThemeOpen.current = themeOpen;
+  }, [themeOpen, installGuideOpen]);
+
+  useEffect(() => {
+    if (wasLanguageOpen.current && !languageOpen) languageButtonRef.current?.focus();
+    wasLanguageOpen.current = languageOpen;
+  }, [languageOpen]);
 
   // Any state change away from Success invalidates the Flow 2 handoff: a new lookup, a store change
   // (CHANGE_STORE lands Default), or an error drops the card instead of showing guidance for a
@@ -384,12 +392,8 @@ export function AvailabilitySurface() {
     void install.request();
   };
 
-  // The install row lives inside Settings, so dismiss that sheet before the native prompt or the
-  // guide takes over — two stacked modals would make the background inert twice and strand focus.
-  const handleSettingsInstall = () => {
-    setSettingsOpen(false);
-    handleInstall();
-  };
+  // The install entry is its own header button now, so there is no sheet to dismiss first: the
+  // native prompt or the iOS guide opens directly over the surface.
 
   // Flow 2 entry: build the handoff from the answer already on screen. No request is awaited; the
   // dev-only ?navAge= harness can age the observation stamp for the stale-caption sweep.
@@ -516,11 +520,13 @@ export function AvailabilitySurface() {
     <LiveRegion key={cart.cartNotice.id} message={cart.cartNotice.text} visuallyHidden />
   );
 
-  // While a modal (sheet, scanner, cart, install guide, or settings) is open the background is
-  // inert (aria-modal made real): unreachable by keyboard and hidden from AT. First run renders the
-  // sheet alone, so no container exists to mark.
+  // While a modal (sheet, scanner, cart, install guide, theme or language sheet) is open the
+  // background is inert (aria-modal made real): unreachable by keyboard and hidden from AT. First
+  // run renders the sheet alone, so no container exists to mark.
   const backgroundInert =
-    sheetOpen || scannerOpen || cart.cartOpen || installGuideOpen || settingsOpen ? '' : undefined;
+    sheetOpen || scannerOpen || cart.cartOpen || installGuideOpen || themeOpen || languageOpen
+      ? ''
+      : undefined;
 
   const alternativeSurface = alternative && (
     <Suspense fallback={<AlternativeLoading entry={alternative} locale={locale} />}>
@@ -623,8 +629,13 @@ export function AvailabilitySurface() {
           locale={locale}
           onChangeStore={openSheet}
           changeButtonRef={changeStoreRef}
-          onOpenSettings={() => setSettingsOpen(true)}
-          settingsButtonRef={settingsButtonRef}
+          onOpenTheme={() => setThemeOpen(true)}
+          themeButtonRef={themeButtonRef}
+          onOpenLanguage={() => setLanguageOpen(true)}
+          languageButtonRef={languageButtonRef}
+          install={install.mode === 'none' ? undefined : install.mode}
+          onInstall={handleInstall}
+          installButtonRef={installButtonRef}
           onBack={
             categoryOpen
               ? () => setCategoryOpen(false)
@@ -666,13 +677,13 @@ export function AvailabilitySurface() {
         onShopAt={handleShopAt}
         installGuideOpen={installGuideOpen}
         onCloseInstallGuide={() => setInstallGuideOpen(false)}
-        settingsOpen={settingsOpen}
+        themeOpen={themeOpen}
         theme={theme}
         onSelectTheme={(choice) => setTheme(choice === 'system' ? null : choice)}
+        onCloseTheme={() => setThemeOpen(false)}
+        languageOpen={languageOpen}
         onSelectLocale={setLocale}
-        install={install.mode === 'none' ? undefined : install.mode}
-        onInstall={handleSettingsInstall}
-        onCloseSettings={() => setSettingsOpen(false)}
+        onCloseLanguage={() => setLanguageOpen(false)}
       />
     </main>
   );

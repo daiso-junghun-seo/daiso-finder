@@ -134,14 +134,14 @@ test('default surface shows the purpose headline', () => {
   expect(screen.getByText('바코드를 스캔하거나 상품명을 입력해 보세요')).toBeInTheDocument();
 });
 
-test('the locale control switches guidance to English and persists the choice', async () => {
+test('the language button switches guidance to English and persists the choice', async () => {
   const user = userEvent.setup();
   render(<AvailabilitySurface />);
-  // Language moved into Settings (owner decision 2026-12-07): the header keeps one entry.
-  await user.click(screen.getByRole('button', { name: '설정' }));
+  // Language is its own header button (owner decision 2026-12-07), with its own sheet.
+  await user.click(screen.getByRole('button', { name: '표시 언어' }));
   const select = screen.getByRole('combobox', { name: '표시 언어' });
   await user.selectOptions(select, 'en');
-  expect(screen.getByRole('dialog', { name: 'Settings' })).toBeInTheDocument();
+  expect(screen.getByRole('dialog', { name: 'Display language' })).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Close' }));
   expect(screen.getByRole('button', { name: 'Scan' })).toBeInTheDocument();
   expect(screen.getByText('Check if this store has it')).toBeInTheDocument();
@@ -149,17 +149,17 @@ test('the locale control switches guidance to English and persists the choice', 
   expect(screen.getByText('DAISO 명동역점')).toBeInTheDocument();
   expect(localStorage.getItem('daiso.locale')).toBe('en');
   expect(document.documentElement.lang).toBe('en');
-  await user.click(screen.getByRole('button', { name: 'Settings' }));
+  await user.click(screen.getByRole('button', { name: 'Display language' }));
   await user.selectOptions(screen.getByRole('combobox', { name: 'Display language' }), 'ko');
   await user.click(screen.getByRole('button', { name: '닫기' }));
   expect(screen.getByRole('button', { name: '바코드 스캔' })).toBeInTheDocument();
   expect(document.documentElement.lang).toBe('ko');
 });
 
-test('the settings sheet offers all 12 languages from the first screen', async () => {
+test('the language sheet offers all 12 languages from the first screen', async () => {
   const user = userEvent.setup();
   render(<AvailabilitySurface />);
-  await user.click(screen.getByRole('button', { name: '설정' }));
+  await user.click(screen.getByRole('button', { name: '표시 언어' }));
   expect(screen.getByRole('combobox', { name: '표시 언어' })).toBeInTheDocument();
   expect(screen.getAllByRole('option')).toHaveLength(12);
 });
@@ -564,8 +564,8 @@ describe('Flow 2 handoff (in-store navigation)', () => {
     render(<AvailabilitySurface />);
     landOnSuccess();
     await user.click(screen.getByRole('button', { name: SUCCESS_IN_STOCK_CTA }));
-    // The language control lives in Settings on every surface, including the guidance card.
-    await user.click(screen.getByRole('button', { name: '설정' }));
+    // The language control is its own header button on every surface, including the guidance card.
+    await user.click(screen.getByRole('button', { name: '표시 언어' }));
     await user.selectOptions(screen.getByRole('combobox', { name: '표시 언어' }), 'en');
     await user.click(screen.getByRole('button', { name: 'Close' }));
     expect(screen.getByText(/11F · No\. 56/, { selector: 'p' })).toBeInTheDocument();

@@ -52,7 +52,8 @@
         "src/ui/components/ScannerOverlayLoader.tsx",
         "src/ui/components/SheetShell.tsx",
         "src/ui/components/ScannerOverlay.tsx",
-        "src/ui/components/SettingsSheet.tsx"
+        "src/ui/components/ThemeSheet.tsx",
+        "src/ui/components/LanguageSheet.tsx"
       ],
       "linter": {
         "rules": {

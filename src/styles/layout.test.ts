@@ -234,7 +234,7 @@ test('.surface-content has a vertical beat and a large-title entry', () => {
   expect(ruleFor('main h1')).toMatch(/font-size:\s*1\.75rem/);
 });
 
-test('the store line is one row: a store chip and one Settings entry', () => {
+test('the store line is one row: a store chip and separate icon entries', () => {
   const line = ruleFor('.store-context-line');
   expect(line).toMatch(/display:\s*flex/);
   expect(line).toMatch(/align-items:\s*center/);
@@ -244,8 +244,10 @@ test('the store line is one row: a store chip and one Settings entry', () => {
   const chip = ruleFor('.store-context-line .store-context-store');
   expect(chip).toMatch(/border-radius:\s*var\(--radius-pill\)/);
   expect(chip).toMatch(/text-decoration:\s*none/);
-  // The one utility is a full 44px touch target.
-  expect(ruleFor('.store-context-line .settings-button')).toMatch(/inline-size:\s*44px/);
+  // Appearance, language and install are 44px square icon buttons (owner decision 2026-12-07).
+  const icon = ruleFor('.store-context-line .icon-button');
+  expect(icon).toMatch(/inline-size:\s*44px/);
+  expect(icon).toMatch(/block-size:\s*44px/);
 });
 
 test('the locale select keeps a fixed 44px pill (no CLS on language switch)', () => {
@@ -416,7 +418,7 @@ test('the store line keeps one row that cannot overlap or outgrow the header', (
   expect(ruleFor('.store-context-name')).toMatch(/min-width:\s*0/);
   expect(ruleFor('.store-context-name')).toMatch(/text-overflow:\s*ellipsis/);
   expect(ruleFor('.store-context-context')).toMatch(/min-width:\s*0/);
-  // The single utility cluster never wraps: one 44px icon, whatever the locale or width.
+  // The utility cluster never wraps: up to three 44px icons, whatever the locale or width.
   const utilities = ruleFor('.store-context-utilities');
   expect(utilities).toMatch(/flex:\s*none/);
   expect(utilities).toMatch(/justify-content:\s*flex-end/);

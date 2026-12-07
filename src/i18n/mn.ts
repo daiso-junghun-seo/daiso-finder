@@ -23,7 +23,6 @@ const TEXT: CopyDict = {
   APPEARANCE_LIGHT: 'Гэрэлтэй',
   APPEARANCE_DARK: 'Харанхуй',
   APPEARANCE_NEOBRUTALISM: 'Необрутализм',
-  SETTINGS_LABEL: 'Тохиргоо',
   LOADING_CARD_COPY: 'Энэ дэлгүүрийн нөөцийг шалгаж байна…',
   LOADING_DELAY_LINE: 'Холболт удаан байна, бага зэрэг хүлээнэ үү.',
   ERROR_CACHED_BANNER:
