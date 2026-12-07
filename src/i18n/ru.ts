@@ -23,6 +23,7 @@ const TEXT: CopyDict = {
   APPEARANCE_LIGHT: 'Светлая',
   APPEARANCE_DARK: 'Тёмная',
   APPEARANCE_NEOBRUTALISM: 'Необрутализм',
+  SETTINGS_LABEL: 'Настройки',
   LOADING_CARD_COPY: 'Проверяем наличие в этом магазине…',
   LOADING_DELAY_LINE: 'Соединение медленное, подождите немного.',
   ERROR_CACHED_BANNER: 'Нестабильное соединение. Показаны последние подтверждённые данные.',

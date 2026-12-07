@@ -24,6 +24,7 @@ const TEXT: CopyDict = {
   APPEARANCE_LIGHT: '浅色',
   APPEARANCE_DARK: '深色',
   APPEARANCE_NEOBRUTALISM: '新粗野主义',
+  SETTINGS_LABEL: '设置',
   LOADING_CARD_COPY: '正在确认这家店的库存……',
   LOADING_DELAY_LINE: '网络较慢，请稍等。',
   ERROR_CACHED_BANNER: '网络不稳定。显示最近确认的信息。',

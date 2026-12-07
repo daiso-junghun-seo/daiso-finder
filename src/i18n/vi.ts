@@ -23,6 +23,7 @@ const TEXT: CopyDict = {
   APPEARANCE_LIGHT: 'Sáng',
   APPEARANCE_DARK: 'Tối',
   APPEARANCE_NEOBRUTALISM: 'Neubrutalism',
+  SETTINGS_LABEL: 'Cài đặt',
   LOADING_CARD_COPY: 'Đang kiểm tra tồn kho của cửa hàng này…',
   LOADING_DELAY_LINE: 'Kết nối chậm, vui lòng đợi thêm.',
   ERROR_CACHED_BANNER: 'Kết nối không ổn định. Đang hiển thị thông tin xác nhận gần nhất.',

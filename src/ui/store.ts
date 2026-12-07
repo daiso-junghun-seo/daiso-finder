@@ -33,7 +33,6 @@ import { mergeImportedCart } from './cart-share';
 import {
   type Theme,
   applyTheme,
-  clearStoredTheme,
   loadTheme,
   resolveTheme,
   saveTheme,
@@ -57,9 +56,11 @@ interface AvailabilityStore {
   // Guidance language (ko default). Match tokens (product/store names, prices, floors/zones)
   // never translate (D069) — this only picks which guidance table renders (i18n/strings).
   locale: Locale;
-  // Appearance: a concrete theme, or null = follow the operating system (the default). Owner
-  // decision 2026-12-06 (B57-26/D091): the shopper may choose, so this is stored; `?theme=` still
-  // wins for the load that carries it and is never written back.
+  // Appearance: a concrete theme, or null = follow the operating system. Owner decision
+  // 2026-12-06 (B57-26/D091): the shopper may choose, so this is stored; `?theme=` still wins for
+  // the load that carries it and is never written back. Owner decision 2026-12-07: with no stored
+  // choice the loads starts in neubrutalism, so only an explicit "system" reaches the OS media
+  // query (that answer is stored as the value 'system').
   theme: Theme | null;
   dispatch: (event: StoreEvent) => void;
   openSheet: () => void;
@@ -198,13 +199,10 @@ export const useAvailabilityStore = create<AvailabilityStore>((set) => ({
   },
   // Applying and persisting in one action keeps the DOM attribute, the stored value and the URL
   // from drifting apart: a picked theme must survive the reload, and a `?theme=` deep link must
-  // not silently overwrite the choice the shopper made in the sheet.
+  // not silently overwrite the choice the shopper made in the sheet. `null` is not "no choice" —
+  // it is the explicit "follow the system" answer, stored so it survives the neubrutalism default.
   setTheme: (theme) => {
-    if (theme === null) {
-      clearStoredTheme();
-    } else {
-      saveTheme(theme);
-    }
+    saveTheme(theme ?? 'system');
     applyTheme(theme);
     if (typeof window !== 'undefined') {
       const { pathname, search, hash } = window.location;

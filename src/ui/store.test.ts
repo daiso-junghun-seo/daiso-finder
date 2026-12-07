@@ -156,14 +156,16 @@ describe('appearance switch', () => {
     expect(window.location.search).toBe('?lang=ja');
   });
 
-  test('choosing "follow the system" clears the stored pick and the attribute', () => {
+  test('choosing "follow the system" stores that answer and clears the attribute', () => {
     localStorage.setItem('daiso.theme', 'dark');
     document.documentElement.dataset.theme = 'dark';
 
     useAvailabilityStore.getState().setTheme(null);
 
     expect(useAvailabilityStore.getState().theme).toBeNull();
-    expect(localStorage.getItem('daiso.theme')).toBeNull();
+    // Stored as a value: absent storage now means "never chose" and falls through to the
+    // neubrutalism default (owner decision 2026-12-07), so the system answer needs a record.
+    expect(localStorage.getItem('daiso.theme')).toBe('system');
     expect(document.documentElement.hasAttribute('data-theme')).toBe(false);
   });
 });

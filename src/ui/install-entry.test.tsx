@@ -1,6 +1,7 @@
 // src/ui/install-entry.test.tsx — §B51 surface wiring (Chromium path). main.tsx starts the
 // capture before React mounts; here the test does the same and dispatches the event the browser
-// would, proving the header entry appears, prompts once, and disappears when the event is spent.
+// would, proving the Settings install row appears, prompts once, and disappears when the event is
+// spent. Owner decision 2026-12-07: the install entry moved from the header into the settings sheet.
 import 'fake-indexeddb/auto';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -30,26 +31,33 @@ function promptEvent(outcome: 'accepted' | 'dismissed' = 'accepted') {
   });
 }
 
-test('a captured install prompt adds the header button and is consumed by one tap', async () => {
+test('a captured install prompt adds the settings install row and is consumed by one tap', async () => {
   initInstallCapture();
   const user = userEvent.setup();
   render(<AvailabilitySurface />);
 
-  // Nothing to prompt yet: no dead entry.
+  // Nothing to prompt yet: no dead row in the sheet either.
+  await user.click(screen.getByRole('button', { name: '설정' }));
   expect(screen.queryByRole('button', { name: '앱 설치' })).not.toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: '닫기' }));
 
   const event = promptEvent('accepted');
   act(() => {
     window.dispatchEvent(event);
   });
 
+  await user.click(screen.getByRole('button', { name: '설정' }));
   const button = screen.getByRole('button', { name: '앱 설치' });
   // The browser's mini-infobar is suppressed in favour of the in-app entry.
   expect(event.defaultPrevented).toBe(true);
 
   await user.click(button);
   expect(event.prompt).toHaveBeenCalledTimes(1);
-  // The deferred event is one-shot — the entry goes away after it is spent.
+  // The sheet steps aside so the native prompt is the only modal on screen.
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+
+  // The deferred event is one-shot — the row is gone next time the sheet opens.
+  await user.click(screen.getByRole('button', { name: '설정' }));
   await waitFor(() =>
     expect(screen.queryByRole('button', { name: '앱 설치' })).not.toBeInTheDocument(),
   );

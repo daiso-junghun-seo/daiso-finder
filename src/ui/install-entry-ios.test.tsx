@@ -1,6 +1,7 @@
 // src/ui/install-entry-ios.test.tsx — §B51 surface wiring (iOS path). Safari never fires
-// beforeinstallprompt, so the entry opens the share-sheet guide instead of a native prompt.
-// The store reads the UA when it is first created, so the stub must exist before render.
+// beforeinstallprompt, so the entry opens the share-sheet guide instead of a native prompt. The
+// entry lives in Settings since the 2026-12-07 header consolidation; the store reads the UA when it
+// is first created, so the stub must exist before render.
 import 'fake-indexeddb/auto';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -29,11 +30,12 @@ beforeEach(() => {
   });
 });
 
-test('iOS: the entry opens the share-sheet guide, makes the background inert, and restores focus', async () => {
+test('iOS: the settings install row opens the guide, makes the background inert, and restores focus', async () => {
   initInstallCapture();
   const user = userEvent.setup();
   render(<AvailabilitySurface />);
 
+  await user.click(screen.getByRole('button', { name: '설정' }));
   const button = screen.getByRole('button', { name: '앱 설치' });
   expect(button).toHaveAttribute('aria-haspopup', 'dialog');
 
@@ -44,6 +46,6 @@ test('iOS: the entry opens the share-sheet guide, makes the background inert, an
 
   await user.keyboard('{Escape}');
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-  // The guide is not a one-shot prompt: the opener stays and takes focus back.
-  expect(button).toHaveFocus();
+  // Settings closed to let the guide take over, so focus returns to the entry that opened it.
+  expect(screen.getByRole('button', { name: '설정' })).toHaveFocus();
 });

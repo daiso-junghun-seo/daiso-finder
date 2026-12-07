@@ -549,15 +549,15 @@ input[type="checkbox"] {
   gap: 8px;
 }
 
-/* Quiet change affordance — still a 44px target, never grey. Neutral: red left the
-   rendered action system entirely (taste-2 ink primary). */
+/* Quiet chrome-free base for the three header controls: the back arrow, the store chip and
+   Settings. Each one then paints itself (pill, icon, arrow) — none of them is a text link, which
+   is why no underline lives here any more. Neutral: red left the rendered action system entirely
+   (taste-2 ink primary). */
 .store-context-line button {
   border-color: transparent;
   background: transparent;
   color: var(--text-secondary);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  padding: 10px 8px;
+  text-decoration: none;
 }
 
 /* Surface rhythm: gutter + vertical beat. Sticky bars inherit the gutter. */
@@ -578,16 +578,14 @@ main h1 {
   text-wrap: balance;
 }
 
-/* Two tiers (2026-11-24). The Bible's context row holds the store name and its correction;
-   the utility row holds §B51 install + the language picker. Measured on production before the
-   split: three controls in one cluster sat at 356 of 358px at 390px (mn) and wrapped to three
-   lines at 320px (ru/fr/es, header 193px). Tiering by role measures 111px in the common case
-   (ko/en/mn/th/vi/ja/zh/id, 320–390px) and 163px in the 320px worst case (ru/ja/es/fr, where
-   install + the fixed-width select wrap inside the utility row); no locale overlaps. */
+/* One row (owner decision 2026-12-07). The two-tier split measured 111px common and 163px in the
+   320px worst case, and the utility row carried three controls; the owner read that as clutter. Now
+   the store name is the change control (chip + chevron) and the only utility is Settings, so the
+   header is a single row at every supported width. */
 .store-context-line {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
+  align-items: center;
+  gap: var(--space-sm);
   padding: var(--space-sm) 0;
 }
 
@@ -595,34 +593,56 @@ main h1 {
   display: flex;
   align-items: center;
   gap: var(--space-sm);
+  flex: 1 1 auto;
   min-width: 0;
 }
 
-/* The name owns the context row and may shrink; the change link keeps its target. */
+/* The name IS the change control: one target instead of "name + 매장 변경" competing for the row.
+   It still yields to the settings button, truncating with an ellipsis rather than wrapping. */
 .store-context-name {
   flex: 1 1 auto;
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-/* Utilities own a second row, right-aligned under the change link. The wrap is the emergency
-   brake for 320px with a long install label (ru 206px / fr 176px / es 154px + the 136px select). */
+/* A tinted pill, not plain text: the chip is the affordance, so it reads as one tappable object.
+   `--radius-pill` is 0 in neubrutalism, where the 2px ink outline (base control rule) does the
+   same job — the chip turns into a square outlined chip without a theme-specific rule. */
+.store-context-line .store-context-store {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 1 auto;
+  min-width: 0;
+  padding: 0 var(--space-md);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--tint-neutral);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.store-context-chevron {
+  flex: none;
+  color: var(--text-secondary);
+  font-size: 1rem;
+  line-height: 1;
+}
+
+/* The one utility left: Settings (appearance + language + install). Right-aligned, never wrapped. */
 .store-context-utilities {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: var(--space-sm);
-  min-width: 0;
+  flex: none;
 }
 
-/* Appearance picker (owner decision 2026-12-06, §B57-26/D091). Icon-only on purpose: the utility
-   row's width is the constraint the 2026-11-24 two-tier split was built around (install + a fixed
-   136px language select already sit at 286 of 358px at 390 in the worst locale), so the control
-   costs its 44px touch target and no label. The half-filled circle reads as light/dark, which is
-   the axis the sheet decides; the accessible name is localized.
-   Measured at 390 after adding it: utilities row 286→338 of 352px, header 111px unchanged. */
-.store-context-line .appearance-button {
+/* Settings entry (owner decision 2026-12-07). A 44px icon; the sheet behind it holds the controls
+   that used to crowd this row. The glyph is decorative; the accessible name is localized. */
+.store-context-line .settings-button {
   flex: none;
   display: grid;
   place-items: center;
@@ -631,7 +651,8 @@ main h1 {
   border: 0;
   background: transparent;
   color: var(--text-secondary);
-  font-size: 1.125rem;
+  text-decoration: none;
+  font-size: 1.25rem;
   line-height: 1;
 }
 
@@ -768,6 +789,31 @@ main h1 {
   border: 0;
   background: transparent;
   accent-color: var(--action-bg);
+}
+
+/* Settings sheet (owner decision 2026-12-07): appearance, language and install live under one
+   sheet, so each group gets a small label and the sheet's own rhythm instead of a separate chrome.
+   The language select fills the width here — it no longer has to fit beside other controls, so the
+   fixed 136px inline size that protected the header row is overridden. */
+.settings-section {
+  display: grid;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+}
+
+.settings-section h3 {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.settings-section .locale-select {
+  inline-size: 100%;
+}
+
+/* The install row is one full-width action at the bottom, like the sheet's other list actions. */
+.settings-install {
+  inline-size: 100%;
+  margin-top: var(--space-md);
 }
 
 .store-selection-sheet__results button {

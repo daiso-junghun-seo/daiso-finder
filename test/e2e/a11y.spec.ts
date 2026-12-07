@@ -283,11 +283,9 @@ for (const scheme of schemes) {
     });
   }
 
-  // Appearance sheet (owner decision 2026-12-06, §B57-26/D091): a new modal surface enters the
-  // same net as every other dialog — the radio group and its scrim must be clean in both schemes.
-  test(`appearance sheet has no serious or critical axe violations (${scheme})`, async ({
-    page,
-  }) => {
+  // Settings sheet (owner decision 2026-12-07): one entry now holds appearance, language and
+  // install, so the whole sheet — radio group, select and install row — is scanned in both schemes.
+  test(`settings sheet has no serious or critical axe violations (${scheme})`, async ({ page }) => {
     await emulateScanScheme(page, scheme);
     await page.addInitScript(() => {
       localStorage.setItem(
@@ -296,8 +294,8 @@ for (const scheme of schemes) {
       );
     });
     await page.goto('/?scenario=inStock');
-    await page.getByRole('button', { name: '화면 테마' }).click();
-    await expect(page.getByRole('dialog', { name: '화면 테마' })).toBeVisible();
+    await page.getByRole('button', { name: '설정' }).click();
+    await expect(page.getByRole('dialog', { name: '설정' })).toBeVisible();
 
     const results = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])

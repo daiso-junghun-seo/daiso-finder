@@ -361,27 +361,29 @@ for (const viewport of phoneCases) {
   });
 }
 
-test('the store context and its utilities never share a line on a 320px phone', async ({
-  page,
-}) => {
+test('the store chip and Settings share one row on a 320px phone', async ({ page }) => {
   await seedPhone(page, 320, 568);
   await page.goto('/');
   const contextBox = await boxOf(page.locator('.store-context-context'), 'store context');
   const utilitiesBox = await boxOf(page.locator('.store-context-utilities'), 'store utilities');
   const geometry = `context y=${contextBox.y} h=${contextBox.height} · utilities y=${utilitiesBox.y}`;
-  // The 2026-11-24 tiering contract: utilities own the row below the context row, so no
-  // locale can push them into the name (the pre-fix overlap started 30px inside it at 320px).
-  expect(utilitiesBox.y, geometry).toBeGreaterThanOrEqual(contextBox.y + contextBox.height - 0.5);
+  // Owner decision 2026-12-07: the two-tier split is gone. Settings sits on the same line as the
+  // store chip at every supported width, and the header never grows a second row.
+  expect(Math.abs(utilitiesBox.y - contextBox.y), geometry).toBeLessThanOrEqual(8);
+  expect(utilitiesBox.x, geometry).toBeGreaterThanOrEqual(contextBox.x + contextBox.width - 1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+  const barBox = await boxOf(page.locator('.store-context-surface'), 'store bar');
+  // The old common two-tier header measured 111px; one row clears it by a wide margin.
+  expect(barBox.height, `bar h=${barBox.height}`).toBeLessThan(100);
 });
 
-// §B51: the install entry is a utility, not a third control in the store-context cluster. It
-// lives in the row below the name and one tap must spend the one-shot prompt event.
-test('the install entry joins the store bar without overlap and disappears once prompted', async ({
-  page,
-}) => {
+// §B51: the install entry moved into Settings with the 2026-12-07 header consolidation, and one tap
+// must still spend the one-shot prompt event.
+test('the install row appears in Settings and disappears once prompted', async ({ page }) => {
   await seedPhone(page, 320, 568);
   await page.goto('/');
+  await page.locator('.settings-button').click();
+  await expect(page.getByRole('dialog')).toBeVisible();
   await expect(page.getByRole('button', { name: '앱 설치' })).toHaveCount(0);
 
   await page.evaluate(() => {
@@ -395,15 +397,19 @@ test('the install entry joins the store bar without overlap and disappears once 
 
   const install = page.getByRole('button', { name: '앱 설치' });
   await expect(install).toBeVisible();
-  const nameBox = await boxOf(page.locator('.store-context-name'), 'store name');
-  const installBox = await boxOf(install, 'install entry');
-  const geometry = `name [${nameBox.x}, ${nameBox.x + nameBox.width}] y=${nameBox.y} · install x=${installBox.x} y=${installBox.y}`;
-  // Below the name's line and inside the 16px gutter — never on top of the context row.
-  expect(installBox.y, geometry).toBeGreaterThanOrEqual(nameBox.y + nameBox.height - 0.5);
-  expect(installBox.x + installBox.width, geometry).toBeLessThanOrEqual(320 - 16 + 0.5);
+  const rowBox = await boxOf(install, 'install row');
+  const sheetBox = await boxOf(page.locator('.store-selection-sheet'), 'settings sheet');
+  const geometry = `row [${rowBox.x}, ${rowBox.x + rowBox.width}] h=${rowBox.height} · sheet [${sheetBox.x}, ${sheetBox.x + sheetBox.width}]`;
+  // A full-width row inside the sheet, never over the store chip behind it, and a 44px target.
+  expect(rowBox.x, geometry).toBeGreaterThanOrEqual(sheetBox.x - 0.5);
+  expect(rowBox.x + rowBox.width, geometry).toBeLessThanOrEqual(sheetBox.x + sheetBox.width + 0.5);
+  expect(rowBox.height, geometry).toBeGreaterThanOrEqual(44);
 
   await install.click();
-  await expect(install).toHaveCount(0);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  // Re-opening Settings shows the row is gone: the prompt was one-shot.
+  await page.locator('.settings-button').click();
+  await expect(page.getByRole('button', { name: '앱 설치' })).toHaveCount(0);
 });
 
 test('the sticky store bar stays above the scrolling answer card (390×480)', async ({ page }) => {

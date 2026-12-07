@@ -21,6 +21,14 @@ async function answerThenNavigate(page: Page, scenario: string, extra = '') {
   await page.getByRole('button', { name: '위치 안내' }).click();
 }
 
+// Language lives in Settings since the 2026-12-07 header consolidation. Class-based selectors keep
+// the helpers language-independent, which matters because the labels themselves are what changes.
+async function chooseLanguage(page: Page, locale: string) {
+  await page.locator('.settings-button').click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.getByRole('combobox').selectOption(locale);
+}
+
 test('위치 안내 hands the answer over as guidance and hides the Flow 1 dock', async ({ page }) => {
   await answerThenNavigate(page, 'inStock');
   await expect(page.locator('p.navigation-location')).toContainText('11층 56번');
@@ -63,7 +71,9 @@ test('the language switch re-renders guidance grammar without translating match 
   page,
 }) => {
   await answerThenNavigate(page, 'inStock');
-  await page.getByRole('combobox', { name: '표시 언어' }).selectOption('en');
+  await chooseLanguage(page, 'en');
+  // The sheet stays open so the pick can be compared in place; close it before reading the card.
+  await page.locator('.store-selection-sheet__header button').click();
   await expect(page.locator('p.navigation-location')).toContainText('11F · No. 56');
   await expect(page.getByRole('button', { name: 'Back' })).toBeVisible();
   // The product name is a match token — never translated (D069).
@@ -77,8 +87,10 @@ test('switching to a lazy language loads its chunk and renders Japanese guidance
   page,
 }) => {
   await answerThenNavigate(page, 'inStock');
-  await page.getByRole('combobox', { name: '표시 언어' }).selectOption('ja');
+  await chooseLanguage(page, 'ja');
+  // Still inside the open sheet: its own labels have already re-rendered in Japanese.
   await expect(page.getByRole('combobox', { name: '表示言語' })).toHaveValue('ja');
+  await page.locator('.store-selection-sheet__header button').click();
   await expect(page.locator('p.navigation-location')).toContainText('11F · No. 56');
   await expect(page.getByRole('button', { name: '戻る' })).toBeVisible();
   // Match tokens never translate (D069): the Korean product name survives.

@@ -8,7 +8,7 @@ import type { CartMatchResult } from '../cart-match';
 import { CartSheetLoader } from '../components/CartSheetLoader';
 import { InstallGuideSheet } from '../components/InstallGuideSheet';
 import { ScannerOverlayLoader } from '../components/ScannerOverlayLoader';
-import { ThemeSheet } from '../components/ThemeSheet';
+import { SettingsSheet } from '../components/SettingsSheet';
 import { type Theme, type ThemeChoice, choiceOf } from '../theme';
 
 // Modal siblings of .surface-content, in one place so the DOM order (and therefore stacking) cannot
@@ -34,10 +34,13 @@ export function SurfaceModals({
   onShopAt,
   installGuideOpen,
   onCloseInstallGuide,
-  appearanceOpen,
-  appearance,
-  onSelectAppearance,
-  onCloseAppearance,
+  settingsOpen,
+  theme,
+  onSelectTheme,
+  onSelectLocale,
+  install,
+  onInstall,
+  onCloseSettings,
 }: {
   sheetOpen: boolean;
   sheet: ReactNode;
@@ -58,10 +61,13 @@ export function SurfaceModals({
   onShopAt: (store: StoreContext, result: CartMatchResult) => void;
   installGuideOpen: boolean;
   onCloseInstallGuide: () => void;
-  appearanceOpen: boolean;
-  appearance: Theme | null;
-  onSelectAppearance: (choice: ThemeChoice) => void;
-  onCloseAppearance: () => void;
+  settingsOpen: boolean;
+  theme: Theme | null;
+  onSelectTheme: (choice: ThemeChoice) => void;
+  onSelectLocale: (locale: Locale) => void;
+  install?: 'button' | 'guide';
+  onInstall: () => void;
+  onCloseSettings: () => void;
 }) {
   return (
     <>
@@ -105,14 +111,17 @@ export function SurfaceModals({
           <InstallGuideSheet locale={locale} onClose={onCloseInstallGuide} />
         </>
       )}
-      {appearanceOpen && (
+      {settingsOpen && (
         <>
           <div className="sheet-scrim" aria-hidden="true" />
-          <ThemeSheet
+          <SettingsSheet
             locale={locale}
-            current={choiceOf(appearance)}
-            onSelect={onSelectAppearance}
-            onClose={onCloseAppearance}
+            theme={choiceOf(theme)}
+            onSelectTheme={onSelectTheme}
+            onSelectLocale={onSelectLocale}
+            install={install}
+            onInstall={onInstall}
+            onClose={onCloseSettings}
           />
         </>
       )}

@@ -234,9 +234,18 @@ test('.surface-content has a vertical beat and a large-title entry', () => {
   expect(ruleFor('main h1')).toMatch(/font-size:\s*1\.75rem/);
 });
 
-test('the store line is two tiers with a quiet change affordance', () => {
-  expect(ruleFor('.store-context-line')).toMatch(/flex-direction:\s*column/);
-  expect(ruleFor('.store-context-line button')).toMatch(/text-decoration:\s*underline/);
+test('the store line is one row: a store chip and one Settings entry', () => {
+  const line = ruleFor('.store-context-line');
+  expect(line).toMatch(/display:\s*flex/);
+  expect(line).toMatch(/align-items:\s*center/);
+  // The 2026-11-24 two-tier stack is gone (owner decision 2026-12-07): no column direction.
+  expect(line).not.toMatch(/flex-direction:\s*column/);
+  // The name is the chip, so it is a pill rather than an underlined text link.
+  const chip = ruleFor('.store-context-line .store-context-store');
+  expect(chip).toMatch(/border-radius:\s*var\(--radius-pill\)/);
+  expect(chip).toMatch(/text-decoration:\s*none/);
+  // The one utility is a full 44px touch target.
+  expect(ruleFor('.store-context-line .settings-button')).toMatch(/inline-size:\s*44px/);
 });
 
 test('the locale select keeps a fixed 44px pill (no CLS on language switch)', () => {
@@ -399,18 +408,18 @@ test('the search row aligns both controls and ellipsises the fixed placeholder',
   expect(ruleFor('.search-bar input')).toMatch(/text-overflow:\s*ellipsis/);
 });
 
-test('the store line tiers context and utilities instead of overlapping them', () => {
+test('the store line keeps one row that cannot overlap or outgrow the header', () => {
   const line = ruleFor('.store-context-line');
-  expect(line).toMatch(/flex-direction:\s*column/);
-  // The name is the flexible, ellipsis-safe element of the context row; Flow 2 prefixes a
-  // back button and the name still owns the remaining width.
+  expect(line).not.toMatch(/flex-direction:\s*column/);
+  // The name is the flexible, ellipsis-safe element of the row; Flow 2 prefixes a back button and
+  // the chip still owns the remaining width.
   expect(ruleFor('.store-context-name')).toMatch(/min-width:\s*0/);
+  expect(ruleFor('.store-context-name')).toMatch(/text-overflow:\s*ellipsis/);
   expect(ruleFor('.store-context-context')).toMatch(/min-width:\s*0/);
-  // Utilities own their row; wrap survives 320px with a long install label.
+  // The single utility cluster never wraps: one 44px icon, whatever the locale or width.
   const utilities = ruleFor('.store-context-utilities');
-  expect(utilities).toMatch(/flex-wrap:\s*wrap/);
+  expect(utilities).toMatch(/flex:\s*none/);
   expect(utilities).toMatch(/justify-content:\s*flex-end/);
-  expect(utilities).toMatch(/min-width:\s*0/);
 });
 
 test('the Flow 2 back control keeps a 44px target and the location line stays dominant', () => {

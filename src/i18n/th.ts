@@ -23,6 +23,7 @@ const TEXT: CopyDict = {
   APPEARANCE_LIGHT: 'สว่าง',
   APPEARANCE_DARK: 'มืด',
   APPEARANCE_NEOBRUTALISM: 'นีโอบรูทัลลิซึม',
+  SETTINGS_LABEL: 'การตั้งค่า',
   LOADING_CARD_COPY: 'กำลังตรวจสอบสต็อกของสาขานี้…',
   LOADING_DELAY_LINE: 'การเชื่อมต่อช้า กำลังใช้เวลาอีกเล็กน้อย',
   ERROR_CACHED_BANNER: 'การเชื่อมต่อไม่เสถียร กำลังแสดงข้อมูลที่ยืนยันล่าสุด',

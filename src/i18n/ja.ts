@@ -23,6 +23,7 @@ const TEXT: CopyDict = {
   APPEARANCE_LIGHT: 'ライト',
   APPEARANCE_DARK: 'ダーク',
   APPEARANCE_NEOBRUTALISM: 'ネオブルータリズム',
+  SETTINGS_LABEL: '設定',
   LOADING_CARD_COPY: 'この店の在庫を確認しています……',
   LOADING_DELAY_LINE: '通信が遅く、少し時間がかかっています。',
   ERROR_CACHED_BANNER: '通信が不安定です。最後に確認した情報を表示しています。',

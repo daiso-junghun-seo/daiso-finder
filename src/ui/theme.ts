@@ -1,21 +1,24 @@
-// src/ui/theme.ts — appearance: the OS-following default plus a stored user choice.
+// src/ui/theme.ts — appearance: the out-of-box default, the system-following choice, and a stored pick.
 //
-// Owner decision 2026-12-06 (B57-26, D091): the shopper may choose the appearance, so this module
-// owns three concrete themes and the "follow the system" state. Precedence, in one place:
+// Owner decision 2026-12-06 (B57-26, D091): the shopper may choose the appearance. Owner follow-up
+// 2026-12-07: neubrutalism is the default, and the header keeps only a store chip plus one settings
+// entry. Precedence, in one place:
 //
 //   `?theme=` (this load only, never written to storage)
-//     > stored choice
-//       > system (`prefers-color-scheme`), i.e. no `data-theme` attribute at all
+//     > stored choice ('system' or a concrete theme)
+//       > neubrutalism
 //
-// `applyTheme(null)` removes the attribute, which is what makes the stylesheets fall back to the
-// media query. A deep link that a reviewer shares keeps working on reload because it is not
-// persisted; picking in the sheet writes the choice and strips the parameter (see store.setTheme).
+// "system" is stored as an explicit choice so it survives the neubrutalism default; `applyTheme(null)`
+// removes the attribute, which is what makes the stylesheets fall back to the media query.
 export const THEMES = ['light', 'dark', 'neobrutalism'] as const;
 
 export type Theme = (typeof THEMES)[number];
 
 /** What the picker offers: the three themes plus "follow the system". */
 export type ThemeChoice = 'system' | Theme;
+
+/** The appearance a first-time visitor sees (owner decision 2026-12-07). */
+export const DEFAULT_THEME: Theme = 'neobrutalism';
 
 const KEY = 'daiso.theme';
 const PARAM = 'theme';
@@ -34,6 +37,11 @@ export function themeFromSearch(search: string): Theme | null {
   return isTheme(value) ? value : null;
 }
 
+/** A stored value is either a concrete theme, the explicit "system" choice, or nothing. */
+export function parseStoredTheme(value: unknown): ThemeChoice | null {
+  return isThemeChoice(value) ? value : null; // corrupt/foreign values degrade to "no choice"
+}
+
 /**
  * Resolves the theme for this load. `null` means "follow the system" — the caller must not paint a
  * concrete palette in that case, because the OS is the authority.
@@ -41,33 +49,27 @@ export function themeFromSearch(search: string): Theme | null {
 export function resolveTheme(input: { search: string; stored: unknown }): Theme | null {
   const fromUrl = themeFromSearch(input.search);
   if (fromUrl) return fromUrl;
-  return isTheme(input.stored) ? input.stored : null;
+  const stored = parseStoredTheme(input.stored);
+  if (stored === 'system') return null;
+  if (stored !== null) return stored;
+  // Never chosen: the owner made neubrutalism the out-of-box appearance, independent of the OS.
+  return DEFAULT_THEME;
 }
 
 /** Stored choice, or null when the shopper has never chosen (or storage is unusable). */
-export function loadTheme(): Theme | null {
+export function loadTheme(): ThemeChoice | null {
   try {
-    const raw = localStorage.getItem(KEY);
-    return isTheme(raw) ? raw : null; // corrupt/foreign values degrade to "no choice"
+    return parseStoredTheme(localStorage.getItem(KEY));
   } catch {
     return null; // blocked storage never blocks the surface (same G3 pattern as locale)
   }
 }
 
-export function saveTheme(theme: Theme): void {
+export function saveTheme(choice: ThemeChoice): void {
   try {
-    localStorage.setItem(KEY, theme);
+    localStorage.setItem(KEY, choice);
   } catch {
     // best-effort: the in-memory choice still applies for this session
-  }
-}
-
-/** Drops the stored choice so the next load follows the system again. */
-export function clearStoredTheme(): void {
-  try {
-    localStorage.removeItem(KEY);
-  } catch {
-    // best-effort, as above
   }
 }
 

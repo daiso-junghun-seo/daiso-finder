@@ -1,14 +1,16 @@
 // src/ui/theme.test.ts — appearance resolution, persistence and application.
 // Owner decision 2026-12-06 (B57-26/D091): the shopper picks, the choice is stored, and `?theme=`
-// still wins for the single load that carries it. The precedence is the whole contract, so it is
-// pinned here rather than in the components that read it.
+// still wins for the single load that carries it. Owner follow-up 2026-12-07 made neubrutalism the
+// out-of-box appearance, which makes "no stored choice" and "follow the system" two different
+// answers — the precedence is the whole contract, so it is pinned here.
 import {
+  DEFAULT_THEME,
   applyTheme,
   choiceOf,
-  clearStoredTheme,
   isTheme,
   isThemeChoice,
   loadTheme,
+  parseStoredTheme,
   resolveTheme,
   saveTheme,
   stripThemeParam,
@@ -40,31 +42,44 @@ test('themeFromSearch reads ?theme= and ignores unknown values', () => {
   }
 });
 
-test('resolveTheme prefers the URL, then the stored choice, then the system', () => {
+test('neubrutalism is the out-of-box appearance (owner decision 2026-12-07)', () => {
+  expect(DEFAULT_THEME).toBe('neobrutalism');
+  // A first-time visitor does not get the OS palette …
+  expect(resolveTheme({ search: '', stored: null })).toBe('neobrutalism');
+  // … not even when storage holds garbage.
+  expect(resolveTheme({ search: '', stored: '{not a theme' })).toBe('neobrutalism');
+});
+
+test('resolveTheme prefers the URL, then the stored choice, then the neubrutalism default', () => {
   // URL beats storage for this load only; it never overwrites the stored choice.
   expect(resolveTheme({ search: '?theme=dark', stored: 'light' })).toBe('dark');
   // No URL: the stored pick decides, even when the OS would say otherwise.
   expect(resolveTheme({ search: '', stored: 'neobrutalism' })).toBe('neobrutalism');
-  // Nothing chosen: null means "do not paint a theme", i.e. the OS media query decides.
-  expect(resolveTheme({ search: '', stored: null })).toBeNull();
-  // Corrupt storage degrades to the system default instead of throwing.
-  expect(resolveTheme({ search: '', stored: '{not a theme' })).toBeNull();
+  expect(resolveTheme({ search: '', stored: 'light' })).toBe('light');
+  // "system" is an explicit stored answer, and it survives the neubrutalism default.
+  expect(resolveTheme({ search: '', stored: 'system' })).toBeNull();
   // An unknown URL value does not shadow a valid stored choice.
   expect(resolveTheme({ search: '?theme=purple', stored: 'dark' })).toBe('dark');
+});
+
+test('parseStoredTheme keeps the explicit "system" answer', () => {
+  expect(parseStoredTheme('system')).toBe('system');
+  expect(parseStoredTheme('dark')).toBe('dark');
+  expect(parseStoredTheme('sepia')).toBeNull();
+  expect(parseStoredTheme(null)).toBeNull();
 });
 
 test('loadTheme/saveTheme round-trip through localStorage', () => {
   expect(loadTheme()).toBeNull();
   saveTheme('dark');
   expect(loadTheme()).toBe('dark');
+  // "follow the system" is stored as a value, not as an absent key: absent means "never chose",
+  // which now falls through to neubrutalism.
+  saveTheme('system');
+  expect(loadTheme()).toBe('system');
+  expect(localStorage.getItem('daiso.theme')).toBe('system');
   // A foreign value is "no choice", never an error.
   localStorage.setItem('daiso.theme', 'sepia');
-  expect(loadTheme()).toBeNull();
-});
-
-test('clearStoredTheme drops the choice so the next load follows the system again', () => {
-  saveTheme('neobrutalism');
-  clearStoredTheme();
   expect(loadTheme()).toBeNull();
 });
 
@@ -75,15 +90,10 @@ test('blocked storage never blocks the surface (G3 pattern)', () => {
   const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
     throw new Error('blocked');
   });
-  const removeItem = vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => {
-    throw new Error('blocked');
-  });
   expect(loadTheme()).toBeNull();
   expect(() => saveTheme('dark')).not.toThrow();
-  expect(() => clearStoredTheme()).not.toThrow();
   getItem.mockRestore();
   setItem.mockRestore();
-  removeItem.mockRestore();
 });
 
 test('stripThemeParam removes only ?theme= and keeps the rest of the URL', () => {

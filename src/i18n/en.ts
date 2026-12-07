@@ -41,6 +41,10 @@ export const APPEARANCE_LIGHT = 'Light';
 export const APPEARANCE_DARK = 'Dark';
 export const APPEARANCE_NEOBRUTALISM = 'Neubrutalism';
 
+// Header settings entry (owner decision 2026-12-07): store chip + one button; the sheet holds
+// appearance, language and install.
+export const SETTINGS_LABEL = 'Settings';
+
 export const LOADING_CARD_COPY = 'Checking this store’s stock…';
 export const LOADING_DELAY_LINE = 'The connection is slow, taking a little longer.';
 

@@ -137,21 +137,29 @@ test('default surface shows the purpose headline', () => {
 test('the locale control switches guidance to English and persists the choice', async () => {
   const user = userEvent.setup();
   render(<AvailabilitySurface />);
+  // Language moved into Settings (owner decision 2026-12-07): the header keeps one entry.
+  await user.click(screen.getByRole('button', { name: '설정' }));
   const select = screen.getByRole('combobox', { name: '표시 언어' });
   await user.selectOptions(select, 'en');
+  expect(screen.getByRole('dialog', { name: 'Settings' })).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Close' }));
   expect(screen.getByRole('button', { name: 'Scan' })).toBeInTheDocument();
   expect(screen.getByText('Check if this store has it')).toBeInTheDocument();
   // Match tokens stay Korean (D069) while guidance translates.
   expect(screen.getByText('DAISO 명동역점')).toBeInTheDocument();
   expect(localStorage.getItem('daiso.locale')).toBe('en');
   expect(document.documentElement.lang).toBe('en');
+  await user.click(screen.getByRole('button', { name: 'Settings' }));
   await user.selectOptions(screen.getByRole('combobox', { name: 'Display language' }), 'ko');
+  await user.click(screen.getByRole('button', { name: '닫기' }));
   expect(screen.getByRole('button', { name: '바코드 스캔' })).toBeInTheDocument();
   expect(document.documentElement.lang).toBe('ko');
 });
 
-test('the locale control offers all 12 languages from the first screen', () => {
+test('the settings sheet offers all 12 languages from the first screen', async () => {
+  const user = userEvent.setup();
   render(<AvailabilitySurface />);
+  await user.click(screen.getByRole('button', { name: '설정' }));
   expect(screen.getByRole('combobox', { name: '표시 언어' })).toBeInTheDocument();
   expect(screen.getAllByRole('option')).toHaveLength(12);
 });
@@ -199,7 +207,7 @@ describe('first run (D082)', () => {
 describe('store change (D082)', () => {
   test('매장 변경 opens the sheet over the current state and 닫기 closes it without changing the store', async () => {
     render(<AvailabilitySurface />);
-    await userEvent.click(screen.getByRole('button', { name: '매장 변경' }));
+    await userEvent.click(screen.getByRole('button', { name: /매장 변경/ }));
     expect(await screen.findByRole('dialog', { name: '매장 선택' })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: '닫기' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -244,7 +252,7 @@ describe('keep product on store switch (2026-10-13)', () => {
     render(<AvailabilitySurface />);
     await user.type(screen.getByLabelText('상품 검색'), '밀폐용기{Enter}');
     expect(await screen.findByText(RESULTS_NOTICE, { selector: 'p' })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: '매장 변경' }));
+    await user.click(screen.getByRole('button', { name: /매장 변경/ }));
     await user.type(screen.getByPlaceholderText('매장명 또는 지역명으로 검색'), '을지로');
     await user.click(await screen.findByRole('button', { name: '을지로점' }));
     expect(await screen.findByText('다이소 을지로점')).toBeInTheDocument();
@@ -260,7 +268,7 @@ describe('keep product on store switch (2026-10-13)', () => {
     expect(await screen.findByText('이 매장에 있어요')).toBeInTheDocument();
     searchControl.calls = [];
 
-    await user.click(screen.getByRole('button', { name: '매장 변경' }));
+    await user.click(screen.getByRole('button', { name: /매장 변경/ }));
     await user.type(screen.getByPlaceholderText('매장명 또는 지역명으로 검색'), '을지로');
     await user.click(await screen.findByRole('button', { name: '을지로점' }, { timeout: 3000 }));
 
@@ -279,7 +287,7 @@ describe('keep product on store switch (2026-10-13)', () => {
     expect(await screen.findByText('이 매장에 있어요', {}, { timeout: 3000 })).toBeInTheDocument();
     searchControl.calls = [];
 
-    await user.click(screen.getByRole('button', { name: '매장 변경' }));
+    await user.click(screen.getByRole('button', { name: /매장 변경/ }));
     await user.type(screen.getByPlaceholderText('매장명 또는 지역명으로 검색'), '을지로');
     await user.click(await screen.findByRole('button', { name: '을지로점' }));
 
@@ -357,20 +365,20 @@ describe('modal behavior (F4)', () => {
   test('background content is inert while the sheet is open and focus returns to 매장 변경 on close', async () => {
     const { container } = render(<AvailabilitySurface />);
     expect(container.querySelector('.surface-content')).not.toHaveAttribute('inert');
-    await userEvent.click(screen.getByRole('button', { name: '매장 변경' }));
+    await userEvent.click(screen.getByRole('button', { name: /매장 변경/ }));
     expect(container.querySelector('.surface-content')).toHaveAttribute('inert');
     await userEvent.click(screen.getByRole('button', { name: '닫기' }));
     expect(container.querySelector('.surface-content')).not.toHaveAttribute('inert');
-    expect(screen.getByRole('button', { name: '매장 변경' })).toHaveFocus();
+    expect(screen.getByRole('button', { name: /매장 변경/ })).toHaveFocus();
   });
 
   test('focus returns to 매장 변경 after selecting a store from the sheet', async () => {
     render(<AvailabilitySurface />);
-    await userEvent.click(screen.getByRole('button', { name: '매장 변경' }));
+    await userEvent.click(screen.getByRole('button', { name: /매장 변경/ }));
     await userEvent.type(screen.getByPlaceholderText('매장명 또는 지역명으로 검색'), '을지로');
     await userEvent.click(await screen.findByRole('button', { name: '을지로점' }));
     expect(screen.getByText('다이소 을지로점')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '매장 변경' })).toHaveFocus();
+    expect(screen.getByRole('button', { name: /매장 변경/ })).toHaveFocus();
   });
 });
 
@@ -539,7 +547,7 @@ describe('Flow 2 handoff (in-store navigation)', () => {
     expect(screen.getByRole('button', { name: NAV_BACK_LABEL })).toBeInTheDocument();
     expect(screen.queryByLabelText('상품 검색')).not.toBeInTheDocument();
     // Store context stays present and correctable at L4.
-    expect(screen.getByRole('button', { name: '매장 변경' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /매장 변경/ })).toBeInTheDocument();
   });
 
   test('back returns focus to the CTA that opened the flow', async () => {
@@ -556,7 +564,10 @@ describe('Flow 2 handoff (in-store navigation)', () => {
     render(<AvailabilitySurface />);
     landOnSuccess();
     await user.click(screen.getByRole('button', { name: SUCCESS_IN_STOCK_CTA }));
+    // The language control lives in Settings on every surface, including the guidance card.
+    await user.click(screen.getByRole('button', { name: '설정' }));
     await user.selectOptions(screen.getByRole('combobox', { name: '표시 언어' }), 'en');
+    await user.click(screen.getByRole('button', { name: 'Close' }));
     expect(screen.getByText(/11F · No\. 56/, { selector: 'p' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Back' })).toBeInTheDocument();
   });

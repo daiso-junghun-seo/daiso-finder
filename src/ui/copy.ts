@@ -43,6 +43,11 @@ export const APPEARANCE_LIGHT = '밝게';
 export const APPEARANCE_DARK = '어둡게';
 export const APPEARANCE_NEOBRUTALISM = '네오 브루털리즘';
 
+// Header settings entry (owner decision 2026-12-07). The store chip plus this one button replace the
+// two-row utility cluster; the sheet behind it holds appearance, language and install. App-owned,
+// so it is a new draft key like the appearance set.
+export const SETTINGS_LABEL = '설정';
+
 export const LOADING_CARD_COPY = '이 매장 재고를 확인하고 있어요…';
 export const LOADING_DELAY_LINE = '연결이 느려서 확인이 조금 걸리고 있어요.';
 

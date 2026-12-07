@@ -23,6 +23,7 @@ const TEXT: CopyDict = {
   APPEARANCE_LIGHT: 'Terang',
   APPEARANCE_DARK: 'Gelap',
   APPEARANCE_NEOBRUTALISM: 'Neubrutalism',
+  SETTINGS_LABEL: 'Pengaturan',
   LOADING_CARD_COPY: 'Memeriksa stok toko ini…',
   LOADING_DELAY_LINE: 'Koneksi lambat, mohon tunggu sebentar.',
   ERROR_CACHED_BANNER: 'Koneksi tidak stabil. Menampilkan informasi terakhir yang terkonfirmasi.',

@@ -145,14 +145,14 @@ export function AvailabilitySurface() {
   // native prompt (Chromium) or iOS share-sheet guidance; 'none' renders no entry at all.
   const install = useInstallEntry();
   const [installGuideOpen, setInstallGuideOpen] = useState(false);
-  const installButtonRef = useRef<HTMLButtonElement>(null);
   const wasInstallGuideOpen = useRef(false);
 
-  // Appearance sheet (owner decision 2026-12-06): the pick is applied by the store the moment the
-  // radio changes, so this state only owns the modal's visibility and its focus hand-off.
-  const [appearanceOpen, setAppearanceOpen] = useState(false);
-  const appearanceButtonRef = useRef<HTMLButtonElement>(null);
-  const wasAppearanceOpen = useRef(false);
+  // Settings sheet (owner decision 2026-12-07): appearance, language and install behind one 44px
+  // entry. The pick is applied by the store the moment a radio changes, so this state only owns
+  // the modal's visibility and its focus hand-off.
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const settingsButtonRef = useRef<HTMLButtonElement>(null);
+  const wasSettingsOpen = useRef(false);
 
   useEffect(() => {
     // The ?scenario= harness drives the Playwright state sweep against the MOCK pipeline. It must never
@@ -190,17 +190,22 @@ export function AvailabilitySurface() {
     wasCartOpen.current = cart.cartOpen;
   }, [cart.cartOpen]);
 
-  // Closing the install guide returns focus to the 앱 설치 opener — never <body>.
+  // Closing the install guide returns focus to the settings entry that opened it (the install row
+  // lives inside the sheet, which is already closed by then) — never <body>.
   useEffect(() => {
-    if (wasInstallGuideOpen.current && !installGuideOpen) installButtonRef.current?.focus();
+    if (wasInstallGuideOpen.current && !installGuideOpen) settingsButtonRef.current?.focus();
     wasInstallGuideOpen.current = installGuideOpen;
   }, [installGuideOpen]);
 
-  // Same contract for the appearance sheet: focus goes back to the header icon that opened it.
+  // Same contract for the settings sheet: focus goes back to the ⋯ button that opened it — except
+  // when the install guide is taking over in the same commit (the install row lives here), where
+  // the guide's own 닫기 must keep focus instead of being stolen back.
   useEffect(() => {
-    if (wasAppearanceOpen.current && !appearanceOpen) appearanceButtonRef.current?.focus();
-    wasAppearanceOpen.current = appearanceOpen;
-  }, [appearanceOpen]);
+    if (wasSettingsOpen.current && !settingsOpen && !installGuideOpen) {
+      settingsButtonRef.current?.focus();
+    }
+    wasSettingsOpen.current = settingsOpen;
+  }, [settingsOpen, installGuideOpen]);
 
   // Any state change away from Success invalidates the Flow 2 handoff: a new lookup, a store change
   // (CHANGE_STORE lands Default), or an error drops the card instead of showing guidance for a
@@ -379,6 +384,13 @@ export function AvailabilitySurface() {
     void install.request();
   };
 
+  // The install row lives inside Settings, so dismiss that sheet before the native prompt or the
+  // guide takes over — two stacked modals would make the background inert twice and strand focus.
+  const handleSettingsInstall = () => {
+    setSettingsOpen(false);
+    handleInstall();
+  };
+
   // Flow 2 entry: build the handoff from the answer already on screen. No request is awaited; the
   // dev-only ?navAge= harness can age the observation stamp for the stale-caption sweep.
   const handleNavigate = () => {
@@ -504,13 +516,11 @@ export function AvailabilitySurface() {
     <LiveRegion key={cart.cartNotice.id} message={cart.cartNotice.text} visuallyHidden />
   );
 
-  // While a modal (sheet, scanner, cart, install guide, or appearance) is open the background is
+  // While a modal (sheet, scanner, cart, install guide, or settings) is open the background is
   // inert (aria-modal made real): unreachable by keyboard and hidden from AT. First run renders the
   // sheet alone, so no container exists to mark.
   const backgroundInert =
-    sheetOpen || scannerOpen || cart.cartOpen || installGuideOpen || appearanceOpen
-      ? ''
-      : undefined;
+    sheetOpen || scannerOpen || cart.cartOpen || installGuideOpen || settingsOpen ? '' : undefined;
 
   const alternativeSurface = alternative && (
     <Suspense fallback={<AlternativeLoading entry={alternative} locale={locale} />}>
@@ -611,14 +621,10 @@ export function AvailabilitySurface() {
         <StoreContextBar
           store={store}
           locale={locale}
-          onSelectLocale={setLocale}
           onChangeStore={openSheet}
           changeButtonRef={changeStoreRef}
-          install={install.mode === 'none' ? undefined : install.mode}
-          onInstall={handleInstall}
-          installButtonRef={installButtonRef}
-          onOpenAppearance={() => setAppearanceOpen(true)}
-          appearanceButtonRef={appearanceButtonRef}
+          onOpenSettings={() => setSettingsOpen(true)}
+          settingsButtonRef={settingsButtonRef}
           onBack={
             categoryOpen
               ? () => setCategoryOpen(false)
@@ -660,10 +666,13 @@ export function AvailabilitySurface() {
         onShopAt={handleShopAt}
         installGuideOpen={installGuideOpen}
         onCloseInstallGuide={() => setInstallGuideOpen(false)}
-        appearanceOpen={appearanceOpen}
-        appearance={theme}
-        onSelectAppearance={(choice) => setTheme(choice === 'system' ? null : choice)}
-        onCloseAppearance={() => setAppearanceOpen(false)}
+        settingsOpen={settingsOpen}
+        theme={theme}
+        onSelectTheme={(choice) => setTheme(choice === 'system' ? null : choice)}
+        onSelectLocale={setLocale}
+        install={install.mode === 'none' ? undefined : install.mode}
+        onInstall={handleSettingsInstall}
+        onCloseSettings={() => setSettingsOpen(false)}
       />
     </main>
   );
