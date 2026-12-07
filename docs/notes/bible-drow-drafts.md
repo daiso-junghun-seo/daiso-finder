@@ -6,7 +6,8 @@
 >
 > 마지막 D-번호 = **D085**. D086 이후는 비어 있다(2026-12-03 확인). **2026-12-04 추가: D090**
 > (D086~D089는 그대로, D090은 성공 카드 보조 `대안 보기`). **2026-12-06 추가: D091 초안**
-> (네오 브루털리즘 테마의 지위 — 앱은 opt-in으로 구현했고, 정본 판단은 owner 대기).
+> (네오 브루털리즘 테마의 지위 — 1차 opt-in 배포 후 owner가 **사용자 선택·저장**을 승인해 본문을
+> 그 결정으로 고쳤고, 정본 붙여넣기는 owner 대기).
 
 ## 0. 무엇을 붙여넣고, 무엇을 붙여넣지 않는가
 
@@ -17,7 +18,7 @@
 | D088 | 성공 카드 CTA `위치 보기` → `위치 안내` (B57-17) | 승인됨(owner 2026-12-03) | Interface `availability-check.md`, Interface `in-store-navigation.md` |
 | D089 | Flow 3 유사도 = 리터럴 재검색 유지, 관계 모듈 미채택 (B57-19) | 승인됨(owner 2026-12-03) | **수정 없음** — 기록만(§4/§9가 이미 그 문장) |
 | D090 | 재고 있음 성공 카드의 보조 `대안 보기` (B57-22) | 승인됨(owner 2026-12-04) | Experience/Interface/Engineering `alternative-discovery.md`, Interface `availability-check.md` |
-| D091 | 네오 브루털리즘 테마의 지위 (B57-26) | **초안 — owner 판단 대기** | 승인 시 Experience/Interface `availability-check.md` §5(각 1줄) |
+| D091 | 네오 브루털리즘 테마의 지위 (B57-26) | **초안 — owner 붙여넣기 대기(사용자 선택·저장 반영)** | 승인 시 Experience/Interface `availability-check.md` §5(각 1줄) |
 
 **붙여넣지 않는 것**: **§9 "no recommendation service" 예외 D-행.** B57-16 시점에는 O1(관계 모듈)을
 켤 계획이라 예외가 필요했지만, owner가 A(미채택)를 택해 **예외 자체가 필요 없어졌다**. §4·§9는 지금
@@ -103,17 +104,18 @@
 2. `docs/HANDOFF.md`의 "Bible D-행 대기" 문구를 실제 D-번호로 바꾼다.
 3. D088의 10개 로케일 초안은 [`review/README.md`](../review/README.md) 패킷으로 원어민 검수에 넘긴다.
 
-## 8. D091 초안 — 네오 브루털리즘 테마의 지위 (2026-12-06, 미승인)
+## 8. D091 초안 — 네오 브루털리즘 테마의 지위 (2026-12-06, owner 붙여넣기 대기)
 
-owner 요청("테마추가 네오 브루털리즘")으로 앱이 **opt-in 테마**를 배포했지만, 정본에는 테마가
-라이트·다크 둘뿐이고(D083 Liquid Glass) 외형 설정 자체가 없다. 그래서 앱은 **픽커·저장을 만들지
-않고 로드 단위 URL 파라미터로만** 실었다. 아래 행은 그 지위를 정본에 남기기 위한 초안이며,
-**owner 승인 전에는 붙여넣지 않는다.**
+owner 요청("테마추가 네오 브루털리즘")으로 앱이 **opt-in 테마**를 배포한 뒤, 같은 날 owner가
+"사용자 선택 나머지 권고로 승인"해 **앱 안에서 고르고 기억하는 설정**을 붙였다(2026-12-06
+`eb9c6c7`). 정본에는 아직 테마가 라이트·다크 둘뿐이고(D083 Liquid Glass) 외형 설정 자체가
+없으므로, 아래 행이 그 지위를 정본에 남긴다. **owner 승인·붙여넣기 전에는 Bible을 고치지 않는다.**
 
 ```markdown
-| D091 | 2026-12-06 | 06_Product/daiso-companion | The shipped appearance stays exactly two themes — light and dark, chosen by the operating system through `prefers-color-scheme`, with no stored appearance setting and no picker. A third style, neubrutalism, exists only as a per-load opt-in selected by the `?theme=neobrutalism` parameter: it is never persisted, never offered as a choice, and a load without the parameter renders the system theme unchanged. On its own surfaces it replaces D083's glass treatment rather than recolouring it — opaque tints, ink outlines, hard offset shadows, square corners, no blur — and pays for that added chrome out of the answer photo, so the answer screen keeps its above-the-fold contract. The six states, the copy, the three-row limit, the data contract, and every flow stay identical; it is a surface treatment, not a product variant. | The owner asked for the style. It cannot be a user-facing preference without contradicting the two-theme canon and adding a settings surface the product deliberately does not have, so the shape that satisfies the request without changing shopper-visible behaviour is an explicit, reviewable opt-in that the default path never reaches. Whether the style ships at all, and who may switch it on, is the owner's product decision; this row records only the constraint the app honoured while the decision is open. | junghun.seo |
+| D091 | 2026-12-06 | 06_Product/daiso-companion | The appearance is shopper-selectable and remembered. A header control opens a four-option sheet — follow the system, light, dark, neubrutalism — and the pick is stored locally so the next load opens in it; with no stored choice the operating system's `prefers-color-scheme` decides, exactly as before. The `?theme=` parameter remains as a single-load override for review links and never overwrites the stored choice. Neubrutalism replaces D083's glass treatment rather than recolouring it — opaque tints, ink outlines, hard offset shadows, square corners, no blur — and pays for that added chrome out of the answer photo, so the answer screen keeps its above-the-fold contract. Dark is now also expressible explicitly, so the system media query is scoped to the no-choice case and an explicit dark restates the same palette. The six states, the copy, the three-row limit, the data contract, and every flow stay identical; it is a surface treatment plus one setting, not a product variant. | The owner asked for the style, then approved a shopper-facing choice rather than a developer-only opt-in: an appearance control that is remembered is ordinary for a phone app and the canon's "no settings surface" sentence was written before the owner asked for one. The shape stays minimal — one icon, one sheet, one storage key, no account, no sync — and the default path still follows the OS. Whether the setting itself belongs in the product remains the owner's call; this row records the behaviour the app now ships. | junghun.seo |
 ```
 
-**Bible에서 함께 고칠 곳**(승인 시): `Interface/availability-check.md` §5(테마 문장은 "두 테마"로 유지하고
-opt-in 예외 1줄 추가), `Experience/availability-check.md` §5(글래스 서술에 "opt-in 테마에서는 대체됨"
-1줄). 6상태·카피·플로우 문서는 **수정 없음**.
+**Bible에서 함께 고칠 곳**(승인 시): `Interface/availability-check.md` §5(테마 문장을 "시스템 추종이
+기본 + 사용자 선택 4지선다 + localStorage 저장, `?theme=`는 로드 단위 재정의"로),
+`Experience/availability-check.md` §5(글래스 서술에 "네오 브루털리즘 테마에서는 대체됨" 1줄).
+6상태·카피·플로우 문서는 **수정 없음**.

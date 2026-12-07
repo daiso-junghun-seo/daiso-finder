@@ -274,7 +274,7 @@ sudo journalctl -u caddy -n 50 --no-pager
 | URL | <https://136-118-220-98.sslip.io> |
 | VM | `daiso-finder-proxy` · `us-west1-b` · `e2-micro` · 30 GB `pd-standard` |
 | 고정 IP | `136.118.220.98` (`daiso-proxy-ip`) |
-| 배포 커밋 | `d5a5c31` (부트스트랩) → **최근 갱신 `f5d02dc` (2026-12-05)** |
+| 배포 커밋 | `d5a5c31` (부트스트랩) → **최근 갱신 `eb9c6c7` (2026-12-07)** |
 | 부트스트랩 소요 | 약 10분 (`npm ci` 2분 + `tsc -b`/`vite build` 5~6분) |
 | 공개 `/health` | 200, TLS 포함 0.21 s |
 | `POST /api/stores` `{"query":"강남"}` | 200, 10개 매장, **0.149 s** |
@@ -451,7 +451,12 @@ precache **47 entries / 1,150.82 KiB**). `/health` 200 · `systemctl` `active` �
 * **375·320의 잔여 스크롤은 테마 탓이 아니다(측정)**: 같은 품절 카드에서 **기본 테마가 이미** 넘친다 — 375×667 기본 실측 `ko 685 · en 721 · ru 810 / 667`(532px 예산은 성공 카드 기준이었다). 네오는 그 위 **+2px**(en 723). 320×568도 기본 테마가 626으로 이미 스크롤한다.
 * **적용 범위 확인**: 같은 화면의 기본 테마 대조 — `data-theme` 없음, 카드 테두리 `0px`, ground `rgb(242,241,238)`, 사진 253. 네오 실측은 ground `rgb(255,225,77)`, 카드 `3px solid rgb(16,16,16)` + `rgb(16,16,16) 6px 6px 0px`, 반경 0, `backdrop-filter: none`.
 * **CI 예외 기록**: 두 push 모두 `gates`를 **우회**했다(소유자 bypass). 같은 트리에서 로컬 게이트 전부 통과(tsc clean·biome 256·vitest **1,161**·coverage st 94.72/br 88.21/fn 94.17/ln 96.71·build·Playwright **102**). Playwright의 `navigation.spec.ts:98`·`alternatives.spec.ts:110`은 1회 실패 후 retry 통과(이전과 동일한 알려진 플레이크).
-* **하지 않은 것**: 픽커·저장·OS 연동 없음, D083 예외의 Bible 반영 없음(초안만), 이 테마는 카피를 새로 만들지 않아 원어민 검수 대상이 없다.
+* **하지 않은 것(1차 시점)**: 픽커·저장·OS 연동 없음, D083 예외의 Bible 반영 없음(초안만), 이 테마는 카피를 새로 만들지 않아 원어민 검수 대상이 없다. **→ 2026-12-07 사용자 선택·저장 배포로 위 첫 항목은 해소됐다(아래 `eb9c6c7`).**
+
+**2026-12-07 `eb9c6c7`**: 테마 사용자 선택·저장(owner 2026-12-06 승인: "사용자 선택 나머지 권고로 승인"). 상단 유틸 줄에 **44×44 `◐` 버튼**(`aria-haspopup="dialog"`)을 추가하고, `SheetShell`과 같은 모달 계약의 **테마 시트**(시스템/밝게/어둡게/네오 4지선다 네이티브 라디오)를 붙였다. 선택은 즉시 적용 + localStorage **`daiso.theme`** 저장, `?theme=`는 이번 로드만 이기고 저장을 덮지 않으며, 시트에서 고르면 URL 파라미터를 제거한다. 저장값이 없으면 OS 추종(`data-theme` 속성 없음). 명시 다크가 OS를 이기도록 다크 `@media`를 **`:root:not([data-theme])`** 로 스코프하고 **`:root[data-theme="dark"]`** 를 같은 값으로 재진술했다(`tokens.test.ts`가 두 블록 값 일치 고정). `neobrutalism.css`의 컨트롤 테두리는 **`input:not([type="radio"])`** 로 라디오를 제외. 엔트리 `assets/index-BVTzKl7z.js` **196.56 kB / gzip 61.25 kB**, CSS `index-l6YORHFw.css` **22.48 kB(22,479 B)**, precache **47 entries / 1,160.24 KiB**, `/health` 200 · `systemctl` `active` · `deployed-sha` = `eb9c6c7`.
+* **라이브 재측정(헤드리스 Chromium, 명동역점, 품절+재입고)**: **390×844** 기본 `docH 844/844`·헤더 111px, 네오 `844/844`·117px, 유틸 줄 한 줄(기본 356px·네오 352px, `scrollW == clientW`), 버튼 44×44. **375×667** 두 테마 667/667. **320×568** 기본 638·네오 650(기본 테마도 이미 스크롤 — 기존 수용 사항). 픽커: 시트 열림·현재 선택 포커스, 네오 선택 → `data-theme="neobrutalism"`·`daiso.theme="neobrutalism"`·URL 파라미터 제거, 새로고침 후 유지, 닫기 → `◐` 버튼 포커스 복귀.
+* **게이트**: tsc clean, biome 255, vitest **1,181**(103 files), coverage st 94.71/br 88.09/fn 94.00/ln 96.68(임계값 green), build, Playwright **104**(테마 시트 axe 라이트/다크 2건 추가). push는 `gates` 우회(owner bypass, 이번에도 기록).
+* **남은 것**: `theme-color` 메타는 명시 테마를 따르지 않음(주소창은 OS 설정), `APPEARANCE_*` 5키×12로케일 원어민 검수, D091 초안 owner 붙여넣기.
 
 ### 12.2 검증 명령의 함정 — `gcloud compute ssh`가 따옴표를 지운다
 
