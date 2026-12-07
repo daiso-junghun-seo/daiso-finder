@@ -274,7 +274,7 @@ sudo journalctl -u caddy -n 50 --no-pager
 | URL | <https://136-118-220-98.sslip.io> |
 | VM | `daiso-finder-proxy` · `us-west1-b` · `e2-micro` · 30 GB `pd-standard` |
 | 고정 IP | `136.118.220.98` (`daiso-proxy-ip`) |
-| 배포 커밋 | `d5a5c31` (부트스트랩) → **최근 갱신 `eb9c6c7` (2026-12-07)** |
+| 배포 커밋 | `d5a5c31` (부트스트랩) → **최근 갱신 `713b7da` (2026-12-07)** |
 | 부트스트랩 소요 | 약 10분 (`npm ci` 2분 + `tsc -b`/`vite build` 5~6분) |
 | 공개 `/health` | 200, TLS 포함 0.21 s |
 | `POST /api/stores` `{"query":"강남"}` | 200, 10개 매장, **0.149 s** |
@@ -457,6 +457,12 @@ precache **47 entries / 1,150.82 KiB**). `/health` 200 · `systemctl` `active` �
 * **라이브 재측정(헤드리스 Chromium, 명동역점, 품절+재입고)**: **390×844** 기본 `docH 844/844`·헤더 111px, 네오 `844/844`·117px, 유틸 줄 한 줄(기본 356px·네오 352px, `scrollW == clientW`), 버튼 44×44. **375×667** 두 테마 667/667. **320×568** 기본 638·네오 650(기본 테마도 이미 스크롤 — 기존 수용 사항). 픽커: 시트 열림·현재 선택 포커스, 네오 선택 → `data-theme="neobrutalism"`·`daiso.theme="neobrutalism"`·URL 파라미터 제거, 새로고침 후 유지, 닫기 → `◐` 버튼 포커스 복귀.
 * **게이트**: tsc clean, biome 255, vitest **1,181**(103 files), coverage st 94.71/br 88.09/fn 94.00/ln 96.68(임계값 green), build, Playwright **104**(테마 시트 axe 라이트/다크 2건 추가). push는 `gates` 우회(owner bypass, 이번에도 기록).
 * **남은 것**: `theme-color` 메타는 명시 테마를 따르지 않음(주소창은 OS 설정), `APPEARANCE_*` 5키×12로케일 원어민 검수, D091 초안 owner 붙여넣기.
+
+**2026-12-07 `713b7da`**: owner 요청 "네오브루털이 기본값으로, 상단의 매장정보·테마·언어 영역이 정신없어 디자이너의 터치가 필요하다". ① **네오 브루털리즘을 기본값**으로 — 저장값이 없는 방문자는 OS와 무관하게 네오로 시작하고, 기존 저장값과 `?theme=`는 그대로 이기며, "시스템 설정 따름"은 **`'system'`이라는 명시 저장값**으로 남겨 기본값을 이긴다(`theme.ts`의 `DEFAULT_THEME`/`resolveTheme`). ② 상단을 **한 줄**로 접었다 — 왼쪽 **매장 칩**(매장명 + `›`, D082 매장 선택)이 곧 매장 변경 컨트롤, 오른쪽 **`⋯` 하나**(`aria-haspopup="dialog"`)가 **설정 시트**를 연다. 테마 4지선다·언어 select·앱 설치 행이 설정 시트로 들어갔고, 테마 전용 `◐` 버튼과 `ThemeSheet`는 폐기했다. 설치 행은 시트를 닫은 뒤 네이티브 프롬프트/iOS 안내를 연다(모달 중첩·이중 `inert` 방지). 엔트리 `assets/index-DSWFPZ55.js` **196.94 kB / gzip 61.38 kB**, CSS `index-BESfGzRK.css` **23,063 B**, precache **47 entries / 1,161.54 KiB**, `/health` 200 · `deployed-sha` = `713b7da`.
+* **라이브 재측정(헤드리스 Chromium, 명동역점, 품절+재입고)**: **390×844** 첫 방문(네오) `docH 844/844`·**헤더 66px**, 저장값 `'system'` `844/844`·62px; **375×667** 두 경우 667/667(66/62px); **320×568** 네오 `599`·시스템 `589`(이전 650/638 — 여전히 스크롤, 기존 owner 수용). 칩 높이 44px, 설정 버튼 **44×44**, 가로 스크롤 0. 이전 2단 헤더는 111/117px였으므로 한 줄이 **약 50px**를 회수했다.
+* **설정 시트 동작(라이브)**: 열림 + `닫기` 포커스, 라이트 선택 → `data-theme="light"`·`daiso.theme="light"`·URL 파라미터 없음, 새로고침 후 유지, 닫기 → `⋯` 포커스 복귀.
+* **게이트**: tsc clean, biome 255, vitest **1,187**(103 files), coverage st 94.79/br 88.21/fn 94.19/ln 96.74, build, Playwright **104**. push는 `gates` 우회(owner bypass, 이번에도 기록).
+* **남은 것**: `theme-color` 메타는 여전히 명시 테마/네오 기본값을 따르지 않음, `SETTINGS_LABEL` 포함 12로케일 원어민 검수, D091 초안(네오 기본값 + 한 줄 설정 시트) owner 붙여넣기.
 
 ### 12.2 검증 명령의 함정 — `gcloud compute ssh`가 따옴표를 지운다
 

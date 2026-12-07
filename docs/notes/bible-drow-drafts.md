@@ -7,7 +7,8 @@
 > 마지막 D-번호 = **D085**. D086 이후는 비어 있다(2026-12-03 확인). **2026-12-04 추가: D090**
 > (D086~D089는 그대로, D090은 성공 카드 보조 `대안 보기`). **2026-12-06 추가: D091 초안**
 > (네오 브루털리즘 테마의 지위 — 1차 opt-in 배포 후 owner가 **사용자 선택·저장**을 승인해 본문을
-> 그 결정으로 고쳤고, 정본 붙여넣기는 owner 대기).
+> 그 결정으로 고쳤고, **2026-12-07 owner가 네오를 기본값 + 상단 한 줄 설정 시트로 확정**해 다시
+> 고쳤다. 정본 붙여넣기는 owner 대기).
 
 ## 0. 무엇을 붙여넣고, 무엇을 붙여넣지 않는가
 
@@ -18,7 +19,7 @@
 | D088 | 성공 카드 CTA `위치 보기` → `위치 안내` (B57-17) | 승인됨(owner 2026-12-03) | Interface `availability-check.md`, Interface `in-store-navigation.md` |
 | D089 | Flow 3 유사도 = 리터럴 재검색 유지, 관계 모듈 미채택 (B57-19) | 승인됨(owner 2026-12-03) | **수정 없음** — 기록만(§4/§9가 이미 그 문장) |
 | D090 | 재고 있음 성공 카드의 보조 `대안 보기` (B57-22) | 승인됨(owner 2026-12-04) | Experience/Interface/Engineering `alternative-discovery.md`, Interface `availability-check.md` |
-| D091 | 네오 브루털리즘 테마의 지위 (B57-26) | **초안 — owner 붙여넣기 대기(사용자 선택·저장 반영)** | 승인 시 Experience/Interface `availability-check.md` §5(각 1줄) |
+| D091 | 네오 브루털리즘 테마의 지위 (B57-26) | **초안 — owner 붙여넣기 대기(네오 기본값·한 줄 설정 시트 반영)** | 승인 시 Experience/Interface `availability-check.md` §5(각 1줄) |
 
 **붙여넣지 않는 것**: **§9 "no recommendation service" 예외 D-행.** B57-16 시점에는 O1(관계 모듈)을
 켤 계획이라 예외가 필요했지만, owner가 A(미채택)를 택해 **예외 자체가 필요 없어졌다**. §4·§9는 지금
@@ -104,18 +105,21 @@
 2. `docs/HANDOFF.md`의 "Bible D-행 대기" 문구를 실제 D-번호로 바꾼다.
 3. D088의 10개 로케일 초안은 [`review/README.md`](../review/README.md) 패킷으로 원어민 검수에 넘긴다.
 
-## 8. D091 초안 — 네오 브루털리즘 테마의 지위 (2026-12-06, owner 붙여넣기 대기)
+## 8. D091 초안 — 네오 브루털리즘 테마의 지위 (2026-12-06~07, owner 붙여넣기 대기)
 
 owner 요청("테마추가 네오 브루털리즘")으로 앱이 **opt-in 테마**를 배포한 뒤, 같은 날 owner가
 "사용자 선택 나머지 권고로 승인"해 **앱 안에서 고르고 기억하는 설정**을 붙였다(2026-12-06
-`eb9c6c7`). 정본에는 아직 테마가 라이트·다크 둘뿐이고(D083 Liquid Glass) 외형 설정 자체가
-없으므로, 아래 행이 그 지위를 정본에 남긴다. **owner 승인·붙여넣기 전에는 Bible을 고치지 않는다.**
+`eb9c6c7`). 이어 2026-12-07 owner가 "**네오브루털이 기본값으로**, 상단의 매장정보·테마·언어
+영역이 정신없어 디자이너의 터치가 필요하다"고 요청해, **네오를 기본 외형**으로 두고 상단을
+**매장 칩 + 설정 시트 한 줄**로 접었다(`713b7da`). 정본에는 아직 테마가 라이트·다크
+둘뿐이고(D083 Liquid Glass) 외형 설정 자체가 없으므로, 아래 행이 그 지위를 정본에 남긴다.
+**owner 승인·붙여넣기 전에는 Bible을 고치지 않는다.**
 
 ```markdown
-| D091 | 2026-12-06 | 06_Product/daiso-companion | The appearance is shopper-selectable and remembered. A header control opens a four-option sheet — follow the system, light, dark, neubrutalism — and the pick is stored locally so the next load opens in it; with no stored choice the operating system's `prefers-color-scheme` decides, exactly as before. The `?theme=` parameter remains as a single-load override for review links and never overwrites the stored choice. Neubrutalism replaces D083's glass treatment rather than recolouring it — opaque tints, ink outlines, hard offset shadows, square corners, no blur — and pays for that added chrome out of the answer photo, so the answer screen keeps its above-the-fold contract. Dark is now also expressible explicitly, so the system media query is scoped to the no-choice case and an explicit dark restates the same palette. The six states, the copy, the three-row limit, the data contract, and every flow stay identical; it is a surface treatment plus one setting, not a product variant. | The owner asked for the style, then approved a shopper-facing choice rather than a developer-only opt-in: an appearance control that is remembered is ordinary for a phone app and the canon's "no settings surface" sentence was written before the owner asked for one. The shape stays minimal — one icon, one sheet, one storage key, no account, no sync — and the default path still follows the OS. Whether the setting itself belongs in the product remains the owner's call; this row records the behaviour the app now ships. | junghun.seo |
+| D091 | 2026-12-07 | 06_Product/daiso-companion | Neubrutalism is the out-of-box appearance, and the appearance is shopper-selectable and remembered. A single settings entry in the one-line store header (a store chip on the left, one ⋯ control on the right) opens a sheet that holds the four-way appearance choice — follow the system, light, dark, neubrutalism — together with the language picker and the install row. A pick is stored locally so the next load opens in it; the first visit with no stored choice opens in neubrutalism regardless of the operating system, and choosing "follow the system" is stored as an explicit answer (not an absent key) so it still overrides that default. The `?theme=` parameter remains as a single-load override for review links and never overwrites the stored choice. Neubrutalism replaces D083's glass treatment rather than recolouring it — opaque tints, ink outlines, hard offset shadows, square corners, no blur — and pays for that added chrome out of the answer photo, so the answer screen keeps its above-the-fold contract. Dark is also expressible explicitly, so the system media query is scoped to the explicit-system case and an explicit dark restates the same palette. The six states, the copy, the three-row limit, the data contract, and every flow stay identical; it is a surface treatment plus one setting, not a product variant. | The owner asked for the style, then approved a shopper-facing choice rather than a developer-only opt-in, then asked for it as the default and for the crowded header to be folded into one row: an appearance control that is remembered is ordinary for a phone app, and the canon's "no settings surface" sentence was written before the owner asked for one. The shape stays minimal — one store chip, one settings sheet, one storage key, no account, no sync — and the stored value still wins over the neubrutalism default. Whether the default appearance itself belongs in the product remains the owner's call; this row records the behaviour the app now ships. | junghun.seo |
 ```
 
-**Bible에서 함께 고칠 곳**(승인 시): `Interface/availability-check.md` §5(테마 문장을 "시스템 추종이
-기본 + 사용자 선택 4지선다 + localStorage 저장, `?theme=`는 로드 단위 재정의"로),
-`Experience/availability-check.md` §5(글래스 서술에 "네오 브루털리즘 테마에서는 대체됨" 1줄).
-6상태·카피·플로우 문서는 **수정 없음**.
+**Bible에서 함께 고칠 곳**(승인 시): `Interface/availability-check.md` §5(테마 문장을 "**네오가 기본
+외형**, 저장값·`?theme=`가 이기고, 상단 한 줄의 설정 시트에서 외형 4지선다·언어·설치를 고르며
+localStorage에 저장, '시스템 설정 따름'은 명시 저장값"으로), `Experience/availability-check.md`
+§5(글래스 서술에 "네오 브루털리즘 테마에서는 대체됨" 1줄). 6상태·카피·플로우 문서는 **수정 없음**.
