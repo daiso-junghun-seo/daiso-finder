@@ -248,6 +248,9 @@ test('the store line is one row: a store chip and separate icon entries', () => 
   const icon = ruleFor('.store-context-line .icon-button');
   expect(icon).toMatch(/inline-size:\s*44px/);
   expect(icon).toMatch(/block-size:\s*44px/);
+  // Owner report 2026-12-08: the row hugged the screen edges. It now owns an inline gutter; the
+  // vertical padding is unchanged so the header height stays 66px.
+  expect(line).toMatch(/padding:\s*var\(--space-sm\)/);
 });
 
 test('the locale select keeps a fixed 44px pill (no CLS on language switch)', () => {
@@ -345,6 +348,19 @@ test('the search field carries its magnifier inside the input (label unchanged)'
 
 test('the dock carries a specular top edge (D083 permission, decorative)', () => {
   expect(ruleFor('.search-bar-surface')).toMatch(/inset 0 1px 0/);
+});
+
+// Owner report 2026-12-08: at 8px from the bottom the dock was clipped by the rounded display
+// corners on an iPhone. The dock keeps a 16px bottom gap and a 4px extra side inset instead, and
+// pays for the height out of its own vertical padding so the dock top does not move.
+test('the dock keeps clear of the rounded display corners', () => {
+  const dock = ruleFor('.search-bar-surface');
+  expect(dock).toMatch(/bottom:\s*var\(--space-lg\)/);
+  expect(dock).toMatch(/margin-bottom:\s*var\(--space-lg\)/);
+  expect(dock).toMatch(/margin-inline:\s*var\(--space-xs\)/);
+  expect(dock).toMatch(/padding:\s*var\(--space-xs\)/);
+  // The safe-area inset stays ADDED to the bottom padding (never reset by the shorthand).
+  expect(dock).toMatch(/calc\(var\(--space-xs\) \+ env\(safe-area-inset-bottom\)\)/);
 });
 
 test('the entry headline reads large-title (weight count unchanged)', () => {

@@ -56,16 +56,24 @@ main {
    margin-top: auto docks it in Default, where no growing answer-card region exists yet. */
 .search-bar-surface {
   position: sticky;
-  bottom: 0;
+  /* The sticky offset is the same 16px as the bottom margin: while the page scrolls (the 320×568
+     worst case), a margin alone would let the dock touch the viewport bottom again; the offset keeps
+     the corner-clear gap at every scroll position. */
+  bottom: var(--space-lg);
   margin-top: auto;
   /* Floating dock (refine): lifted bar with shadow inside the app column. Specular top
      edge (iOS pass — D083's own Liquid Glass permission). The bottom
      pad keeps the safe-area inset ADDED (shorthand after padding-bottom would reset it —
-     biome noShorthandPropertyOverrides guards this shape). */
+     biome noShorthandPropertyOverrides guards this shape).
+     Owner 2026-12-08: the dock sat 8px off the bottom and was clipped by the rounded display
+     corners on an iPhone (the bottom-left/right curve eats anything inside it). It now keeps a
+     16px bottom gap and a 4px extra side inset — a corner-friendly rectangle — while the 4px
+     vertical padding gives the height back, so the dock's top edge does not move. */
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-  padding: var(--space-sm) var(--space-md) calc(var(--space-sm) + env(safe-area-inset-bottom));
-  margin-bottom: var(--space-sm);
+  margin-inline: var(--space-xs);
+  margin-bottom: var(--space-lg);
+  padding: var(--space-xs) var(--space-sm) calc(var(--space-xs) + env(safe-area-inset-bottom));
 }
 
 /* Store-context line anchored at the top (Interface §2: always present, always correctable).
@@ -580,13 +588,16 @@ main h1 {
 
 /* One row (owner decision 2026-12-07). The two-tier split measured 111px common and 163px in the
    320px worst case, and the utility row carried three controls; the owner read that as clutter. Now
-   the store name is the change control (chip + chevron) and the only utility is Settings, so the
-   header is a single row at every supported width. */
+   the store name is the change control (chip + chevron) and the utilities are three icon buttons, so
+   the header is a single row at every supported width. Owner 2026-12-08: the row hugged the screen
+   edges (19px to the chip, 19px from the last icon), so the row now owns an 8px inner gutter —
+   27px to content with the glass border — without growing the 66px header (vertical padding is
+   unchanged). */
 .store-context-line {
   display: flex;
   align-items: center;
   gap: var(--space-sm);
-  padding: var(--space-sm) 0;
+  padding: var(--space-sm);
 }
 
 .store-context-context {

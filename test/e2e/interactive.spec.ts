@@ -375,6 +375,38 @@ test('the store chip and the icon entries share one row on a 320px phone', async
   const barBox = await boxOf(page.locator('.store-context-surface'), 'store bar');
   // The old common two-tier header measured 111px; one row clears it by a wide margin.
   expect(barBox.height, `bar h=${barBox.height}`).toBeLessThan(100);
+
+  // Owner report 2026-12-08: the header hugged the screen edges (19px). The row now keeps a gutter:
+  // content starts/ends at least 24px inside the viewport at the narrowest supported width.
+  const chipBox = await boxOf(page.locator('.store-context-store'), 'store chip');
+  const iconsBox = await boxOf(page.locator('.store-context-utilities'), 'store icons');
+  const gutter = `chip x=${chipBox.x} · icons right=${iconsBox.x + iconsBox.width}`;
+  expect(chipBox.x, gutter).toBeGreaterThanOrEqual(24);
+  expect(iconsBox.x + iconsBox.width, gutter).toBeLessThanOrEqual(320 - 24 + 0.5);
+});
+
+// Owner report 2026-12-08: the bottom dock sat 8px from the bottom and the rounded display corners
+// clipped it on an iPhone. It now keeps a 16px bottom gap and a 4px extra side inset — and the
+// 375×667 fold still holds because the height came out of its own padding.
+test('the dock keeps clear of the rounded display corners', async ({ page }) => {
+  await seedPhone(page, 375, 667);
+  await page.goto('/');
+  const dock = await boxOf(page.locator('.search-bar-surface'), 'dock');
+  const geometry = `dock x=${dock.x} y=${dock.y} w=${dock.width} h=${dock.height}`;
+  expect(dock.x, geometry).toBeGreaterThanOrEqual(20);
+  expect(dock.x + dock.width, geometry).toBeLessThanOrEqual(375 - 20 + 0.5);
+  expect(667 - (dock.y + dock.height), geometry).toBeGreaterThanOrEqual(16);
+  // The extra inset is paid for by the dock's own padding: no page scroll appears.
+  expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBe(0);
+
+  // The 320×568 worst case does scroll; the sticky offset (same 16px) keeps the gap there too.
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.waitForTimeout(150);
+  const dock320 = await boxOf(page.locator('.search-bar-surface'), 'dock 320');
+  expect(
+    568 - (dock320.y + dock320.height),
+    `dock320 y=${dock320.y} h=${dock320.height}`,
+  ).toBeGreaterThanOrEqual(16);
 });
 
 // §B51: install is its own 44px header icon since the 2026-12-07 split, and one tap must still
