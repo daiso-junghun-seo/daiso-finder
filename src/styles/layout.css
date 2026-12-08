@@ -56,10 +56,10 @@ main {
    margin-top: auto docks it in Default, where no growing answer-card region exists yet. */
 .search-bar-surface {
   position: sticky;
-  /* The sticky offset is the same 16px as the bottom margin: while the page scrolls (the 320×568
-     worst case), a margin alone would let the dock touch the viewport bottom again; the offset keeps
-     the corner-clear gap at every scroll position. */
-  bottom: var(--space-lg);
+  /* The sticky offset matches the bottom margin (16px + safe area): while the page scrolls (the
+     320×568 worst case), a margin alone would let the dock touch the viewport bottom again; the
+     offset keeps the corner-clear gap at every scroll position. */
+  bottom: calc(var(--space-lg) + env(safe-area-inset-bottom));
   margin-top: auto;
   /* Floating dock (refine): lifted bar with shadow inside the app column. Specular top
      edge (iOS pass — D083's own Liquid Glass permission). The bottom
@@ -68,12 +68,15 @@ main {
      Owner 2026-12-08: the dock sat 8px off the bottom and was clipped by the rounded display
      corners on an iPhone (the bottom-left/right curve eats anything inside it). It now keeps a
      16px bottom gap and a 4px extra side inset — a corner-friendly rectangle — while the 4px
-     vertical padding gives the height back, so the dock's top edge does not move. */
+     vertical padding gives the height back, so the dock's top edge does not move.
+     With `viewport-fit=cover` the bottom safe-area inset joins the gap itself (bottom + margin),
+     not the inner padding: the dock floats 16px above the home indicator instead of overlapping
+     it, and the total reserved height is unchanged from the old padding-bottom arrangement. */
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 255, 255, 0.25);
   margin-inline: var(--space-xs);
-  margin-bottom: var(--space-lg);
-  padding: var(--space-xs) var(--space-sm) calc(var(--space-xs) + env(safe-area-inset-bottom));
+  margin-bottom: calc(var(--space-lg) + env(safe-area-inset-bottom));
+  padding: var(--space-xs) var(--space-sm);
 }
 
 /* Store-context line anchored at the top (Interface §2: always present, always correctable).
@@ -94,6 +97,9 @@ main {
   inset-inline: 0;
   bottom: 0;
   max-height: 85dvh;
+  /* viewport-fit=cover: the sheet paints to the bottom edge, but its content (close, lists) must
+     clear the home indicator. env() is 0 outside a safe-area device, so this is inert elsewhere. */
+  padding-bottom: env(safe-area-inset-bottom);
   /* Same 480px app frame as main, centred on desktop. Without the cap a fixed
      inset-inline:0 sheet spans the whole 1280px viewport (measured 2026-11-08). */
   max-width: 480px;
@@ -274,6 +280,8 @@ input[type="checkbox"] {
   inset-inline: 0;
   bottom: 0;
   max-height: 85dvh;
+  /* Same home-indicator clearance as the other bottom sheets (viewport-fit=cover). */
+  padding-bottom: env(safe-area-inset-bottom);
   /* Same 480px app frame as main (desktop measurement, 2026-11-08). */
   max-width: 480px;
   margin-inline: auto;
@@ -568,9 +576,13 @@ input[type="checkbox"] {
   text-decoration: none;
 }
 
-/* Surface rhythm: gutter + vertical beat. Sticky bars inherit the gutter. */
+/* Surface rhythm: gutter + vertical beat. Sticky bars inherit the gutter.
+   `viewport-fit=cover` (index.html) lets the app paint under the notch and rounded corners, so the
+   gutter grows by the horizontal safe-area insets in landscape; portrait insets are 0 and the 16px
+   gutter is unchanged. */
 main {
-  padding: 0 var(--space-lg);
+  padding: 0 calc(var(--space-lg) + env(safe-area-inset-right)) 0
+    calc(var(--space-lg) + env(safe-area-inset-left));
 }
 
 .surface-content {
@@ -592,12 +604,14 @@ main h1 {
    the header is a single row at every supported width. Owner 2026-12-08: the row hugged the screen
    edges (19px to the chip, 19px from the last icon), so the row now owns an 8px inner gutter —
    27px to content with the glass border — without growing the 66px header (vertical padding is
-   unchanged). */
+   unchanged). Owner follow-up (viewport-fit=cover): the top safe-area inset joins the top padding,
+   so in a full-screen standalone launch the chip clears the status bar/notch while the glass keeps
+   painting behind it. */
 .store-context-line {
   display: flex;
   align-items: center;
   gap: var(--space-sm);
-  padding: var(--space-sm);
+  padding: calc(var(--space-sm) + env(safe-area-inset-top)) var(--space-sm) var(--space-sm);
 }
 
 .store-context-context {

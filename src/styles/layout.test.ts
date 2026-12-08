@@ -248,9 +248,10 @@ test('the store line is one row: a store chip and separate icon entries', () => 
   const icon = ruleFor('.store-context-line .icon-button');
   expect(icon).toMatch(/inline-size:\s*44px/);
   expect(icon).toMatch(/block-size:\s*44px/);
-  // Owner report 2026-12-08: the row hugged the screen edges. It now owns an inline gutter; the
-  // vertical padding is unchanged so the header height stays 66px.
-  expect(line).toMatch(/padding:\s*var\(--space-sm\)/);
+  // Owner report 2026-12-08: the row hugged the screen edges. It now owns an inline gutter, and the
+  // top padding adds the safe-area inset under viewport-fit=cover; the vertical inset is unchanged
+  // when env() is 0, so the header height stays 66px.
+  expect(line).toMatch(/padding:\s*calc\(var\(--space-sm\) \+ env\(safe-area-inset-top\)\)/);
 });
 
 test('the locale select keeps a fixed 44px pill (no CLS on language switch)', () => {
@@ -352,15 +353,31 @@ test('the dock carries a specular top edge (D083 permission, decorative)', () =>
 
 // Owner report 2026-12-08: at 8px from the bottom the dock was clipped by the rounded display
 // corners on an iPhone. The dock keeps a 16px bottom gap and a 4px extra side inset instead, and
-// pays for the height out of its own vertical padding so the dock top does not move.
+// pays for the height out of its own vertical padding so the dock top does not move. Under
+// viewport-fit=cover the bottom safe-area inset joins that gap (bottom + margin), not the padding,
+// so the dock floats above the home indicator.
 test('the dock keeps clear of the rounded display corners', () => {
   const dock = ruleFor('.search-bar-surface');
-  expect(dock).toMatch(/bottom:\s*var\(--space-lg\)/);
-  expect(dock).toMatch(/margin-bottom:\s*var\(--space-lg\)/);
+  expect(dock).toMatch(/bottom:\s*calc\(var\(--space-lg\) \+ env\(safe-area-inset-bottom\)\)/);
+  expect(dock).toMatch(
+    /margin-bottom:\s*calc\(var\(--space-lg\) \+ env\(safe-area-inset-bottom\)\)/,
+  );
   expect(dock).toMatch(/margin-inline:\s*var\(--space-xs\)/);
-  expect(dock).toMatch(/padding:\s*var\(--space-xs\)/);
-  // The safe-area inset stays ADDED to the bottom padding (never reset by the shorthand).
-  expect(dock).toMatch(/calc\(var\(--space-xs\) \+ env\(safe-area-inset-bottom\)\)/);
+  expect(dock).toMatch(/padding:\s*var\(--space-xs\) var\(--space-sm\)/);
+});
+
+// `viewport-fit=cover` is what makes env(safe-area-inset-*) non-zero on a notched phone; without it
+// the header/dock insets would all resolve to 0. The e2e dock test asserts the meta tag as well.
+test('the page opts into the safe-area insets', () => {
+  // `main` appears twice (frame, then gutter); the gutter rule is the one that carries the insets.
+  const gutter = css.slice(css.indexOf('padding: 0 calc(var(--space-lg)'));
+  expect(gutter.slice(0, 160)).toMatch(/env\(safe-area-inset-right\)/);
+  expect(gutter.slice(0, 160)).toMatch(/env\(safe-area-inset-left\)/);
+  // Bottom sheets paint to the screen edge but keep their content above the home indicator.
+  expect(ruleFor('.store-selection-sheet')).toMatch(
+    /padding-bottom:\s*env\(safe-area-inset-bottom\)/,
+  );
+  expect(ruleFor('.cart-sheet')).toMatch(/padding-bottom:\s*env\(safe-area-inset-bottom\)/);
 });
 
 test('the entry headline reads large-title (weight count unchanged)', () => {

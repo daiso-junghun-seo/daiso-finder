@@ -391,6 +391,10 @@ test('the store chip and the icon entries share one row on a 320px phone', async
 test('the dock keeps clear of the rounded display corners', async ({ page }) => {
   await seedPhone(page, 375, 667);
   await page.goto('/');
+  // The env() insets only resolve on a notched phone with viewport-fit=cover; the tag is the contract.
+  expect(await page.locator('meta[name="viewport"]').getAttribute('content')).toContain(
+    'viewport-fit=cover',
+  );
   const dock = await boxOf(page.locator('.search-bar-surface'), 'dock');
   const geometry = `dock x=${dock.x} y=${dock.y} w=${dock.width} h=${dock.height}`;
   expect(dock.x, geometry).toBeGreaterThanOrEqual(20);
