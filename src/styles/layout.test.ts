@@ -517,11 +517,29 @@ test('sheets stay inside the 480px app frame on desktop', () => {
   }
 });
 
-test('the cart sheet has a gutter, a vertical beat, and its own scroll fallback', () => {
+// Owner decision 2026-12-08: the cart sheet had TWO scroll areas (the section and the list inside
+// it), and the list's `flex: 1 1 auto; min-height: 0` let the fixed blocks squeeze it to 9px at
+// 320×568. The body is now the only scroller and the list keeps its natural height.
+test('the cart sheet has a gutter, a vertical beat, and exactly one scroll area', () => {
   const section = ruleFor('.cart-sheet > section');
   expect(section).toMatch(/padding:\s*var\(--space-lg\)/);
   expect(section).toMatch(/gap:\s*var\(--space-sm\)/);
-  expect(section).toMatch(/overflow-y:\s*auto/);
+  // The section lays out; it never scrolls on its own.
+  expect(section).not.toMatch(/overflow-y:\s*auto/);
+
+  const body = ruleFor('.cart-sheet__body');
+  expect(body).toMatch(/overflow-y:\s*auto/);
+  expect(body).toMatch(/min-height:\s*0/);
+
+  // The rows must not be the second scroller, and must not be allowed to shrink.
+  const list = ruleFor('.cart-sheet__list');
+  expect(list).not.toMatch(/overflow-y:\s*auto/);
+  expect(list).toMatch(/flex:\s*none/);
+
+  // The title row and the status line keep their height while the body absorbs the overflow.
+  expect(css).toMatch(
+    /\.cart-sheet > section > \.store-selection-sheet__header[^{]*\{[^}]*flex:\s*none/,
+  );
 });
 
 test('the cart checkbox keeps a 24px box inside a 44px hit area', () => {

@@ -122,119 +122,131 @@ export function CartSheet({
             {S.CART_CLOSE}
           </button>
         </div>
-        <p className="text-caption">{S.CART_PURPOSE}</p>
-        <p className="text-caption">{S.CART_SNAPSHOT_NOTE}</p>
-        {!cart || cart.items.length === 0 ? (
-          <>
-            <p className="text-body">{S.CART_EMPTY_NOTE}</p>
-            <HowItWorks locale={locale} />
-          </>
-        ) : (
-          <>
-            <ul className="cart-sheet__list">
-              {cart.items.map((item) => (
-                <li key={item.id} className="cart-sheet__row">
-                  <label className="cart-sheet__check">
-                    <input
-                      type="checkbox"
-                      aria-label={S.cartCheckLabel(item.name)}
-                      checked={item.checked}
-                      onChange={() => onToggle(item.id)}
-                    />
-                  </label>
-                  <div className="cart-sheet__facts">
-                    <p className="text-body">{item.name}</p>
-                    <p className="text-caption">
-                      {formatPrice(item.price, locale)}
-                      {item.location && ` · ${formatLocation(item.location, locale)}`}
-                    </p>
-                    <div className="cart-sheet__qty">
-                      <button
-                        type="button"
-                        className="text-label"
-                        aria-label={S.CART_QTY_DECREASE}
-                        onClick={() => onSetQty(item.id, item.qty - 1)}
-                      >
-                        −
+        {/* The header above stays put; this body is the sheet's only scroll area (owner
+            decision 2026-12-08). The item rows keep their natural height instead of being
+            squeezed by a second inner scroller — at 320×568 the old nesting left the list
+            9px tall, so the products were unreachable. */}
+        <div className="cart-sheet__body">
+          <p className="text-caption">{S.CART_PURPOSE}</p>
+          <p className="text-caption">{S.CART_SNAPSHOT_NOTE}</p>
+          {!cart || cart.items.length === 0 ? (
+            <>
+              <p className="text-body">{S.CART_EMPTY_NOTE}</p>
+              <HowItWorks locale={locale} />
+            </>
+          ) : (
+            <>
+              <ul className="cart-sheet__list">
+                {cart.items.map((item) => (
+                  <li key={item.id} className="cart-sheet__row">
+                    <label className="cart-sheet__check">
+                      <input
+                        type="checkbox"
+                        aria-label={S.cartCheckLabel(item.name)}
+                        checked={item.checked}
+                        onChange={() => onToggle(item.id)}
+                      />
+                    </label>
+                    <div className="cart-sheet__facts">
+                      <p className="text-body">{item.name}</p>
+                      <p className="text-caption">
+                        {formatPrice(item.price, locale)}
+                        {item.location && ` · ${formatLocation(item.location, locale)}`}
+                      </p>
+                      <div className="cart-sheet__qty">
+                        <button
+                          type="button"
+                          className="text-label"
+                          aria-label={S.CART_QTY_DECREASE}
+                          onClick={() => onSetQty(item.id, item.qty - 1)}
+                        >
+                          −
+                        </button>
+                        <span className="text-body" aria-live="polite">
+                          {S.cartQtyText(item.qty)}
+                        </span>
+                        <button
+                          type="button"
+                          className="text-label"
+                          aria-label={S.CART_QTY_INCREASE}
+                          onClick={() => onSetQty(item.id, item.qty + 1)}
+                        >
+                          ＋
+                        </button>
+                      </div>
+                    </div>
+                    <div className="cart-sheet__row-actions">
+                      <button type="button" className="text-label" onClick={() => onRecheck(item)}>
+                        {S.RETRY_BUTTON}
                       </button>
-                      <span className="text-body" aria-live="polite">
-                        {S.cartQtyText(item.qty)}
-                      </span>
                       <button
                         type="button"
                         className="text-label"
-                        aria-label={S.CART_QTY_INCREASE}
-                        onClick={() => onSetQty(item.id, item.qty + 1)}
+                        onClick={() => onRemove(item.id)}
                       >
-                        ＋
+                        {S.CART_REMOVE_BUTTON}
                       </button>
                     </div>
-                  </div>
-                  <div className="cart-sheet__row-actions">
-                    <button type="button" className="text-label" onClick={() => onRecheck(item)}>
-                      {S.RETRY_BUTTON}
-                    </button>
-                    <button type="button" className="text-label" onClick={() => onRemove(item.id)}>
-                      {S.CART_REMOVE_BUTTON}
-                    </button>
-                  </div>
-                </li>
-              ))}
-            </ul>
-            <p className="text-heading">{S.cartTotalLabel(total)}</p>
-            <CartMatchPanel
-              store={{ strCd: cart.storeCd, strNm: cart.storeName }}
-              items={cart.items}
-              locale={locale}
-              {...(onShopAt ? { onShopAt } : {})}
-            />
-          </>
-        )}
-        {/* Import is NOT gated on a non-empty list: the common transfer case is exactly a fresh
-            store whose list is empty (the memo comes from the other store). Share/Export need rows. */}
-        <div className="cart-sheet__share">
-          {cart && cart.items.length > 0 && (
-            <>
-              <button type="button" className="text-label" onClick={share}>
-                {S.CART_SHARE_BUTTON}
-              </button>
-              <button type="button" className="text-label" onClick={exportJson}>
-                {S.CART_EXPORT_BUTTON}
-              </button>
+                  </li>
+                ))}
+              </ul>
+              <p className="text-heading">{S.cartTotalLabel(total)}</p>
+              <CartMatchPanel
+                store={{ strCd: cart.storeCd, strNm: cart.storeName }}
+                items={cart.items}
+                locale={locale}
+                {...(onShopAt ? { onShopAt } : {})}
+              />
             </>
           )}
-          <details className="cart-sheet__import">
-            <summary>{S.CART_IMPORT_BUTTON}</summary>
-            <textarea
-              aria-label={S.CART_IMPORT_LABEL}
-              value={importText}
-              onChange={(e) => setImportText(e.target.value)}
-              rows={3}
-            />
-            <button type="button" className="text-label" onClick={submitImport}>
-              {S.CART_IMPORT_CONFIRM}
-            </button>
-          </details>
+          {/* Import is NOT gated on a non-empty list: the common transfer case is exactly a fresh
+            store whose list is empty (the memo comes from the other store). Share/Export need rows. */}
+          <div className="cart-sheet__share">
+            {cart && cart.items.length > 0 && (
+              <>
+                <button type="button" className="text-label" onClick={share}>
+                  {S.CART_SHARE_BUTTON}
+                </button>
+                <button type="button" className="text-label" onClick={exportJson}>
+                  {S.CART_EXPORT_BUTTON}
+                </button>
+              </>
+            )}
+            <details className="cart-sheet__import">
+              <summary>{S.CART_IMPORT_BUTTON}</summary>
+              <textarea
+                aria-label={S.CART_IMPORT_LABEL}
+                value={importText}
+                onChange={(e) => setImportText(e.target.value)}
+                rows={3}
+              />
+              <button type="button" className="text-label" onClick={submitImport}>
+                {S.CART_IMPORT_CONFIRM}
+              </button>
+            </details>
+          </div>
+          {fallback !== null && (
+            <>
+              <p className="text-caption">{S.CART_COPY_FAILED}</p>
+              <textarea
+                readOnly
+                aria-label={fallback.label}
+                value={fallback.text}
+                rows={6}
+                onFocus={(e) => e.target.select()}
+              />
+            </>
+          )}
+          {otherStoreCount > 0 && (
+            <p className="text-caption">{S.cartOtherStoresLabel(otherStoreCount)}</p>
+          )}
         </div>
+        {/* Status line outside the scroller: an import/share result must be readable the moment
+            it appears, even when the body is scrolled to the top of a long list. */}
         {note && (
-          <p role="status" className="text-caption" key={note.id}>
+          <p role="status" className="text-caption cart-sheet__status" key={note.id}>
             {note.text}
           </p>
-        )}
-        {fallback !== null && (
-          <>
-            <p className="text-caption">{S.CART_COPY_FAILED}</p>
-            <textarea
-              readOnly
-              aria-label={fallback.label}
-              value={fallback.text}
-              rows={6}
-              onFocus={(e) => e.target.select()}
-            />
-          </>
-        )}
-        {otherStoreCount > 0 && (
-          <p className="text-caption">{S.cartOtherStoresLabel(otherStoreCount)}</p>
         )}
       </section>
     </GlassSurface>

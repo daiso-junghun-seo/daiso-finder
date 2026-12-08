@@ -511,9 +511,97 @@ test('desktop cart sheet stays inside the app frame, with a gutter and a real ch
   expect(checkBox.width, geometry).toBeLessThanOrEqual(24.5);
   expect(checkHitBox.width, geometry).toBeGreaterThanOrEqual(44);
   expect(checkHitBox.height, geometry).toBeGreaterThanOrEqual(44);
-  // Import sits below the fold at 800px until the section's own scroll engages; it must be
+  // Import sits below the fold at 800px until the sheet's body scroll engages; it must be
   // reachable by scrolling, not clipped by the sheet's old fixed-height section.
   await expect(page.getByText('가져오기', { exact: true })).toBeVisible();
+});
+
+test.describe('cart sheet on a small phone', () => {
+  // Owner decision 2026-12-08: measured at 320×568 the item list was 9px tall (a second scroller
+  // inside the sheet squeezed it), so the products themselves could not be reached. The sheet now
+  // has ONE scroll area and the rows keep their natural height at every supported width.
+  for (const { name, width, height } of [
+    { name: '320×568', width: 320, height: 568 },
+    { name: '375×667', width: 375, height: 667 },
+    { name: '390×844', width: 390, height: 844 },
+  ]) {
+    test(`the item rows keep their height and only the sheet scrolls (${name})`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
+      await page.addInitScript(() => {
+        const now = 1;
+        const items = [0, 1, 2, 3].map((i) => ({
+          id: String(1000 + i),
+          name: `상품 ${i + 1}`,
+          query: '상품',
+          pdNo: String(1000 + i),
+          price: 2000,
+          qty: 1,
+          checked: true,
+          addedAt: now,
+          observedAt: now,
+        }));
+        localStorage.setItem(
+          'daiso.storeContext',
+          JSON.stringify({ strCd: '001', strNm: '명동역점' }),
+        );
+        localStorage.setItem(
+          'daiso.carts.v1',
+          JSON.stringify({ '001': { storeCd: '001', storeName: '명동역점', items } }),
+        );
+      });
+      await page.goto('/');
+      await page.getByRole('button', { name: /^장바구니 4개/ }).click();
+      // The sheet is code-split (CartSheetLoader), so it mounts a tick after the click.
+      await expect(page.locator('.cart-sheet__list')).toBeVisible();
+
+      const measured = await page.evaluate(() => {
+        const list = document.querySelector('.cart-sheet__list') as HTMLElement | null;
+        const body = document.querySelector('.cart-sheet__body') as HTMLElement | null;
+        const header = document.querySelector(
+          '.cart-sheet .store-selection-sheet__header',
+        ) as HTMLElement | null;
+        const sheet = document.querySelector('.cart-sheet') as HTMLElement | null;
+        if (!list || !body || !header || !sheet) throw new Error('cart sheet is not mounted');
+        const rows = [...list.querySelectorAll('.cart-sheet__row')] as HTMLElement[];
+        const lastRow = rows[rows.length - 1];
+        if (!lastRow) throw new Error('cart sheet has no rows');
+        const headerBefore = header.getBoundingClientRect().top;
+        body.scrollTop = body.scrollHeight;
+        return {
+          listScrollH: list.scrollHeight,
+          listClientH: list.clientHeight,
+          listH: list.getBoundingClientRect().height,
+          lastRowBottom: lastRow.getBoundingClientRect().bottom,
+          listBottom: list.getBoundingClientRect().bottom,
+          bodyScrollH: body.scrollHeight,
+          bodyClientH: body.clientHeight,
+          bodyOverflow: getComputedStyle(body).overflowY,
+          headerBefore,
+          headerAfter: header.getBoundingClientRect().top,
+          sheetTop: sheet.getBoundingClientRect().top,
+          sheetBottom: sheet.getBoundingClientRect().bottom,
+          viewportH: innerHeight,
+        };
+      });
+
+      const geometry = JSON.stringify(measured);
+      // One scroller: the rows fit inside the list (no inner scrolling, no clipping).
+      expect(measured.listScrollH, geometry).toBeLessThanOrEqual(measured.listClientH + 1);
+      expect(measured.lastRowBottom, geometry).toBeLessThanOrEqual(measured.listBottom + 0.5);
+      expect(measured.listH, geometry).toBeGreaterThan(4 * 44);
+      // And the sheet itself scrolls, so the total/share blocks stay reachable.
+      expect(measured.bodyOverflow, geometry).toBe('auto');
+      expect(measured.bodyScrollH, geometry).toBeGreaterThan(measured.bodyClientH);
+      // The title row does not move while the body scrolls, and the sheet stays on screen.
+      expect(Math.abs(measured.headerAfter - measured.headerBefore), geometry).toBeLessThanOrEqual(
+        0.5,
+      );
+      expect(measured.sheetTop, geometry).toBeGreaterThanOrEqual(0);
+      expect(measured.sheetBottom, geometry).toBeLessThanOrEqual(measured.viewportH + 0.5);
+    });
+  }
 });
 
 test.describe('diagnostics panel', () => {

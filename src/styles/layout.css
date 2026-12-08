@@ -290,6 +290,12 @@ input[type="checkbox"] {
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
 }
 
+/* Owner decision 2026-12-08 (single scroll): the header stays put and `.cart-sheet__body` is the
+   sheet's ONLY scroll area. Before this the section scrolled AND the list scrolled, and the list
+   (flex:1 1 auto; min-height:0) was squeezed to whatever the fixed blocks left over — measured
+   9px at 320×568, 131px at 375×667, so the products themselves were unreachable on a small phone.
+   Two nested scrollers also meant the same drag moved different things depending on where it
+   started. The section now only lays out; nothing here shrinks the content below its own height. */
 .cart-sheet > section {
   display: flex;
   flex-direction: column;
@@ -299,7 +305,28 @@ input[type="checkbox"] {
      the sheet's clipped bottom edge (measured 2026-11-08). */
   padding: var(--space-lg);
   gap: var(--space-sm);
+  overflow: hidden;
+}
+
+.cart-sheet__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  flex: 1 1 auto;
+  /* min-height:0 is what lets this flex child actually scroll instead of overflowing the sheet. */
+  min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  /* Room so the last control's focus ring is not clipped at the scrollport edge. */
+  padding-bottom: var(--space-xs);
+}
+
+/* Only the body flexes: the title row and the status line keep their own height (a column flex
+   would otherwise shrink them by their share of the overflow). */
+.cart-sheet > section > .sheet-grabber,
+.cart-sheet > section > .store-selection-sheet__header,
+.cart-sheet__status {
+  flex: none;
 }
 
 .cart-sheet__check {
@@ -315,9 +342,9 @@ input[type="checkbox"] {
   list-style: none;
   margin: 0;
   padding: 0;
-  overflow-y: auto;
-  flex: 1 1 auto;
-  min-height: 0;
+  /* Natural height: every row renders in full and the body scrolls to it. A second scroller
+     here is what collapsed the list to 9px on a 320×568 phone. */
+  flex: none;
 }
 
 .cart-sheet__row {
