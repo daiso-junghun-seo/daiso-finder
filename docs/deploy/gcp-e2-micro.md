@@ -274,7 +274,7 @@ sudo journalctl -u caddy -n 50 --no-pager
 | URL | <https://136-118-220-98.sslip.io> |
 | VM | `daiso-finder-proxy` · `us-west1-b` · `e2-micro` · 30 GB `pd-standard` |
 | 고정 IP | `136.118.220.98` (`daiso-proxy-ip`) |
-| 배포 커밋 | `d5a5c31` (부트스트랩) → **최근 갱신 `713b7da` (2026-12-07)** |
+| 배포 커밋 | `d5a5c31` (부트스트랩) → **최근 갱신 `d3c823a` (2026-12-07)** |
 | 부트스트랩 소요 | 약 10분 (`npm ci` 2분 + `tsc -b`/`vite build` 5~6분) |
 | 공개 `/health` | 200, TLS 포함 0.21 s |
 | `POST /api/stores` `{"query":"강남"}` | 200, 10개 매장, **0.149 s** |
@@ -463,6 +463,12 @@ precache **47 entries / 1,150.82 KiB**). `/health` 200 · `systemctl` `active` �
 * **설정 시트 동작(라이브)**: 열림 + `닫기` 포커스, 라이트 선택 → `data-theme="light"`·`daiso.theme="light"`·URL 파라미터 없음, 새로고침 후 유지, 닫기 → `⋯` 포커스 복귀.
 * **게이트**: tsc clean, biome 255, vitest **1,187**(103 files), coverage st 94.79/br 88.21/fn 94.19/ln 96.74, build, Playwright **104**. push는 `gates` 우회(owner bypass, 이번에도 기록).
 * **남은 것**: `theme-color` 메타는 여전히 명시 테마/네오 기본값을 따르지 않음, `SETTINGS_LABEL` 포함 12로케일 원어민 검수, D091 초안(네오 기본값 + 한 줄 설정 시트) owner 붙여넣기.
+
+**2026-12-07 `d3c823a`**: owner 요청 "언어와 테마 설정 각각 버튼으로 각각 처리 하자. 아이콘을 넣어서 알 수 있게 해줘". 한 줄 헤더(`713b7da`)의 통합 `⋯` 설정 시트를 폐기하고, 오른쪽에 **아이콘 버튼 3종**을 세웠다 — **외형**(반 채운 원), **언어**(지구본), **설치**(아래 화살표 → 트레이, 플랫폼이 제공할 때만). 각 버튼은 44×44에 번역된 `aria-label`+`title`을 갖고 SVG 글리프는 `aria-hidden`이다. 외형은 `ThemeSheet`(4지선다 라디오, 열 때 현재 선택에 포커스), 언어는 `LanguageSheet`(네이티브 select 100% 폭, 열 때 select에 포커스)를 열고, 설치는 시트 없이 네이티브 프롬프트/iOS 안내를 직접 연다(`aria-haspopup="dialog"`는 guide일 때만). 포커스 복귀도 버튼별: 외형 시트→외형 버튼, 언어 시트→언어 버튼, 안내→설치 버튼. 새 카피 키는 없고 `APPEARANCE_LABEL`·`LOCALE_GROUP_LABEL`·`INSTALL_BUTTON` 재사용, `SETTINGS_LABEL`은 copy.ts+11로케일에서 삭제. `.icon-button` 44×44·`--space-xs` 간격·`--tint-neutral`+`--radius-pill`(네오에서는 2px 잉크 테두리). 엔트리 `assets/index-CSQs5j42.js` **199,178 B / gzip 61.79 kB**, CSS `index-CkY-N-kg.css` **23,035 B**, precache **47 entries / 1,163.34 KiB**, `/health` 200 · `== deployed d3c823ac7183941f5aa15e6d1229e5fa6e3f8957`.
+* **라이브 재측정(헤드리스 Chromium, 명동역점, 품절+재입고)**: **390×844** 첫 방문(네오) `docH 844/844`·**헤더 66px**, 저장값 `'system'` `844/844`·62px; **375×667** 667/667(66/62px); **320×568** 네오 599·시스템 589(기존 수용 스크롤). 아이콘 2개 모두 **44×44**, 가로 스크롤 0 — 분리 전 한 줄 헤더와 **같은 수치**다.
+* **시트 동작(라이브)**: 외형 시트는 현재 선택(neobrutalism) 라디오에 포커스, 라이트 선택 → `data-theme="light"`·`daiso.theme="light"`·URL 파라미터 없음, 새로고침 후 유지, 닫기 → 외형 버튼 복귀. 언어 시트는 select 포커스, `en` 선택 시 시트 제목이 `Display language`로 바뀌고 닫은 뒤 `Scan`·`html lang="en"`, 버튼 라벨도 `Appearance`로 번역, 닫기 → 언어 버튼 복귀.
+* **게이트**: tsc clean, biome 257, vitest **1,188**(104 files), coverage st 94.75/br 88.13/fn 94.06/ln 96.70, build, Playwright **106**. push는 `gates` 우회(owner bypass, 이번에도 기록).
+* **남은 것**: `theme-color` 메타는 여전히 명시 테마/네오 기본값을 따르지 않음, `APPEARANCE_*` 5키×12로케일 원어민 검수(버튼 라벨은 기존 키 재사용), D091 초안(네오 기본값 + 한 줄 헤더 + 분리 아이콘 버튼) owner 붙여넣기.
 
 ### 12.2 검증 명령의 함정 — `gcloud compute ssh`가 따옴표를 지운다
 
