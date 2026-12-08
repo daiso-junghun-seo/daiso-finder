@@ -274,7 +274,7 @@ sudo journalctl -u caddy -n 50 --no-pager
 | URL | <https://136-118-220-98.sslip.io> |
 | VM | `daiso-finder-proxy` · `us-west1-b` · `e2-micro` · 30 GB `pd-standard` |
 | 고정 IP | `136.118.220.98` (`daiso-proxy-ip`) |
-| 배포 커밋 | `d5a5c31` (부트스트랩) → **최근 갱신 `eb1a445` (2026-12-08)** |
+| 배포 커밋 | `d5a5c31` (부트스트랩) → **최근 갱신 `4b05368` (2026-12-08)** |
 | 부트스트랩 소요 | 약 10분 (`npm ci` 2분 + `tsc -b`/`vite build` 5~6분) |
 | 공개 `/health` | 200, TLS 포함 0.21 s |
 | `POST /api/stores` `{"query":"강남"}` | 200, 10개 매장, **0.149 s** |
@@ -477,6 +477,10 @@ precache **47 entries / 1,150.82 KiB**). `/health` 200 · `systemctl` `active` �
 **2026-12-08 `eb1a445`**: owner "권고로 진행" — 앞선 보고의 권고대로 **`viewport-fit=cover` + 안전영역**을 도입했다. `index.html` 뷰포트에 `viewport-fit=cover`, 그리고 `env()`는 네 곳에만 더했다: ① `.store-context-line` 위 패딩 `+ env(safe-area-inset-top)` ② `main` 좌우 거터 `+ env(safe-area-inset-left/right)` ③ 독의 `bottom`·`margin-bottom` `+ env(safe-area-inset-bottom)`(내부 패딩에서 빼서 예약 높이는 동일) ④ `.store-selection-sheet`·`.cart-sheet` 아래 패딩. `env()`가 0인 기존 화면은 수치 변화 없음. 엔트리 `assets/index-D0Y1AQRe.js` **199,178 B / gzip 61.79 kB**, CSS `index-BbcdyPdM.css` **23,335 B**, precache **47 / 1,163.66 KiB**, `/health` 200 · `== deployed eb1a4455db2c772c8a34b767d907584219ec899c`.
 * **라이브 실측(CDP `Emulation.setSafeAreaInsetsOverride`, 명동역점, 품절+재입고)**: 인셋 없음 → 헤더 66px·칩 `y=11`·독 `x=20 w=350 bottom=828`, `docH 844/844`. 세로 인셋(top 47 / bottom 34) → 헤더 **113px**·칩 `y=58`·독 `bottom=794`(홈 인디케이터 경계 810보다 16px 위), `docH 844/844`. 가로 인셋(left/right 47) → `main` 거터가 늘어 헤더 `x=63`·독 `x=67`, 가로 스크롤 0. 375×667·320×568은 인셋 0에서 이전과 동일(375 무스크롤, 320 기존 수용 스크롤).
 * **게이트**: tsc clean, biome 260, vitest **1,188**(104 files), coverage st 94.75/br 88.13/fn 94.06/ln 96.70, build, Playwright **107**(뷰포트 메타·안전영역 CSS 계약 포함). push는 `gates` 우회(owner bypass, 이번에도 기록).
+
+**2026-12-08 `4b05368`**: owner "장바구니 영역 레이아웃을 다시 고려해야 한다" → **장바구니 시트를 단일 스크롤로** 바꿨다(owner 결정 A안: 단일 스크롤 + 헤더 고정). 원인은 **중첩 스크롤**이었다 — `.cart-sheet > section`과 `.cart-sheet__list`가 모두 `overflow-y: auto`이고 목록이 `flex: 1 1 auto; min-height: 0`이라, 고정 블록(헤더 47 · 캡션 39+39 · 합계 27 · `CartMatchPanel` · 공유/가져오기 99)이 남긴 자리까지만 목록이 눌렸다. 이제 `.cart-sheet__body`가 유일한 스크롤 영역이고(목록 `flex: none` = 제 높이), 헤더·grabber·상태줄은 고정, 상태줄은 스크롤 밖 하단이다. 엔트리 `assets/index-CGxIpD7q.js` **199,178 B / gzip 61.79 kB**, CSS `index-B4WfB1BW.css` **23,593 B**, precache **47 / 1,163.99 KiB**, `/health` ok · `== deployed 4b053689733fa757024f91e274cc57fe3bb61822`.
+* **라이브 실측(4개 상품, 네오/시스템)**: 목록 내부 스크롤 0 (`scrollHeight == clientHeight`) — 390×844 428/428 · 375×667 428/428 · 320×568 463/463(네오)·453/453(시스템). 본문 스크롤 758>605 · 758>454 · 832>370. 본문을 끝까지 스크롤해도 헤더 y 이동 0, 시트 하단 844/667/568(뷰포트 안). 수정 전 같은 조건의 목록 가시 높이는 280 / 131 / **9px**였고 `section scrollHeight == clientHeight`로 시트 전체 스크롤이 없었다.
+* **게이트**: tsc clean, biome 257, vitest **1,190**(104 files), coverage st 94.75/br 88.13/fn 94.06/ln 96.70, build, Playwright **110**(장바구니 시트 지오메트리 3개 뷰포트 신규 — 목록 자연 높이·단일 스크롤·헤더 고정·시트 하단). push는 `gates` 우회(owner bypass, 이번에도 기록).
 
 ### 12.2 검증 명령의 함정 — `gcloud compute ssh`가 따옴표를 지운다
 
