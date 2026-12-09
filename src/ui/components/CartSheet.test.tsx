@@ -89,6 +89,23 @@ test('the sheet states its purpose (a planner, not a checkout) and offers the ex
   expect(screen.getByRole('button', { name: '주변 매장 재고 확인' })).toBeInTheDocument();
 });
 
+// Owner decision 2026-12-08: the two explanatory captions sat ABOVE the list, and on a 320×568
+// phone they pushed the first row 94px down inside a 370px body. The rows now come first and the
+// captions are footnotes at the end of the sheet body — same strings, new position.
+test('the rows come before the explanatory captions', () => {
+  const h = handlers();
+  const { container } = render(<CartSheet cart={cart} otherStoreCount={0} locale="ko" {...h} />);
+  const list = container.querySelector('.cart-sheet__list');
+  if (!list) throw new Error('there is no list to order');
+  for (const caption of [
+    '장바구니는 결제가 아니라, 이 매장에서 살 품목을 적어 두는 목록이에요.',
+    '담을 당시 정보예요. 오늘 재고는 다시 확인해 주세요.',
+  ]) {
+    const node = screen.getByText(caption);
+    expect(list.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  }
+});
+
 test('an empty list renders no stock-match step', () => {
   const h = handlers();
   render(<CartSheet cart={null} otherStoreCount={0} locale="ko" {...h} />);

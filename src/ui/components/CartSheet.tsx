@@ -125,10 +125,11 @@ export function CartSheet({
         {/* The header above stays put; this body is the sheet's only scroll area (owner
             decision 2026-12-08). The item rows keep their natural height instead of being
             squeezed by a second inner scroller — at 320×568 the old nesting left the list
-            9px tall, so the products were unreachable. */}
+            9px tall, so the products were unreachable. The two captions moved to the foot of
+            the body (owner decision, same day): on a short phone they cost 78–90px above the
+            list, and the rows are what the shopper opened the sheet for. The words are
+            unchanged — only the position. */}
         <div className="cart-sheet__body">
-          <p className="text-caption">{S.CART_PURPOSE}</p>
-          <p className="text-caption">{S.CART_SNAPSHOT_NOTE}</p>
           {!cart || cart.items.length === 0 ? (
             <>
               <p className="text-body">{S.CART_EMPTY_NOTE}</p>
@@ -240,6 +241,10 @@ export function CartSheet({
           {otherStoreCount > 0 && (
             <p className="text-caption">{S.cartOtherStoresLabel(otherStoreCount)}</p>
           )}
+          {/* Footnotes, at the foot (owner decision 2026-12-08): what this list is, and that
+              the price/location are our observation. Same strings as before, new position. */}
+          <p className="text-caption">{S.CART_PURPOSE}</p>
+          <p className="text-caption">{S.CART_SNAPSHOT_NOTE}</p>
         </div>
         {/* Status line outside the scroller: an import/share result must be readable the moment
             it appears, even when the body is scrolled to the top of a long list. */}

@@ -567,9 +567,13 @@ test.describe('cart sheet on a small phone', () => {
         const rows = [...list.querySelectorAll('.cart-sheet__row')] as HTMLElement[];
         const lastRow = rows[rows.length - 1];
         if (!lastRow) throw new Error('cart sheet has no rows');
+        const listTop = list.getBoundingClientRect().top;
+        const bodyTop = body.getBoundingClientRect().top;
         const headerBefore = header.getBoundingClientRect().top;
         body.scrollTop = body.scrollHeight;
         return {
+          listTop,
+          bodyTop,
           listScrollH: list.scrollHeight,
           listClientH: list.clientHeight,
           listH: list.getBoundingClientRect().height,
@@ -587,6 +591,9 @@ test.describe('cart sheet on a small phone', () => {
       });
 
       const geometry = JSON.stringify(measured);
+      // The rows are the first thing in the sheet body (owner decision 2026-12-08: the two
+      // explanatory captions moved from above the list to its foot, worth 94px at 320×568).
+      expect(measured.listTop - measured.bodyTop, geometry).toBeLessThanOrEqual(1);
       // One scroller: the rows fit inside the list (no inner scrolling, no clipping).
       expect(measured.listScrollH, geometry).toBeLessThanOrEqual(measured.listClientH + 1);
       expect(measured.lastRowBottom, geometry).toBeLessThanOrEqual(measured.listBottom + 0.5);
