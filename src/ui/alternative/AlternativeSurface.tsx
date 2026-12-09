@@ -311,6 +311,12 @@ export function AlternativeSurface({
 
   const reason = altReasonLabel(entry.reason, S);
 
+  // "다른 이름으로 다시 검색" must start a different search. A broad typed keyword is handed back
+  // so it can be edited; the exact product name is cleared instead, because candidate/scan entries
+  // carry the name as `keyword` and prefilling it re-runs the query that just came back empty
+  // (measured live 2026-12-09: the input returned with the same dead name and looped).
+  const researchTerm = entry.keyword.trim() === entry.productName.trim() ? '' : entry.keyword;
+
   const relative = (at: number) =>
     locale === 'en' ? formatRelativeTimeEn(at, nowMs) : formatRelativeTimeKo(at, nowMs);
 
@@ -526,7 +532,7 @@ export function AlternativeSurface({
           <button
             type="button"
             className="text-label alt-ladder-link"
-            onClick={() => onResearch(entry.keyword)}
+            onClick={() => onResearch(researchTerm)}
           >
             {S.ALT_EMPTY_RESEARCH}
           </button>

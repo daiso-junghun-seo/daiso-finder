@@ -83,7 +83,7 @@ test('the Flow 2 sold-out exit opens Flow 3, and back restores the sold-out stat
   await expect(soldOutCta).toBeFocused();
 });
 
-test('an empty Group A degrades to Empty without the mall ladder and hands the term back', async ({
+test('an empty Group A degrades to Empty without the mall ladder and clears the field', async ({
   page,
 }) => {
   await openFromFlow1(page, 'aEmpty');
@@ -94,17 +94,53 @@ test('an empty Group A degrades to Empty without the mall ladder and hands the t
 
   await page.getByRole('button', { name: RESEARCH }).click();
   const input = page.getByLabel('상품 검색');
-  await expect(input).toHaveValue('리빙 밀폐용기 1.2L');
+  // "A different name" must not prefill the dead one: the scenario entry carries the product
+  // name as its keyword, so the handoff clears the field for a new search.
+  await expect(input).toHaveValue('');
   await expect(input).toBeFocused();
 });
 
-test('both groups empty offers the mall ladder and the literal re-search', async ({ page }) => {
+test('both groups empty offers the mall ladder and the re-search handoff', async ({ page }) => {
   await openFromFlow1(page, 'bothEmpty');
   await expect(
     page.locator('p.text-heading', { hasText: '이 매장과 근처 매장 모두에서' }),
   ).toBeVisible();
   await expect(page.getByRole('link', { name: '다이소몰에서 주문할 수 있어요.' })).toBeVisible();
   await expect(page.getByRole('button', { name: RESEARCH })).toBeVisible();
+});
+
+// Owner-approved layout fix (2026-12-09): Flow 3 leads with its groups, so the body starts at the
+// card's top instead of sitting in Flow 1's visual centre, and the card keeps the dock's 16px
+// bottom gutter so the display's rounded corners cannot clip it.
+test('Flow 3 starts at the card top and keeps the app bottom gutter', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openFromFlow1(page, 'aEmpty');
+  // The card enters with a 220ms translateY(8px) rise; glass.css already leaves an identity
+  // matrix on the surface, so "settled" is that identity transform, not `none`.
+  await expect(page.locator('.alternative-surface')).toHaveCSS(
+    'transform',
+    'matrix(1, 0, 0, 1, 0, 0)',
+  );
+  const measured = await page.evaluate(() => {
+    const card = document.querySelector('.alternative-surface') as HTMLElement | null;
+    const body = card?.querySelector('.alternative-body') as HTMLElement | null;
+    if (!card || !body) throw new Error('Flow 3 surface is not mounted');
+    const cardRect = card.getBoundingClientRect();
+    const bodyRect = body.getBoundingClientRect();
+    const style = getComputedStyle(card);
+    return {
+      gapTop: bodyRect.top - cardRect.top,
+      insetTop: Number.parseFloat(style.paddingTop) + Number.parseFloat(style.borderTopWidth),
+      cardBottom: cardRect.bottom,
+      vh: window.innerHeight,
+    };
+  });
+  // Top-aligned: the body begins at the card's padding (plus the theme's 2px outline), not 268px
+  // below it, and never floats in the vertical centre.
+  expect(measured.gapTop).toBeLessThanOrEqual(measured.insetTop + 1);
+  expect(measured.gapTop).toBeLessThan(60);
+  // 16px + safe area (0 in the test browser) between the card and the viewport edge.
+  expect(measured.cardBottom).toBeLessThanOrEqual(measured.vh - 16 + 0.5);
 });
 
 test('a failed Group A is Error with its retry, never a fabricated Empty', async ({ page }) => {

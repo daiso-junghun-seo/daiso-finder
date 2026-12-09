@@ -65,6 +65,22 @@
   border: 2px solid var(--color-neutral-border);
 }
 
+/* Flow 3's subordinate actions are text links, not objects: the base grammar zeroes their border
+   and shadow, and the two blanket rules above would otherwise dress them as competing CTAs
+   (2px outline + 3px offset shadow). The underline is the control. */
+:root[data-theme="neobrutalism"] .answer-card .alt-slot-retry,
+:root[data-theme="neobrutalism"] .answer-card .alt-ladder-link,
+:root[data-theme="neobrutalism"] .answer-card .alt-stamp-retry {
+  border: 0;
+  box-shadow: none;
+}
+
+:root[data-theme="neobrutalism"] .answer-card .alt-slot-retry:active,
+:root[data-theme="neobrutalism"] .answer-card .alt-ladder-link:active,
+:root[data-theme="neobrutalism"] .answer-card .alt-stamp-retry:active {
+  transform: none;
+}
+
 /* Pressing pushes the control into the shadow instead of fading it — the one motion the style
    admits. It is an instant state change, not an animation, so it survives reduced-motion. */
 :root[data-theme="neobrutalism"] .answer-card button:active {

@@ -621,9 +621,17 @@ export function AvailabilitySurface() {
     );
   }
 
+  // The dock owns the app's bottom gutter (16px + safe area). Flow 2, Flow 3 and the category
+  // recovery hide it, so the content region has to carry that gutter instead of letting the card
+  // run into the display's rounded corners (measured 2026-12-09: Flow 1 card bottom 754, Flow 3 844).
+  const dockHidden = Boolean(navigation || alternative || categoryOpen);
+
   return (
     <main>
-      <div className="surface-content" inert={backgroundInert}>
+      <div
+        className={dockHidden ? 'surface-content surface-content--no-dock' : 'surface-content'}
+        inert={backgroundInert}
+      >
         <StoreContextBar
           store={store}
           locale={locale}

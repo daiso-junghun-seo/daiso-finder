@@ -214,10 +214,11 @@ test('Group A empty with Group B withheld is a degraded Empty: no mall ladder, r
   expect(screen.queryByText(/확인한 정보예요/)).not.toBeInTheDocument();
 
   await userEvent.setup().click(screen.getByRole('button', { name: ALT_EMPTY_RESEARCH }));
-  expect(onResearch).toHaveBeenCalledWith(PRODUCT);
+  // The handoff clears the field: prefilling the product name would repeat the same empty query.
+  expect(onResearch).toHaveBeenCalledWith('');
 });
 
-test('both groups empty is the full Empty: mall ladder plus the literal re-search handoff', async () => {
+test('both groups empty is the full Empty: mall ladder plus the re-search handoff', async () => {
   const { onResearch } = renderSurface(
     { entry: entry({ issued: { similar: true, nearby: true } }) },
     repoReturning(
@@ -231,7 +232,18 @@ test('both groups empty is the full Empty: mall ladder plus the literal re-searc
   expect(mall).toHaveAttribute('target', '_blank');
 
   await userEvent.setup().click(screen.getByRole('button', { name: ALT_EMPTY_RESEARCH }));
-  expect(onResearch).toHaveBeenCalledWith(PRODUCT);
+  expect(onResearch).toHaveBeenCalledWith('');
+});
+
+test('a broad typed keyword is handed back for editing, not cleared', async () => {
+  const { onResearch } = renderSurface(
+    { entry: entry({ keyword: '밀폐용기' }) },
+    repoReturning(async () => []),
+  );
+  await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(ALT_SIMILAR_EMPTY));
+
+  await userEvent.setup().click(screen.getByRole('button', { name: ALT_EMPTY_RESEARCH }));
+  expect(onResearch).toHaveBeenCalledWith('밀폐용기');
 });
 
 test('a failed Group A is the Error state, and its retry starts a fresh query', async () => {

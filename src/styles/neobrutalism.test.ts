@@ -57,6 +57,17 @@ test('the offset shadow is scoped to the card, not to rows and dock controls', (
   }
 });
 
+test('Flow 3’s text actions stay links, not outlined buttons', () => {
+  // The blanket `button` outline and the card's offset shadow would dress the ladder/retry links as
+  // competing CTAs. The base grammar zeroes both; the theme must out-specify itself back to zero.
+  const rule = css.slice(css.indexOf(`${PREFIX} .answer-card .alt-slot-retry,`));
+  const block = rule.slice(0, rule.indexOf('}'));
+  expect(block).toMatch(/border:\s*0/);
+  expect(block).toMatch(/box-shadow:\s*none/);
+  const active = css.slice(css.indexOf(`${PREFIX} .answer-card .alt-slot-retry:active,`));
+  expect(active.slice(0, active.indexOf('}'))).toMatch(/transform:\s*none/);
+});
+
 test('the theme pays its border cost out of the photo in every height band', () => {
   // Measured on the deployed build 2026-12-06: the outlines add 21px to the answer screen and the
   // page scrolled at 390×844 where the default theme landed on 844 exactly. The fix must exist in

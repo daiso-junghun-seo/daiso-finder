@@ -616,6 +616,15 @@ main {
   gap: var(--space-md);
 }
 
+/* Flow 2, Flow 3 and the category recovery hide the dock, and the dock is what reserves the
+   app's bottom gutter (16px + safe area) in every other state. Without it the answer card ran to
+   the viewport edge and the display's rounded corners clipped its bottom (measured 2026-12-09:
+   Flow 1 card bottom 754 / 844 viewport, Flow 3 bottom 844). The cards keep flex:1; this padding
+   shrinks the card's region by the same gap the dock would have left. */
+.surface-content--no-dock {
+  padding-block-end: calc(var(--space-lg) + env(safe-area-inset-bottom));
+}
+
 main h1 {
   font-size: 1.75rem;
   font-weight: 700;
@@ -1032,6 +1041,15 @@ main h1 {
   display: flex;
   flex-direction: column;
   width: 100%;
+}
+
+/* Flow 3 leads with its groups (Interface/alternative-discovery.md §2: "the leading group —
+   heading plus rows — dominates"), so its body starts at the card's top. Without this the shared
+   `.answer-card > div { margin-block: auto }` (Flow 1's visual centring) also centred Flow 3's
+   short states: the empty state's 185px body sat 268px below the card top in a 766px card.
+   Flow 2 keeps the auto margins — its whitespace around the location line is the design (§4). */
+.answer-card.alternative-surface > .alternative-body {
+  margin-block: 0;
 }
 
 /* Programmatic focus target on entry: reads the context, draws no ring (never keyboard focus). */

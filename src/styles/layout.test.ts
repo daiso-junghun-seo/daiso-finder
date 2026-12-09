@@ -509,6 +509,24 @@ test('the answer card centres with auto margins, never justify-content (overflow
   expect(inner).not.toMatch(/height:\s*100%/);
 });
 
+// Owner-approved fix (2026-12-09): Flow 3 leads with its groups, so its body must not inherit
+// Flow 1's visual centring. Flow 2 keeps it — its whitespace around the location line is the design.
+test('Flow 3 starts at the card top while Flow 1 and Flow 2 keep the centring', () => {
+  const alternative = ruleFor('.answer-card.alternative-surface > .alternative-body');
+  expect(alternative).toMatch(/margin-block:\s*0/);
+  // The shared rule still centres Flow 1 and Flow 2 — this fix narrows it, never removes it.
+  expect(ruleFor('.answer-card > div')).toMatch(/margin-block:\s*auto/);
+});
+
+// Flow 2/3/category hide the dock, and the dock is what carries the app's bottom gutter. Without
+// this the card ran to the viewport edge (measured 2026-12-09: bottom 844 at 390×844).
+test('hiding the dock moves its bottom gutter onto the content region', () => {
+  const hidden = ruleFor('.surface-content--no-dock');
+  expect(hidden).toMatch(
+    /padding-block-end:\s*calc\(var\(--space-lg\) \+ env\(safe-area-inset-bottom\)\)/,
+  );
+});
+
 test('sheets stay inside the 480px app frame on desktop', () => {
   for (const sheet of ['.store-selection-sheet', '.cart-sheet']) {
     const rule = ruleFor(sheet);
