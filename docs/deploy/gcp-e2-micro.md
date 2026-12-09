@@ -274,7 +274,7 @@ sudo journalctl -u caddy -n 50 --no-pager
 | URL | <https://136-118-220-98.sslip.io> |
 | VM | `daiso-finder-proxy` · `us-west1-b` · `e2-micro` · 30 GB `pd-standard` |
 | 고정 IP | `136.118.220.98` (`daiso-proxy-ip`) |
-| 배포 커밋 | `d5a5c31` (부트스트랩) → **최근 갱신 `4d0d721` (2026-12-09)** |
+| 배포 커밋 | `d5a5c31` (부트스트랩) → **최근 갱신 `d2daea9` (2026-12-09)** |
 | 부트스트랩 소요 | 약 10분 (`npm ci` 2분 + `tsc -b`/`vite build` 5~6분) |
 | 공개 `/health` | 200, TLS 포함 0.21 s |
 | `POST /api/stores` `{"query":"강남"}` | 200, 10개 매장, **0.149 s** |
@@ -485,6 +485,12 @@ precache **47 entries / 1,150.82 KiB**). `/health` 200 · `systemctl` `active` �
 **2026-12-09 `4d0d721`**: owner "권고로 진행" → 장바구니 시트의 캡션 2줄(용도·스냅샷 주의)을 **목록 아래(본문 끝)** 로 옮겼다. 단일 스크롤 이후에도 320×568에서 두 캡션이 첫 행을 94px 밀어냈고, owner가 A+안(캡션을 목록 뒤로)을 승인했다 — **문구·i18n 키는 그대로, 위치만** 변경. 엔트리 `assets/index-ClSoQCXb.js` **199,178 B / gzip 61.79 kB**, CSS `index-B4WfB1BW.css` **23,593 B**, precache **47 / 1,163.99 KiB**, `/health` ok · `== deployed 4d0d72172ac08b7f0b4673e87787a580504eecb2`.
 * **라이브 실측(4개 상품, 네오/시스템)**: 목록 상단 == 본문 상단 — 390×844 `y=220`(4행 모두 보임) · 375×667 `y=194`(4행) · 320×568 `y=179`(3행). 본문 마지막 자식이 스냅샷 캡션이고, 본문 끝까지 스크롤해도 헤더 y 이동 0. 목록 내부 스크롤 0(428/428 · 428/428 · 463/463 네오·453/453 시스템).
 * **게이트**: tsc clean, biome 257, vitest **1,191**(104 files), coverage st 94.75/br 88.13/fn 94.06/ln 96.70, build, Playwright **110**(시트 지오메트리 테스트에 "목록이 본문 첫 자식" 계약 추가). push는 `gates` 우회(owner bypass, 이번에도 기록).
+
+**2026-12-09 `d2daea9`**: owner "대안 보기가 여전히 이상하다" → Flow 3 표면 4건을 고쳤다. (1) **본문 상단 정렬** — `.alternative-surface > .alternative-body`만 `margin-block: 0`(Flow 1·2의 중앙 정렬 유지, Flow 2의 여백은 정본 §4 설계). (2) **하단 거터** — 독이 숨는 Flow 2·3·카테고리에서 `.surface-content--no-dock`이 `16px + safe`를 담당. (3) **빈 상태 루프 제거** — "다른 이름으로 다시 검색"이 상품명과 같은 키워드면 입력창을 비우고 포커스(넓은 typed 키워드만 보존). (4) **네오 텍스트 링크** — `.alt-slot-retry`·`.alt-ladder-link`·`.alt-stamp-retry`의 2px 보더/3px 그림자를 0으로(기본 테마가 네오라 링크가 버튼처럼 보였다). **카피·6상태·3행 상한·`NEARBY_LIVE=false`·literal 재검색 불변.** 엔트리 `assets/index-BQadJzxv.js` **199,226 B / gzip 61.82 kB**, CSS `index-B_q4inx6.css` **24,180 B / gzip 5.18 kB**, precache **47 / 1,164.66 KiB**, `/health` ok · `== deployed d2daea9e3b36ae93ac956ee6db66b28e64acdb24`.
+* **라이브 실측(강남역점, `밀폐용기` → `세로형 밀폐용기 2.8 L` 품절, 네오 기본)**: 카드 `y=78` — **390×844 bottom 828**(수정 전 844), **320×568 bottom 552**(수정 전 568)로 16px 거터. 본문 상단 = 카드 상단 + 23px(390)/15px(320), 빈 상태 본문 182px가 더 이상 중앙에 뜨지 않는다(수정 전 390에서 `+268px`). 링크는 `border 0px / box-shadow none / underline / 44px`. 빈 상태 재검색 탭 → 입력창 **`value ""`, focused true**(수정 전 동일 상품명 프리필).
+* **목록 상태(390/320, 후보 2번 = 2행)**: 카드 bottom 828/552 유지, 본문 `y=101`/`93`, 행 2개 모두 카드 안, 본문 내부 스크롤 0(382/382 · 409/409), `docH 844/568`.
+* **게이트**: tsc clean, biome 257, vitest **1,195**(104 files), coverage st 94.75/br 88.16/fn 94.06/ln 96.71, build, Playwright **111**(Flow 3 지오메트리 1건 추가: 상단 정렬 + 하단 16px 거터). push는 `gates` 우회(owner bypass, 이번에도 기록).
+* **Bible**: 품절 카드 본문의 "근처 매장 재고" 약속은 Group B 미발행과 충돌 → [`../notes/bible-drow-drafts.md`](../notes/bible-drow-drafts.md) §9 **D092 초안**(owner 결정 대기). 앱은 Bible 문자열을 그대로 둔다.
 
 ### 12.2 검증 명령의 함정 — `gcloud compute ssh`가 따옴표를 지운다
 

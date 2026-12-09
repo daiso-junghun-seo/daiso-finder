@@ -34,6 +34,19 @@
 - **남은 것**: 명시 테마가 브라우저 크롬 색(`theme-color` 메타)까지 바꾸지는 않는다(주소창은 OS 설정, 미구현). `APPEARANCE_*` 5키는 12로케일 초안이라 원어민 검수 대상이다(아이콘 버튼 라벨은 기존 `APPEARANCE_LABEL`·`LOCALE_GROUP_LABEL`·`INSTALL_BUTTON` 재사용 — 새 키 없음, `SETTINGS_LABEL`은 삭제). Bible 반영은 D091 초안 owner 붙여넣기 대기.
 - **이전 기록**: 테두리 비용은 공짜가 아니어서 2026-12-06 opt-in 시점에 사진 예산에서 24px을 회수했고(390×844 `docH 865→844`), 375×667의 품절+재입고 카드는 테마 이전에도 넘쳤다(기본 `ko 685 / 667`). 측정값은 [`deploy/gcp-e2-micro.md`](deploy/gcp-e2-micro.md) §12.1에 남아 있다.
 
+### Flow 3(대안 보기) 표면 정리 (2026-12-09)
+
+- **제보**: "대안 보기가 여전히 이상하다." 라이브(390×844, 강남역점, `세로형 밀폐용기 2.8 L` — 품절)에서 네 가지를 측정했다.
+  1. **카드가 뷰포트 끝에 붙음** — Flow 1 품절 카드는 독 위 `bottom 754`인데 Flow 3 카드는 `844`(라운드 코너가 화면 밖). 독이 하단 `16px + safe` 거터를 담당하는데 Flow 2·3은 독을 숨긴다.
+  2. **내용이 카드 중앙에 뜸** — 빈 상태 본문 185px가 766px 카드의 `+268px` 아래에서 시작. Flow 1의 `.answer-card > div { margin-block: auto }`가 Flow 3 본문에도 걸린 탓. Bible §2("leading group dominates")·§4 Empty 목업은 헤더 바로 아래 시작이다.
+  3. **탈출구 루프** — "다른 이름으로 다시 검색"이 입력창에 **동일 상품명**을 프리필해 같은 품절 카드로 돌아왔다(candidate 진입은 `keyword = productName`).
+  4. **네오(기본 테마)에서 텍스트 링크가 버튼처럼 보임** — `:root[data-theme="neobrutalism"] button`의 2px 보더가 `.alt-ladder-link`의 `border-color: transparent`를 덮고, 카드 버튼 그림자 3px가 붙었다.
+- **owner 승인(2026-12-09)**: 1·2·3·4는 앱에서 수정, **품절 카드 본문의 "근처 매장 재고" 약속 vs Group B 미발행**은 Bible 결정으로 에스컬레이션([`notes/bible-drow-drafts.md`](notes/bible-drow-drafts.md) §9 `D092` 초안).
+- **구현**: `.alternative-surface > .alternative-body`만 `margin-block: 0`(Flow 1·2의 중앙 정렬 유지 — Flow 2의 여백은 정본 §4 설계다). 독이 숨는 상태에서 `.surface-content--no-dock`이 `padding-block-end: calc(var(--space-lg) + env(safe-area-inset-bottom))`를 담당. 빈 상태 재검색은 **상품명과 같은 키워드면 빈 문자열**을 넘겨 입력창을 비우고, 넓은 typed 키워드만 보존. 네오에서 `.alt-slot-retry`·`.alt-ladder-link`·`.alt-stamp-retry`는 `border: 0; box-shadow: none; :active { transform: none }`. **카피·6상태·3행 상한·`NEARBY_LIVE=false`·literal 재검색 불변.**
+- **검증**: tsc clean, biome 257, vitest **1,195**(104 files; Flow 3 계약 2건 추가·CSS 계약 3건 추가), coverage st 94.75/br 88.16/fn 94.06/ln 96.71, build, Playwright **111**(Flow 3 지오메트리 1건 추가 — 상단 정렬 + 하단 16px 거터).
+- **배포·라이브 실측(`d2daea9`)**: 카드 `y=78` — **390×844 bottom 828**(수정 전 844), **320×568 bottom 552**(수정 전 568). 빈 상태 본문이 카드 상단 +23px/+15px에서 시작(수정 전 390에서 +268px), 링크 `border 0 / shadow none / underline / 44px`, 재검색 탭 → 입력창 `value ""`·focused. 목록(2행)도 카드 bottom 828/552, 본문 내부 스크롤 0, 행 전부 보임. 엔트리 `index-BQadJzxv.js` 199,226 B / gzip 61.82 kB, CSS `index-B_q4inx6.css` 24,180 B, precache 47 / 1,164.66 KiB. 정본 = [`deploy/gcp-e2-micro.md`](deploy/gcp-e2-micro.md) §12.1.
+- **남은 것**: `D092` owner 결정(Group B 발행 / 카피 축약 / 미확인 슬롯 표시). 그때까지 앱은 Bible 문자열을 그대로 둔다. 빈 상태는 여전히 풀하이트 카드라 아래가 비어 보이는 것은 **의도된 표면 형태**이며, C가 정해지면 상태 자체가 목적을 갖는다.
+
 ### 테스트 하네스 — 스캐너 다이얼로그 플레이크의 원인 (2026-12-04)
 
 - **증상**: `npm run test:coverage` 전체 실행에서 `AvailabilitySurface.test.tsx > a store switch re-runs a retained scan by its decoded value`가 약 50% 실패. 단독·`src/ui` 실행에서는 항상 통과.
