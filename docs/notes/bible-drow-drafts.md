@@ -8,8 +8,9 @@
 > (D086~D089는 그대로, D090은 성공 카드 보조 `대안 보기`). **2026-12-06 추가: D091 초안**
 > (네오 브루털리즘 테마의 지위 — 1차 opt-in 배포 후 owner가 **사용자 선택·저장**을 승인해 본문을
 > 그 결정으로 고쳤고, **2026-12-07 owner가 네오를 기본값 + 상단 한 줄 설정 시트로 확정**해 다시
-> 고쳤다. 정본 붙여넣기는 owner 대기). **2026-12-09 추가: D092 초안** (품절 카드가 약속한
-> "근처 매장 재고"가 `NEARBY_LIVE=false`로 발행되지 않는 문제 — 카피/발행범위 결정).
+> 고쳤다. 정본 붙여넣기는 owner 대기). **2026-12-09 추가: D092** (품절 카드가 약속한
+> "근처 매장 재고"가 `NEARBY_LIVE=false`로 발행되지 않는 문제 — owner가 **C(미발행 그룹을 이름
+> 붙이고, 답이 없으면 다이소몰 행)** 로 결정. 앱 구현 완료, 정본 붙여넣기 대기).
 
 ## 0. 무엇을 붙여넣고, 무엇을 붙여넣지 않는가
 
@@ -21,7 +22,7 @@
 | D089 | Flow 3 유사도 = 리터럴 재검색 유지, 관계 모듈 미채택 (B57-19) | 승인됨(owner 2026-12-03) | **수정 없음** — 기록만(§4/§9가 이미 그 문장) |
 | D090 | 재고 있음 성공 카드의 보조 `대안 보기` (B57-22) | 승인됨(owner 2026-12-04) | Experience/Interface/Engineering `alternative-discovery.md`, Interface `availability-check.md` |
 | D091 | 네오 브루털리즘 테마의 지위 (B57-26) | **초안 — owner 붙여넣기 대기(네오 기본값·한 줄 헤더·분리 아이콘 버튼 반영)** | 승인 시 Experience/Interface `availability-check.md` §5(각 1줄) |
-| D092 | 품절 카드의 "근처 매장 재고" 약속 vs Group B 미발행 (B50-2 연장) | **초안 — owner 결정 대기(발행범위/카피/표시 중 택1)** | Experience/Interface `availability-check.md` §4, Interface `alternative-discovery.md` §4 |
+| D092 | 품절 카드의 "근처 매장 재고" 약속 vs Group B 미발행 (B50-2 연장) | 승인됨(owner 2026-12-09, **C**: 미발행 그룹 이름 + 빈 답에서 다이소몰 행) | Experience/Interface `availability-check.md` §4, Interface `alternative-discovery.md` §4 |
 
 **붙여넣지 않는 것**: **§9 "no recommendation service" 예외 D-행.** B57-16 시점에는 O1(관계 모듈)을
 켤 계획이라 예외가 필요했지만, owner가 A(미채택)를 택해 **예외 자체가 필요 없어졌다**. §4·§9는 지금
@@ -128,7 +129,7 @@ owner 요청("테마추가 네오 브루털리즘")으로 앱이 **opt-in 테마
 localStorage에 저장, '시스템 설정 따름'은 명시 저장값"으로), `Experience/availability-check.md`
 §5(글래스 서술에 "네오 브루털리즘 테마에서는 대체됨" 1줄). 6상태·카피·플로우 문서는 **수정 없음**.
 
-## 9. D092 초안 — 품절 카드가 약속한 "근처 매장 재고"와 Group B 미발행 (2026-12-09)
+## 9. D092 — 품절 카드가 약속한 "근처 매장 재고"와 Group B 미발행 (owner 결정 C, 2026-12-09)
 
 **제보**: owner가 "대안 보기가 여전히 이상하다"고 재지적. 라이브(390×844, 강남역점,
 `세로형 밀폐용기 2.8 L`)에서 확인한 사실:
@@ -140,30 +141,30 @@ localStorage에 저장, '시스템 설정 따름'은 명시 저장값"으로), `
   **"다이소몰에서 주문할 수 있어요." 행이 나오지 않는다**(Partial(a)로 렌더됨).
 - 즉 사용자는 **약속을 보고 눌렀는데, 약속의 절반(근처 매장)은 애초에 발행되지 않는다.**
 
-**앱에서 이미 고친 것(D-행 아님, 이 초안과 무관)**: Flow 3 본문 상단 정렬 + 하단 16px 거터,
-빈 상태 "다른 이름으로 다시 검색"이 죽은 상품명 대신 입력창을 비우도록, 네오 테마에서 텍스트
-링크가 버튼처럼 보이던 보더/그림자 제거. **카피와 발행범위는 그대로**다.
+**owner 결정(2026-12-09)**: "권고대로" → **C. 미발행을 숨기지 않는다.** 품절 카드 카피는 그대로
+두고(약속 유지), Flow 3이 묻지 않은 그룹을 **명시적으로 이름 붙이며**, 답이 하나도 없을 때
+**다이소몰 행을 노출**한다. 6상태·3행 상한·`NEARBY_LIVE=false`·데이터 계약은 불변 — 슬롯 문구와
+사다리 조건만 바뀐다.
 
-**owner가 고를 세 가지**:
-- **A. Group B를 켠다**: B50-2의 데이터 질문(`hldyDt` 단일 샘플, A7 판매종료 scope, nearby
-  임계값)이 닫히면 발행하고 **카피는 그대로** 둔다. 가장 정본에 가깝지만 선행조건이 남는다.
-- **B. 카피를 좁힌다**: 품절 본문을 판매종료 본문처럼 **"비슷한 상품을 보여드릴게요."** 로
-  바꾼다(근처 매장 약속 삭제). 가장 빠르고 약속-결과가 일치하지만, "근처 매장"은 Flow 3의
-  정본 절반이라 Bible §2/Experience와 충돌하므로 **D-행으로 정본을 좁혀야** 한다.
-- **C. 미발행을 숨기지 않는다**: Group B를 "아직 확인하지 않았어요" 같은 **명시적 미확인
-  슬롯**으로 그리고, 둘 다 답이 없을 때 **다이소몰 행을 노출**한다. 약속을 유지하면서 거짓
-  "없음"을 피하지만, 새 카피 키·상태가 필요하다(6상태 불변, 슬롯 문구만).
+**앱 구현(2026-12-09 `9b84774`)**: 빈 답(행 0)에서 Group B가 `withheld`면 문장 아래에
+**`근처 매장 재고는 아직 확인하지 않았어요.`** 를 한 줄로 그리고(`p.alt-slot-status`), 사다리의
+다이소몰 행은 `bothEmpty` 조건을 떼어 **빈 답이면 항상** 첫 칸에 둔다. 같은 문장을 라이브
+리전에도 넣어 화면 낭독기가 "없음"만 듣지 않게 했다. **행이 있는 목록은 그대로** — 미발행
+그룹은 목록에서 이름을 얻지 않는다(3행 상한·그룹 구조 유지, owner가 확장을 원하면 별도 결정).
 
-**권고**: A가 선행조건 때문에 늦어지면 **C** — "없다"고 단정하지 않고 "확인하지 못했다"고
-말하는 것이 현재 데이터 현실과 가장 정직하다. 어느 쪽이든 앱은 owner 결정 전까지 Bible
-문자열을 그대로 유지하고 이 초안만 남긴다.
+**새 카피 키**: `ALT_NEARBY_NOT_CHECKED` (ko Bible 대기, 12로케일 앱 초안).
+- ko: `근처 매장 재고는 아직 확인하지 않았어요.`
+- en: `Nearby store stock has not been checked yet.`
+- 나머지 10개 언어는 앱 초안이며 원어민 검수 대기(§D091 `APPEARANCE_*`와 같은 취급). 매치
+  토큰 없음(D069 무관).
 
 ```markdown
-| D092 | 2026-12-09 | 06_Product/daiso-companion | The Success-out answer's promise of "nearby store stock and similar products" is narrowed to what the flow can actually issue. Production issues Group A (similar in-store items) only; Group B (the same product at nearby stores) stays withheld behind `NEARBY_LIVE = false` until its data questions close (B50-2), and a literal re-search of an exact product name can return no rows at all. The surface therefore never shows the nearby branch the sold-out card names, and because an unissued group is not an empty group, the both-empty mall row is suppressed too. Owner picks one: (A) turn Group B on when the data questions close and keep the copy; (B) change the out-of-stock body to promise only similar products, as the ended-sale body already does; (C) keep the copy but render the withheld nearby group as an explicit "not checked yet" line and show the mall row when no group answers. The six states, the three-row limit, the data contract and the flows are unchanged; this is a copy/scope decision, not a new surface. | Measured live 2026-12-09 at 390×844 (강남역점, `세로형 밀폐용기 2.8 L`): Flow 1 prints the nearby promise, the tap opens Flow 3, Group A is empty, Group B is withheld, and the empty ladder lists only the re-search. A promise the surface cannot keep reads as a broken screen; the honest fix is either to keep the promise (A/C) or to narrow it (B), and that choice belongs to the product, not the app. | junghun.seo |
+| D092 | 2026-12-09 | 06_Product/daiso-companion | The Success-out answer keeps its promise of "nearby store stock and similar products", and the flow names the branch it did not ask instead of implying it found nothing. Production issues Group A (similar in-store items) only; Group B (the same product at nearby stores) stays withheld behind `NEARBY_LIVE = false` until its data questions close (B50-2). Because an unissued group is not an empty group, the empty answer adds one line — `근처 매장 재고는 아직 확인하지 않았어요.` — and the mall row appears whenever no issued group answers, not only when both groups came back empty. A list that already carries rows keeps its group anatomy: the withheld branch is not named there. The six states, the three-row limit, the data contract and the flows are unchanged; this is a copy/scope decision, not a new surface. | Measured live 2026-12-09 at 390×844 (강남역점, `세로형 밀폐용기 2.8 L`): Flow 1 prints the nearby promise, the tap opens Flow 3, Group A is empty, Group B is withheld, and the empty ladder listed only the re-search. A promise the surface cannot keep reads as a broken screen; naming the unasked branch and offering the mall keeps the promise without claiming a search that never ran. Owner chose C on 2026-12-09. | junghun.seo |
 ```
 
-**Bible에서 함께 고칠 곳**(owner 선택 후): `Experience/availability-check.md` §4와 `Interface/
-availability-check.md` §4 Final copy table의 `Success out | Body` 행, `Interface/
-alternative-discovery.md` §4 `Empty`(둘 다 답이 없을 때의 사다리)와 `Partial (a) one group empty`
-(다른 그룹이 "미발행"일 때 무엇을 그리는지). 6상태·3행 상한·`NEARBY_LIVE` 기본값은 **이 행이
-정하기 전까지 그대로**.
+**Bible에서 함께 고칠 곳**: `Interface/alternative-discovery.md` §4 `Empty` 목업·문장에 미확인
+슬롯 한 줄과 "답이 하나도 없으면 다이소몰 행"을 추가, `§4 Partial (a)`에 "미발행 그룹은 빈 그룹이
+아니다 — 빈 답에서만 이름을 얻고, 행이 있는 목록에서는 이름을 얻지 않는다"를 명시. Final copy
+table에 `Empty | Not-checked slot | 근처 매장 재고는 아직 확인하지 않았어요.` 행 추가.
+`Interface/availability-check.md` §4의 `Success out | Body`는 **그대로**(약속 유지). 6상태·3행
+상한·`NEARBY_LIVE` 기본값은 불변.

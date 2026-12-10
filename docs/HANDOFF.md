@@ -45,7 +45,9 @@
 - **구현**: `.alternative-surface > .alternative-body`만 `margin-block: 0`(Flow 1·2의 중앙 정렬 유지 — Flow 2의 여백은 정본 §4 설계다). 독이 숨는 상태에서 `.surface-content--no-dock`이 `padding-block-end: calc(var(--space-lg) + env(safe-area-inset-bottom))`를 담당. 빈 상태 재검색은 **상품명과 같은 키워드면 빈 문자열**을 넘겨 입력창을 비우고, 넓은 typed 키워드만 보존. 네오에서 `.alt-slot-retry`·`.alt-ladder-link`·`.alt-stamp-retry`는 `border: 0; box-shadow: none; :active { transform: none }`. **카피·6상태·3행 상한·`NEARBY_LIVE=false`·literal 재검색 불변.**
 - **검증**: tsc clean, biome 257, vitest **1,195**(104 files; Flow 3 계약 2건 추가·CSS 계약 3건 추가), coverage st 94.75/br 88.16/fn 94.06/ln 96.71, build, Playwright **111**(Flow 3 지오메트리 1건 추가 — 상단 정렬 + 하단 16px 거터).
 - **배포·라이브 실측(`d2daea9`)**: 카드 `y=78` — **390×844 bottom 828**(수정 전 844), **320×568 bottom 552**(수정 전 568). 빈 상태 본문이 카드 상단 +23px/+15px에서 시작(수정 전 390에서 +268px), 링크 `border 0 / shadow none / underline / 44px`, 재검색 탭 → 입력창 `value ""`·focused. 목록(2행)도 카드 bottom 828/552, 본문 내부 스크롤 0, 행 전부 보임. 엔트리 `index-BQadJzxv.js` 199,226 B / gzip 61.82 kB, CSS `index-B_q4inx6.css` 24,180 B, precache 47 / 1,164.66 KiB. 정본 = [`deploy/gcp-e2-micro.md`](deploy/gcp-e2-micro.md) §12.1.
-- **남은 것**: `D092` owner 결정(Group B 발행 / 카피 축약 / 미확인 슬롯 표시). 그때까지 앱은 Bible 문자열을 그대로 둔다. 빈 상태는 여전히 풀하이트 카드라 아래가 비어 보이는 것은 **의도된 표면 형태**이며, C가 정해지면 상태 자체가 목적을 갖는다.
+- **D092 = C 구현(2026-12-09 `9b84774`, owner "권고대로")**: 품절 카드 카피는 그대로 두고, Flow 3 빈 답에서 미발행 Group B를 **`근처 매장 재고는 아직 확인하지 않았어요.`** 로 이름 붙인다(신규 키 `ALT_NEARBY_NOT_CHECKED`, 12로케일 — ko는 Bible 대기, 나머지는 앱 초안). 다이소몰 행은 `bothEmpty` 조건을 떼어 **빈 답이면 항상** 사다리 첫 칸. 같은 문장을 라이브 리전에도 넣었다. **행이 있는 목록은 그대로**(미발행 그룹은 목록에서 이름을 얻지 않는다 — 3행 상한·그룹 구조 유지). 6상태·`NEARBY_LIVE=false`·데이터 계약 불변.
+- **D092 라이브 실측(`9b84774`)**: 390×844 본문 `h=266`(182 → 266), 320×568 `h=290`, 카드 bottom **828/552** 유지, 다이소몰·재검색 링크 모두 **44px**, 상태 리전이 두 문장을 함께 낭독, `docH 844/568`. 엔트리 `index-4Z8oON7_.js` 199.22 kB / gzip 61.82 kB, CSS 불변, precache 47 / 1,165.88 KiB.
+- **남은 것**: D092의 Bible 정본 붙여넣기(owner) + `ALT_NEARBY_NOT_CHECKED` 10개 언어 원어민 검수. 빈 상태는 여전히 풀하이트 카드라 아래가 비어 보이는 것은 **의도된 표면 형태**(Bible §4 Empty 목업과 같은 상단 정렬)다.
 
 ### 테스트 하네스 — 스캐너 다이얼로그 플레이크의 원인 (2026-12-04)
 

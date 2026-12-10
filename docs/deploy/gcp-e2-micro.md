@@ -274,7 +274,7 @@ sudo journalctl -u caddy -n 50 --no-pager
 | URL | <https://136-118-220-98.sslip.io> |
 | VM | `daiso-finder-proxy` · `us-west1-b` · `e2-micro` · 30 GB `pd-standard` |
 | 고정 IP | `136.118.220.98` (`daiso-proxy-ip`) |
-| 배포 커밋 | `d5a5c31` (부트스트랩) → **최근 갱신 `d2daea9` (2026-12-09)** |
+| 배포 커밋 | `d5a5c31` (부트스트랩) → **최근 갱신 `9b84774` (2026-12-09)** |
 | 부트스트랩 소요 | 약 10분 (`npm ci` 2분 + `tsc -b`/`vite build` 5~6분) |
 | 공개 `/health` | 200, TLS 포함 0.21 s |
 | `POST /api/stores` `{"query":"강남"}` | 200, 10개 매장, **0.149 s** |
@@ -491,6 +491,11 @@ precache **47 entries / 1,150.82 KiB**). `/health` 200 · `systemctl` `active` �
 * **목록 상태(390/320, 후보 2번 = 2행)**: 카드 bottom 828/552 유지, 본문 `y=101`/`93`, 행 2개 모두 카드 안, 본문 내부 스크롤 0(382/382 · 409/409), `docH 844/568`.
 * **게이트**: tsc clean, biome 257, vitest **1,195**(104 files), coverage st 94.75/br 88.16/fn 94.06/ln 96.71, build, Playwright **111**(Flow 3 지오메트리 1건 추가: 상단 정렬 + 하단 16px 거터). push는 `gates` 우회(owner bypass, 이번에도 기록).
 * **Bible**: 품절 카드 본문의 "근처 매장 재고" 약속은 Group B 미발행과 충돌 → [`../notes/bible-drow-drafts.md`](../notes/bible-drow-drafts.md) §9 **D092 초안**(owner 결정 대기). 앱은 Bible 문자열을 그대로 둔다.
+
+**2026-12-09 `9b84774`**: Flow 3 표면 정리(`d2daea9`)에 이어, owner가 "권고대로" = **D092 C**를 결정해 **미발행 Group B를 빈 답에서 이름 붙인다**. (1) 빈 답(행 0)에서 Group B가 `withheld`면 문장 아래 `근처 매장 재고는 아직 확인하지 않았어요.` 한 줄(신규 키 `ALT_NEARBY_NOT_CHECKED` — ko Bible 대기, 11개 언어 앱 초안). (2) 다이소몰 행은 `bothEmpty` 조건을 떼어 **빈 답이면 항상** 사다리 첫 칸. (3) 같은 문장을 라이브 리전에도 포함. **행이 있는 목록·카피·6상태·3행 상한·`NEARBY_LIVE=false`·literal 재검색 불변.** 엔트리 `assets/index-4Z8oON7_.js` **199,226 B / gzip 61.82 kB**, CSS `index-B_q4inx6.css` **24,180 B / gzip 5.18 kB**, precache **47 / 1,165.88 KiB**, `/health` ok · `== deployed 9b847746331b7143df4904bc01b5b516125ee5d4`.
+* **라이브 실측(강남역점, `밀폐용기` → `세로형 밀폐용기 2.8 L` 품절, 네오 기본)**: 390×844 카드 `y=78 / h=750 / bottom 828`, 본문 `h=266`(C 이전 182), 상태 블록 `y=172 / h=195`; 320×568 카드 `bottom 552`, 본문 `h=290`, 상태 블록 `y=164 / h=219`. 두 뷰포트 모두 본문 내부 스크롤 0(`scrollH == clientH`), `docH 844/568`, 다이소몰·재검색 링크 **44px**, 라이브 리전 문장 = `이 매장에는 비슷한 상품이 없어요. 근처 매장 재고는 아직 확인하지 않았어요.`
+* **게이트**: tsc clean, biome 257, vitest **1,195**(104 files), coverage st 94.76/br 88.17/fn 94.06/ln 96.71, build, Playwright **111**. push는 `gates` 우회(owner bypass, 이번에도 기록).
+* **Bible**: [`../notes/bible-drow-drafts.md`](../notes/bible-drow-drafts.md) §9 `D092`가 **결정 C**로 갱신됨(정본 붙여넣기 대기). `Interface/alternative-discovery.md` §4 Empty·§4 Partial(a)와 Final copy table에 반영할 문장을 초안에 적었다.
 
 ### 12.2 검증 명령의 함정 — `gcloud compute ssh`가 따옴표를 지운다
 
