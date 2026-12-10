@@ -115,6 +115,7 @@ const TEXT: CopyDict = {
   ALT_LOADING_NEARBY: 'Đang kiểm tra tồn kho cửa hàng gần đây…',
   ALT_SIMILAR_EMPTY: 'Cửa hàng này không có sản phẩm tương tự.',
   ALT_NEARBY_EMPTY: 'Không có cửa hàng gần đây nào có sản phẩm này.',
+  ALT_NEARBY_NOT_CHECKED: 'Chưa kiểm tra hàng tồn ở cửa hàng gần đây.',
   ALT_SIMILAR_FAILED: 'Không kiểm tra được sản phẩm tương tự. Vui lòng thử lại.',
   ALT_NEARBY_FAILED: 'Không kiểm tra được tồn kho gần đây. Vui lòng thử lại.',
   ALT_SLOT_RETRY: 'Thử lại',

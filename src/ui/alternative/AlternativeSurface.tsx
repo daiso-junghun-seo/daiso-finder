@@ -308,6 +308,11 @@ export function AlternativeSurface({
   const bothIssued = entry.issued.similar && entry.issued.nearby;
   const bothEmpty = bothIssued && emptyKinds.length === 2;
   const showStateBlock = settled && totalRows === 0;
+  // Production withholds Group B (NEARBY_LIVE = false, §B50-2), and a withheld slot is not an empty
+  // one. The empty ladder therefore names the branch it never asked and keeps the mall row: the
+  // sold-out card promised "nearby store stock", so "nothing anywhere" must not stand in for "we did
+  // not look" (D092 option C, owner 2026-12-09).
+  const nearbyWithheld = snapshot.slots.nearby.status === 'withheld';
 
   const reason = altReasonLabel(entry.reason, S);
 
@@ -374,7 +379,7 @@ export function AlternativeSurface({
   const announcement = showStateBlock
     ? failedKinds.length > 0
       ? S.ALT_ERROR_BODY
-      : emptyStatement
+      : [emptyStatement, ...(nearbyWithheld ? [S.ALT_NEARBY_NOT_CHECKED] : [])].join(' ')
     : settledAnnouncements.length > 0
       ? settledAnnouncements.join('. ')
       : pending
@@ -518,17 +523,18 @@ export function AlternativeSurface({
     ) : (
       <div className="alt-state">
         <p className="text-heading">{emptyStatement}</p>
+        {nearbyWithheld && <p className="text-body alt-slot-status">{S.ALT_NEARBY_NOT_CHECKED}</p>}
         <div className="alt-ladder">
-          {bothEmpty && (
-            <a
-              className="text-label alt-ladder-link"
-              href="https://www.daisomall.co.kr/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {S.ALT_EMPTY_MALL}
-            </a>
-          )}
+          {/* No group answered, so the mall is the ladder's first rung — including when the other
+              group was never asked, not only when both came back empty (D092 C). */}
+          <a
+            className="text-label alt-ladder-link"
+            href="https://www.daisomall.co.kr/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {S.ALT_EMPTY_MALL}
+          </a>
           <button
             type="button"
             className="text-label alt-ladder-link"

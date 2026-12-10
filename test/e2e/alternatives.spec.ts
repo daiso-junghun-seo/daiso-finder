@@ -6,6 +6,8 @@ const SIMILAR = '이 매장에 있는 비슷한 상품';
 const NEARBY = '이 상품이 있는 근처 매장';
 const OUT_CTA = '대안 보기';
 const RESEARCH = '다른 이름으로 다시 검색해 보세요.';
+// D092 option C (owner 2026-12-09): the empty ladder names the branch production never asked.
+const NEARBY_UNCHECKED = '근처 매장 재고는 아직 확인하지 않았어요.';
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
@@ -83,14 +85,16 @@ test('the Flow 2 sold-out exit opens Flow 3, and back restores the sold-out stat
   await expect(soldOutCta).toBeFocused();
 });
 
-test('an empty Group A degrades to Empty without the mall ladder and clears the field', async ({
+test('an empty Group A names the unchecked nearby branch and keeps the mall row', async ({
   page,
 }) => {
   await openFromFlow1(page, 'aEmpty');
   await expect(
     page.locator('p.text-heading', { hasText: '이 매장에는 비슷한 상품이 없어요.' }),
   ).toBeVisible();
-  await expect(page.getByRole('link', { name: '다이소몰에서 주문할 수 있어요.' })).toHaveCount(0);
+  // The sold-out card promised nearby stock; an unasked branch is named, not silently dropped.
+  await expect(page.locator('p.alt-slot-status', { hasText: NEARBY_UNCHECKED })).toBeVisible();
+  await expect(page.getByRole('link', { name: '다이소몰에서 주문할 수 있어요.' })).toBeVisible();
 
   await page.getByRole('button', { name: RESEARCH }).click();
   const input = page.getByLabel('상품 검색');

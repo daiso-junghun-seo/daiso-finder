@@ -110,6 +110,7 @@ const TEXT: CopyDict = {
   ALT_LOADING_NEARBY: '正在確認附近門市庫存……',
   ALT_SIMILAR_EMPTY: '這家店沒有類似商品。',
   ALT_NEARBY_EMPTY: '附近門市都沒有該商品。',
+  ALT_NEARBY_NOT_CHECKED: '附近門市的庫存尚未確認。',
   ALT_SIMILAR_FAILED: '無法確認類似商品。請重試。',
   ALT_NEARBY_FAILED: '無法確認附近門市庫存。請重試。',
   ALT_SLOT_RETRY: '重試',

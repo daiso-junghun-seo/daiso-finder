@@ -110,6 +110,7 @@ const TEXT: CopyDict = {
   ALT_LOADING_NEARBY: 'กำลังตรวจสอบสต็อกสาขาใกล้เคียง…',
   ALT_SIMILAR_EMPTY: 'สาขานี้ไม่มีสินค้าคล้ายกัน',
   ALT_NEARBY_EMPTY: 'ไม่มีสาขาใกล้เคียงที่มีสินค้านี้',
+  ALT_NEARBY_NOT_CHECKED: 'ยังไม่ได้ตรวจสอบสต็อกของสาขาใกล้เคียง',
   ALT_SIMILAR_FAILED: 'ตรวจสอบสินค้าคล้ายกันไม่ได้ กรุณาลองใหม่',
   ALT_NEARBY_FAILED: 'ตรวจสอบสต็อกสาขาใกล้เคียงไม่ได้ กรุณาลองใหม่',
   ALT_SLOT_RETRY: 'ลองใหม่',

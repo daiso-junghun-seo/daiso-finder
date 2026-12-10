@@ -111,6 +111,7 @@ const TEXT: CopyDict = {
   ALT_LOADING_NEARBY: '正在确认附近门店库存……',
   ALT_SIMILAR_EMPTY: '这家店没有类似商品。',
   ALT_NEARBY_EMPTY: '附近门店都没有该商品。',
+  ALT_NEARBY_NOT_CHECKED: '附近门店的库存尚未确认。',
   ALT_SIMILAR_FAILED: '无法确认类似商品。请重试。',
   ALT_NEARBY_FAILED: '无法确认附近门店库存。请重试。',
   ALT_SLOT_RETRY: '重试',

@@ -113,6 +113,7 @@ const TEXT: CopyDict = {
   ALT_LOADING_NEARBY: 'Memeriksa stok toko terdekat…',
   ALT_SIMILAR_EMPTY: 'Toko ini tidak memiliki produk serupa.',
   ALT_NEARBY_EMPTY: 'Tidak ada toko terdekat yang memiliki produk ini.',
+  ALT_NEARBY_NOT_CHECKED: 'Stok toko terdekat belum diperiksa.',
   ALT_SIMILAR_FAILED: 'Tidak dapat memeriksa produk serupa. Coba lagi.',
   ALT_NEARBY_FAILED: 'Tidak dapat memeriksa stok toko terdekat. Coba lagi.',
   ALT_SLOT_RETRY: 'Coba lagi',

@@ -17,6 +17,7 @@ import {
   ALT_LOADING_SIMILAR,
   ALT_NEARBY_EMPTY,
   ALT_NEARBY_HEADING,
+  ALT_NEARBY_NOT_CHECKED,
   ALT_REASON_TEMPORARILY_OUT,
   ALT_SIMILAR_EMPTY,
   ALT_SIMILAR_FAILED,
@@ -151,6 +152,9 @@ test('a ready Group A row carries the same identity label a screen reader gets o
   // Row two is under the provisional low-quantity cutoff, so its caption is visible, not only spoken.
   expect(screen.getByText(SIMILAR_LOW.productName)).toBeInTheDocument();
   expect(screen.getByText(/재고 3개 이하/)).toBeInTheDocument();
+  // The unchecked-nearby line belongs to the Empty answer only: a list that already carries rows
+  // keeps its group anatomy (D092 C scope, owner 2026-12-09).
+  expect(screen.queryByText(ALT_NEARBY_NOT_CHECKED)).not.toBeInTheDocument();
 });
 
 test('both issued groups render in lead order (similar first) with their own headings', async () => {
@@ -202,13 +206,19 @@ test('the first answer renders while the second group is still pending (no barri
   ).toBeInTheDocument();
 });
 
-test('Group A empty with Group B withheld is a degraded Empty: no mall ladder, research still offered', async () => {
+test('Group A empty with Group B withheld names the branch it never asked and keeps the mall row', async () => {
   const { onResearch } = renderSurface(
     {},
     repoReturning(async () => []),
   );
   await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(ALT_SIMILAR_EMPTY));
-  expect(screen.queryByText(ALT_EMPTY_MALL)).not.toBeInTheDocument();
+  // D092 option C: the withheld branch is named, so the sold-out card's nearby promise is not
+  // answered by a sentence that only ever checked this store.
+  expect(screen.getByText(ALT_NEARBY_NOT_CHECKED)).toBeInTheDocument();
+  expect(screen.getByRole('status')).toHaveTextContent(ALT_NEARBY_NOT_CHECKED);
+  // "No group answered" — the mall row is the ladder's first rung here too.
+  const mall = screen.getByRole('link', { name: ALT_EMPTY_MALL });
+  expect(mall).toHaveAttribute('href', 'https://www.daisomall.co.kr/');
   expect(screen.getByText(ALT_EMPTY_STAFF)).toBeInTheDocument();
   // A live Empty has no stamp (the cached both-empty shape is where the age belongs — §B50-⑤).
   expect(screen.queryByText(/확인한 정보예요/)).not.toBeInTheDocument();

@@ -355,6 +355,7 @@ export const ALT_LOADING_SIMILAR = 'Checking similar items…';
 export const ALT_LOADING_NEARBY = 'Checking nearby store stock…';
 export const ALT_SIMILAR_EMPTY = 'No similar items in this store.';
 export const ALT_NEARBY_EMPTY = 'No nearby store has it in stock.';
+export const ALT_NEARBY_NOT_CHECKED = 'Nearby store stock has not been checked yet.';
 export const ALT_SIMILAR_FAILED = 'Could not check similar items. Please try again.';
 export const ALT_NEARBY_FAILED = 'Could not check nearby store stock. Please try again.';
 export const ALT_SLOT_RETRY = 'Try again';

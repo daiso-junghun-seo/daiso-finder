@@ -112,6 +112,7 @@ const TEXT: CopyDict = {
   ALT_LOADING_NEARBY: '近くの店舗の在庫を確認しています……',
   ALT_SIMILAR_EMPTY: 'この店に類似商品はありません。',
   ALT_NEARBY_EMPTY: 'この商品がある近くの店舗はありません。',
+  ALT_NEARBY_NOT_CHECKED: '近くの店舗の在庫はまだ確認していません。',
   ALT_SIMILAR_FAILED: '類似商品を確認できませんでした。もう一度お試しください。',
   ALT_NEARBY_FAILED: '近くの店舗の在庫を確認できませんでした。もう一度お試しください。',
   ALT_SLOT_RETRY: 'もう一度',

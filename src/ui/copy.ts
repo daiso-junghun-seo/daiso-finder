@@ -428,6 +428,10 @@ export const ALT_LOADING_NEARBY = '근처 매장 재고를 확인하고 있어�
 
 export const ALT_SIMILAR_EMPTY = '이 매장에는 비슷한 상품이 없어요.';
 export const ALT_NEARBY_EMPTY = '근처 매장에는 재고가 없어요.';
+// App-owned draft for the empty ladder (D092 option C, owner 2026-12-09): production withholds
+// Group B, so the surface names the branch it did not ask rather than letting the sold-out card's
+// nearby promise pass as "nothing anywhere". Bible copy lands with D092's paste.
+export const ALT_NEARBY_NOT_CHECKED = '근처 매장 재고는 아직 확인하지 않았어요.';
 // App-owned draft: the Interface defines Group B's failure sentence but not Group A's (§B50-7).
 export const ALT_SIMILAR_FAILED = '비슷한 상품은 확인하지 못했어요. 다시 시도해 주세요.';
 export const ALT_NEARBY_FAILED = '근처 매장 재고는 확인하지 못했어요. 다시 시도해 주세요.';

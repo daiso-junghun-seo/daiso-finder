@@ -119,6 +119,7 @@ const TEXT: CopyDict = {
   ALT_LOADING_NEARBY: 'Vérification du stock des magasins à proximité…',
   ALT_SIMILAR_EMPTY: 'Aucun produit similaire dans ce magasin.',
   ALT_NEARBY_EMPTY: 'Aucun magasin à proximité ne le propose.',
+  ALT_NEARBY_NOT_CHECKED: 'Le stock des magasins à proximité reste à vérifier.',
   ALT_SIMILAR_FAILED: 'Impossible de vérifier les produits similaires. Réessayez.',
   ALT_NEARBY_FAILED: 'Impossible de vérifier le stock à proximité. Réessayez.',
   ALT_SLOT_RETRY: 'Réessayer',
