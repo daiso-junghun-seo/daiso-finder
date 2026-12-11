@@ -1,8 +1,7 @@
 // src/ui/theme.test.ts — appearance resolution, persistence and application.
 // Owner decision 2026-12-06 (B57-26/D091): the shopper picks, the choice is stored, and `?theme=`
-// still wins for the single load that carries it. Owner follow-up 2026-12-07 made neubrutalism the
-// out-of-box appearance, which makes "no stored choice" and "follow the system" two different
-// answers — the precedence is the whole contract, so it is pinned here.
+// still wins for the single load that carries it. Owner decision 2026-12-10 (D093) made "follow the
+// system" the out-of-box appearance, so "no stored choice" resolves to the OS, not to a theme.
 import {
   DEFAULT_THEME,
   applyTheme,
@@ -42,21 +41,21 @@ test('themeFromSearch reads ?theme= and ignores unknown values', () => {
   }
 });
 
-test('neubrutalism is the out-of-box appearance (owner decision 2026-12-07)', () => {
-  expect(DEFAULT_THEME).toBe('neobrutalism');
-  // A first-time visitor does not get the OS palette …
-  expect(resolveTheme({ search: '', stored: null })).toBe('neobrutalism');
+test('the out-of-box appearance follows the system (owner decision 2026-12-10, D093)', () => {
+  expect(DEFAULT_THEME).toBe('system');
+  // A first-time visitor gets the OS palette, not a concrete theme …
+  expect(resolveTheme({ search: '', stored: null })).toBeNull();
   // … not even when storage holds garbage.
-  expect(resolveTheme({ search: '', stored: '{not a theme' })).toBe('neobrutalism');
+  expect(resolveTheme({ search: '', stored: '{not a theme' })).toBeNull();
 });
 
-test('resolveTheme prefers the URL, then the stored choice, then the neubrutalism default', () => {
+test('resolveTheme prefers the URL, then the stored choice, then the system default', () => {
   // URL beats storage for this load only; it never overwrites the stored choice.
   expect(resolveTheme({ search: '?theme=dark', stored: 'light' })).toBe('dark');
   // No URL: the stored pick decides, even when the OS would say otherwise.
   expect(resolveTheme({ search: '', stored: 'neobrutalism' })).toBe('neobrutalism');
   expect(resolveTheme({ search: '', stored: 'light' })).toBe('light');
-  // "system" is an explicit stored answer, and it survives the neubrutalism default.
+  // "system" is an explicit stored answer, and it matches the default.
   expect(resolveTheme({ search: '', stored: 'system' })).toBeNull();
   // An unknown URL value does not shadow a valid stored choice.
   expect(resolveTheme({ search: '?theme=purple', stored: 'dark' })).toBe('dark');
@@ -74,7 +73,7 @@ test('loadTheme/saveTheme round-trip through localStorage', () => {
   saveTheme('dark');
   expect(loadTheme()).toBe('dark');
   // "follow the system" is stored as a value, not as an absent key: absent means "never chose",
-  // which now falls through to neubrutalism.
+  // which now falls through to the system default.
   saveTheme('system');
   expect(loadTheme()).toBe('system');
   expect(localStorage.getItem('daiso.theme')).toBe('system');

@@ -607,3 +607,36 @@ Playwright **111**, build 통과. 일반 `vitest run`에서는 부하에 따라 
 `ScannerOverlayLoader`·`AvailabilitySurface.category`의 타이밍 테스트가 회차마다 1~3건
 간헐 실패했고(단독 실행 전부 통과), coverage 실행에서는 1,208 전부 통과했다(1단계와 같은 환경
 현상, 코드 회귀 아님).
+
+---
+
+## 15. 4단계 실행 기록 — 시트 스와치·기본값 (2026-12-11)
+
+### 15.1 P11 — 선택지마다 미리보기 스와치
+
+`ThemeSheet`의 각 라벨에 `aria-hidden="true"` 스와치(44×28)를 넣었다. 라디오의 접근 이름은
+라벨 텍스트 그대로라 12로케일 카피는 한 글자도 늘지 않았다.
+
+| 선택지 | 스와치 |
+|---|---|
+| 시스템 설정 따름 | 왼쪽 `#f2f2f7` / 오른쪽 `#1c1c1e` 세로 분할 |
+| 밝게 | 위 `#ffffff` / 아래 `#f2f2f7` |
+| 어둡게 | 위 `#1c1c1e` / 아래 `#000000` |
+| 네오 브루털리즘 | 위 `#fffdf5` / 아래 `#ffe14d` + 2px 검정 테두리 + 2px 오프셋 그림자, 반경 0 |
+
+실측(390×844): 옵션 4행 모두 **44px** 유지, 현재 선택(`system`/`neobrutalism`)이 체크·포커스.
+스와치는 장식이므로 `ThemeSheet.test.tsx`가 4개·클래스·`aria-hidden`을 고정한다.
+
+### 15.2 D093 — 기본값은 시스템
+
+`DEFAULT_THEME`를 `'neobrutalism'` → `'system'`으로 바꾸고 `resolveTheme`가 미선택 시 `null`
+(OS 따름)을 돌려주게 했다. 저장된 선택·`?theme=` 단일 로드 우선순위는 그대로다.
+
+실측: 저장값이 없는 첫 방문에서 `data-theme` 속성이 **없음**(라이트 OS = 새 라이트 렌더,
+다크 OS = 새 다크 렌더), 시트의 체크는 `system`. `theme.test.ts`·`store.test.ts`의 기본값
+계약도 함께 갱신했다.
+
+### 15.3 게이트
+
+tsc clean, biome **257** files, coverage **1,210**(104 files) 전부 통과(임계값 하향 없음),
+Playwright **111**, build 통과.

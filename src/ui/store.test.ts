@@ -163,8 +163,8 @@ describe('appearance switch', () => {
     useAvailabilityStore.getState().setTheme(null);
 
     expect(useAvailabilityStore.getState().theme).toBeNull();
-    // Stored as a value: absent storage now means "never chose" and falls through to the
-    // neubrutalism default (owner decision 2026-12-07), so the system answer needs a record.
+    // Stored as a value: absent storage means "never chose", whose default is now the system
+    // setting (owner decision 2026-12-10, D093), so the explicit answer still needs a record.
     expect(localStorage.getItem('daiso.theme')).toBe('system');
     expect(document.documentElement.hasAttribute('data-theme')).toBe(false);
   });

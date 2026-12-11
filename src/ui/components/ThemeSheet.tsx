@@ -73,6 +73,10 @@ export function ThemeSheet({
                 checked={current === option.value}
                 onChange={() => onSelect(option.value)}
               />
+              <span
+                className={`appearance-swatch appearance-swatch--${option.value}`}
+                aria-hidden="true"
+              />
               <span>{option.label}</span>
             </label>
           ))}

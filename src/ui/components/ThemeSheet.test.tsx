@@ -62,3 +62,19 @@ test('the English sheet translates the labels only', () => {
   expect(screen.getByRole('radio', { name: 'Neubrutalism' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument();
 });
+
+// Owner redesign 2026-12-10 (P11): each option carries a decorative preview swatch, so the sheet
+// answers "what does this style look like?" without adding a word of copy in any locale.
+test('every option carries a decorative preview swatch', () => {
+  const { container } = render(
+    <ThemeSheet locale="ko" current="system" onSelect={() => {}} onClose={() => {}} />,
+  );
+  const swatches = container.querySelectorAll('.appearance-swatch');
+  expect(swatches).toHaveLength(4);
+  for (const value of ['system', 'light', 'dark', 'neobrutalism']) {
+    expect(container.querySelector(`.appearance-swatch--${value}`)).not.toBeNull();
+  }
+  // Decorative: the accessible name stays the radio's label alone.
+  for (const swatch of swatches) expect(swatch).toHaveAttribute('aria-hidden', 'true');
+  expect(screen.getByRole('radio', { name: '시스템 설정 따름' })).toBeChecked();
+});

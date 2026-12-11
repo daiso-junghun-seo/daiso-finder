@@ -648,3 +648,15 @@ test('narrow phones keep the field readable by dropping the scan label, not the 
   expect(stacked).toMatch(/\.search-bar\s*\{[^}]*flex-wrap:\s*wrap/);
   expect(stacked).toMatch(/\.search-field\s*\{[^}]*flex-basis:\s*100%/);
 });
+
+// P11 (2026-12-10 redesign): every appearance option previews its own ground and corner language,
+// so the sheet answers "what does this style look like?" without new copy in any locale.
+test('appearance options carry a decorative swatch with the style own ground', () => {
+  const swatch = ruleFor('.appearance-swatch');
+  expect(swatch).toMatch(/inline-size:\s*44px/);
+  expect(swatch).toMatch(/block-size:\s*28px/);
+  expect(css).toMatch(/\.appearance-swatch--system\s*\{[^}]*linear-gradient/);
+  expect(css).toMatch(/\.appearance-swatch--light\s*\{[^}]*#ffffff/);
+  expect(css).toMatch(/\.appearance-swatch--dark\s*\{[^}]*#000000/);
+  expect(css).toMatch(/\.appearance-swatch--neobrutalism\s*\{[^}]*border-radius:\s*0/);
+});

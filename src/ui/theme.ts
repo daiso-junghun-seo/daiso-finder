@@ -1,15 +1,16 @@
 // src/ui/theme.ts — appearance: the out-of-box default, the system-following choice, and a stored pick.
 //
 // Owner decision 2026-12-06 (B57-26, D091): the shopper may choose the appearance. Owner follow-up
-// 2026-12-07: neubrutalism is the default, and the header keeps only a store chip plus one settings
-// entry. Precedence, in one place:
+// 2026-12-10 (D093): the light/dark pair now renders the new material and the out-of-box default is
+// "follow the system" — the OS appearance is what a first-time visitor should see. The header keeps
+// only a store chip plus one settings entry. Precedence, in one place:
 //
 //   `?theme=` (this load only, never written to storage)
 //     > stored choice ('system' or a concrete theme)
-//       > neubrutalism
+//       > system (no stored choice)
 //
-// "system" is stored as an explicit choice so it survives the neubrutalism default; `applyTheme(null)`
-// removes the attribute, which is what makes the stylesheets fall back to the media query.
+// "system" is stored as an explicit choice; `applyTheme(null)` removes the attribute, which is what
+// makes the stylesheets fall back to the media query.
 export const THEMES = ['light', 'dark', 'neobrutalism'] as const;
 
 export type Theme = (typeof THEMES)[number];
@@ -17,8 +18,8 @@ export type Theme = (typeof THEMES)[number];
 /** What the picker offers: the three themes plus "follow the system". */
 export type ThemeChoice = 'system' | Theme;
 
-/** The appearance a first-time visitor sees (owner decision 2026-12-07). */
-export const DEFAULT_THEME: Theme = 'neobrutalism';
+/** The appearance a first-time visitor sees (owner decision 2026-12-10, D093). */
+export const DEFAULT_THEME: ThemeChoice = 'system';
 
 const KEY = 'daiso.theme';
 const PARAM = 'theme';
@@ -52,8 +53,8 @@ export function resolveTheme(input: { search: string; stored: unknown }): Theme 
   const stored = parseStoredTheme(input.stored);
   if (stored === 'system') return null;
   if (stored !== null) return stored;
-  // Never chosen: the owner made neubrutalism the out-of-box appearance, independent of the OS.
-  return DEFAULT_THEME;
+  // Never chosen: follow the OS (D093). "system" resolves to null, not to a concrete palette.
+  return DEFAULT_THEME === 'system' ? null : DEFAULT_THEME;
 }
 
 /** Stored choice, or null when the shopper has never chosen (or storage is unusable). */

@@ -904,6 +904,37 @@ main h1 {
   cursor: pointer;
 }
 
+/* Preview swatch per option (2026-12-10 redesign, P11; sheets.md › Best practices — a sheet has one
+   purpose, and "which style is this?" cannot be answered by a label alone). Two or three colours and
+   a corner language: the app ground, the paper card, and (neobrutalism) the ink outline + hard
+   shadow. Decorative only — the radio carries the name, this carries the picture. */
+.appearance-swatch {
+  flex: none;
+  inline-size: 44px;
+  block-size: 28px;
+  border-radius: 10px;
+  border: 1px solid var(--color-neutral-border);
+}
+
+.appearance-swatch--system {
+  background: linear-gradient(90deg, #f2f2f7 0 50%, #1c1c1e 50% 100%);
+}
+
+.appearance-swatch--light {
+  background: linear-gradient(180deg, #ffffff 0 60%, #f2f2f7 60% 100%);
+}
+
+.appearance-swatch--dark {
+  background: linear-gradient(180deg, #1c1c1e 0 60%, #000000 60% 100%);
+}
+
+.appearance-swatch--neobrutalism {
+  border-radius: 0;
+  border: 2px solid #101010;
+  background: linear-gradient(180deg, #fffdf5 0 60%, #ffe14d 60% 100%);
+  box-shadow: 2px 2px 0 #101010;
+}
+
 /* The base touch-target rule (button, input) applies 44px minimums and control paint to every
    input; a radio is neither 44px nor boxed, so it opts out here at higher specificity. */
 .appearance-option input[type="radio"] {
