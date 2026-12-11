@@ -274,7 +274,7 @@ sudo journalctl -u caddy -n 50 --no-pager
 | URL | <https://136-118-220-98.sslip.io> |
 | VM | `daiso-finder-proxy` · `us-west1-b` · `e2-micro` · 30 GB `pd-standard` |
 | 고정 IP | `136.118.220.98` (`daiso-proxy-ip`) |
-| 배포 커밋 | `d5a5c31` (부트스트랩) → **최근 갱신 `9b84774` (2026-12-09)** |
+| 배포 커밋 | `d5a5c31` (부트스트랩) → **최근 갱신 `58e914d` (2026-12-11)** |
 | 부트스트랩 소요 | 약 10분 (`npm ci` 2분 + `tsc -b`/`vite build` 5~6분) |
 | 공개 `/health` | 200, TLS 포함 0.21 s |
 | `POST /api/stores` `{"query":"강남"}` | 200, 10개 매장, **0.149 s** |
@@ -496,6 +496,16 @@ precache **47 entries / 1,150.82 KiB**). `/health` 200 · `systemctl` `active` �
 * **라이브 실측(강남역점, `밀폐용기` → `세로형 밀폐용기 2.8 L` 품절, 네오 기본)**: 390×844 카드 `y=78 / h=750 / bottom 828`, 본문 `h=266`(C 이전 182), 상태 블록 `y=172 / h=195`; 320×568 카드 `bottom 552`, 본문 `h=290`, 상태 블록 `y=164 / h=219`. 두 뷰포트 모두 본문 내부 스크롤 0(`scrollH == clientH`), `docH 844/568`, 다이소몰·재검색 링크 **44px**, 라이브 리전 문장 = `이 매장에는 비슷한 상품이 없어요. 근처 매장 재고는 아직 확인하지 않았어요.`
 * **게이트**: tsc clean, biome 257, vitest **1,195**(104 files), coverage st 94.76/br 88.17/fn 94.06/ln 96.71, build, Playwright **111**. push는 `gates` 우회(owner bypass, 이번에도 기록).
 * **Bible**: [`../notes/bible-drow-drafts.md`](../notes/bible-drow-drafts.md) §9 `D092`가 **결정 C**로 갱신됨(정본 붙여넣기 대기). `Interface/alternative-discovery.md` §4 Empty·§4 Partial(a)와 Final copy table에 반영할 문장을 초안에 적었다.
+
+**2026-12-11 `58e914d`**: 리퀴드 글래스 재설계 5단계 중 1~4단계를 한 번에 배포했다(커밋 `52bbf91`·`2e4e6c3`·`6632482`·`58e914d`). 팔레트를 iOS 그룹 배경 쌍으로 교체(`#f2f2f7`/`#000` 지면, `#fff`/`#1c1c1e` 카드), 반경 10/14/18/22, Display 28/1.21. 답 카드는 `flex: 0 1 auto`로 내용 높이, 기본 화면의 3단계 패널은 독까지 자란다. 유리는 크롬(헤더·독·시트)에만 남고 답 카드는 매트다. 테마 시트에 스와치 4종, 기본값은 **시스템**(`DEFAULT_THEME = 'system'`). 엔트리 `assets/index-B_4cgwzK.js` **199,433 B / gzip 61.86 kB**, CSS `index-BrqCJ4Rf.css` **25,855 B**, precache **47 entries / 1,167.71 KiB**, `/health` 200 · `== deployed 58e914da995a6108443f68ba0e6d090b05443c9e`. 서빙 HTML의 `theme-color`는 `#f2f2f7` / `#000000`(다크).
+
+* **라이브 실측(공개 URL, 헤드리스 Chromium, 강남역점 `11199`)**: **기본 상태** — 저장값 없는 첫 방문에서 `data-theme` 속성 **없음**, 라이트 OS `main` `rgb(242,242,247)` / 다크 OS `rgb(0,0,0)`, 헤더 **60px**, H1 106–174(68px), 3단계 패널 240–760(**h 520**, steps 470), 독 772–828, **390×844 `docH 844/844`**·가로 스크롤 0. **375×667** `docH 667/667`, 패널 h 343, 독 595–651. **320×568** `docH 570/568`(2px, 기존 수용), 패널 h 246, 독 496–552, 스캔 버튼 **44×46 아이콘 전용**(360 이하).
+* **테마 시트**: 열면 체크가 **`system`**(D093), 스와치 4개 모두 **44×28** — 시스템/밝게/어둡게는 `border-radius: 10px`, 네오는 `0px` + `rgb(16,16,16) 2px 2px 0px` 그림자.
+* **Success(볼펜 → 제트스트림 볼펜 블랙 0.38mm, 재고 있음)**: 390 카드 74–618(**h 544 = 본문 504 + 패딩 40**, 늘어난 여백 0), 사진 253, 히어로 규칙선 `3px solid rgb(10,122,61)`, 보조 액션 **155×45 / 155×45**, `docH 844/844`. 375 카드 h 426, 사진 135, 액션 **148×45 / 148×45**, **`docH 667/667` 스크롤 0**. 320 카드 h 325, 사진 56, 액션 **128×45 / 128×45**, `docH 568/568`.
+* **품절(밀폐용기 → 세로형 밀폐용기 2.8 L)**: 390 카드 h 572(본문 532 + 40), 중립 규칙선 `3px solid rgb(95,95,102)`. 다크: 카드 `rgb(28,28,30)`, 사진 슬롯 `rgb(44,44,46)` + `filter: brightness(0.88)`. 네오: 카드 `rgb(255,253,245)`, 사진 슬롯 `rgb(239,236,225)`, 규칙선 `2px solid rgb(16,16,16)`.
+* **Flow 3 빈 답**: 카드 74–370 **h 296**(수정 전 750, 461px 공백 제거), 본문이 카드 상단에서 시작하고 `docH 844`. 미확인 Group B 한 줄(`근처 매장 재고는 아직 확인하지 않았어요.`)과 다이소몰 행이 함께 렌더된다(D092 C).
+* **게이트**: tsc clean, biome **257**, coverage **1,210**(104 files) 전부 통과(임계값 하향 없음), build, Playwright **111**. push는 `gates` 우회(owner bypass, 이번에도 기록).
+* **남은 것(owner)**: iPhone Safari 실기기 `backdrop-filter`·안전영역·중급 Android 성능, D093/D094 Bible 붙여넣기([`../notes/bible-drow-drafts.md`](../notes/bible-drow-drafts.md) §10·§11), `APPEARANCE_*`·`ALT_NEARBY_NOT_CHECKED`·축약 CTA 라벨 원어민 검수.
 
 ### 12.2 검증 명령의 함정 — `gcloud compute ssh`가 따옴표를 지운다
 

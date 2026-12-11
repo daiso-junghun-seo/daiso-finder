@@ -325,17 +325,17 @@ light/dark 팔레트가 담당한다. 별도 테마로 두면 같은 글래스�
 
 ## 8. Bible 에스컬레이션 초안 (승인 후 `bible-drow-drafts.md`로 이동)
 
-### D093 — 외형 지위: 리퀴드 글래스가 기본, 네오는 선택
+### D093 — 외형 지위: 기본값 = 시스템, 라이트/다크는 새 머티리얼
 
-```markdown
-| D093 | 2026-12-10 | 06_Product/daiso-companion | Liquid Glass becomes the out-of-box appearance and neubrutalism becomes a remembered alternative. The four-way picker from D091 (follow the system, light, dark, neubrutalism) is unchanged, and no fifth theme is added: the light and dark choices now render the Liquid Glass material instead of D083's bounded glass, so the picker needs no new label in any of the twelve locales. The material is confined to the functional layer ? the one-line store header, the bottom search/scan dock, and the sheets ? while answer cards, list rows and the page ground stay on an opaque content surface, because Liquid Glass over content containers blurs the hierarchy it exists to create. Neubrutalism keeps its own grammar (ink outlines, hard offset shadows, square corners, no blur) and is selected exactly as today. The stored choice, the `?theme=` single-load override, and the precedence rule are untouched; only the default and the rendering of light/dark change. The six states, the copy, the three-row limit, the data contract and every flow stay identical. | The owner asked for the new material as a theme and for the layout to be reconsidered against Apple's guidance. Apple's own rule is that Liquid Glass belongs to floating controls and navigation, not to content. Making it a fifth theme would double the palette matrix (glass and neubrutalism, each in light and dark) without adding a choice a shopper can meaningfully evaluate. Rendering it as light/dark keeps four options, keeps every locale's copy unchanged, and lets the default carry the material. | junghun.seo |
-```
+> **최종 문구는 [`bible-drow-drafts.md`](bible-drow-drafts.md) §10으로 이동했다(2026-12-11).**
+> 이 절의 최초 초안은 "Liquid Glass becomes the out-of-box appearance"라고 적었는데, 구현은
+> **기본값 = 시스템 따름**(D093 앱 구현)이라 문구가 어긋났다. 이동본이 정본이다.
 
-### D094 — 답 카드 높이와 하단 거터
+### D094 — 답 카드 높이와 기본 화면
 
-```markdown
-| D094 | 2026-12-10 | 06_Product/daiso-companion | The answer card sizes to its content in every answer state and stops stretching to the bottom of the viewport, and every scrolling state reserves the floating dock's height so the dock never covers content at rest. Measured 2026-12-10 at 390×844: the Success-out card ran 68px past its last element, and the Flow 3 empty answer ran 461px past its state block; at 320×568 the dock covered 19px of the Default screen's third step. The card keeps its role as the single dominant element (L1) and keeps its top alignment; it simply ends where its content ends, with the page ground carrying the remainder. The dock still floats 16px above the safe area in every state. The six states, the copy, the three-row limit and the flows are unchanged. | A container that continues past its content reads as an accident, not as structure. The Default screen also left a 257px band with nothing in it at 390×844, which the "how it works" panel can absorb by growing to meet the dock. The 320px overlap is a defect: the last walkthrough step sat behind the floating bar. | junghun.seo |
-```
+> **최종 문구는 [`bible-drow-drafts.md`](bible-drow-drafts.md) §11으로 이동했다(2026-12-11).**
+> 최초 초안은 "모든 스크롤 상태가 독 높이를 예약한다"고 적었는데, 재측정에서 320px 겹침이
+> 재현되지 않아 **예약하지 않기로** 했다(375×667 스크롤 0 계약 보호). 이동본이 정본이다.
 
 ---
 
@@ -640,3 +640,72 @@ Playwright **111**, build 통과. 일반 `vitest run`에서는 부하에 따라 
 
 tsc clean, biome **257** files, coverage **1,210**(104 files) 전부 통과(임계값 하향 없음),
 Playwright **111**, build 통과.
+
+---
+
+## 16. 5단계 실행 기록 — 문서·배포·라이브 실측 (2026-12-11)
+
+### 16.1 문서
+
+- `docs/HANDOFF.md` 상단에 "리퀴드 글래스 재설계 — 팔레트·레이아웃·외형 기본값 (2026-12-10~11)"
+  절을 추가하고, 2026-12-07 "네오가 기본" 문단을 **D093으로 대체**로 표시했다.
+- D093·D094 초안은 [`bible-drow-drafts.md`](bible-drow-drafts.md) §10·§11로 이동했다. 이 계획서
+  §8의 최초 초안은 두 곳이 구현과 어긋나 있었다 — D093은 "Liquid Glass becomes the out-of-box
+  appearance"(구현은 **시스템 따름**), D094는 "모든 스크롤 상태가 독 높이를 예약한다"(재측정에서
+  320px 겹침이 재현되지 않아 **예약하지 않음**). §8은 이동본을 가리키는 포인터로 바꿨다.
+- 배포 기록 = [`deploy/gcp-e2-micro.md`](../deploy/gcp-e2-micro.md) §12.1.
+
+### 16.2 배포
+
+`git reset --hard origin/main` → `bash deploy/node-proxy/deploy.sh` (커밋 `58e914d`).
+
+| 항목 | 값 |
+|---|---|
+| `deployed-sha` | `58e914da995a6108443f68ba0e6d090b05443c9e` |
+| 엔트리 | `assets/index-B_4cgwzK.js` **199,433 B / gzip 61.86 kB** |
+| CSS | `index-BrqCJ4Rf.css` **25,855 B** |
+| precache | **47 entries / 1,167.71 KiB** |
+| `theme-color` | `#f2f2f7` / `#000000`(다크) |
+
+### 16.3 라이브 실측 (공개 URL, 헤드리스 Chromium, 강남역점 `11199`)
+
+**기본 상태** — 저장값 없는 첫 방문에서 `data-theme` 속성이 **없다**(D093).
+
+| | main | 헤더 | H1 | 3단계 패널 | 독 | docH |
+|---|---|---|---|---|---|---|
+| 390×844 라이트 | `rgb(242,242,247)` | 60px | 68px | 240–760 (h 520) | 772–828 | 844/844 |
+| 390×844 다크 | `rgb(0,0,0)` | 60px | 68px | 240–760 (h 520) | 772–828 | 844/844 |
+| 375×667 | `rgb(242,242,247)` | 60px | — | h 343 | 595–651 | 667/667 |
+| 320×568 | `rgb(242,242,247)` | 60px | — | h 246 | 496–552 | 570/568 |
+
+320px 스캔 버튼은 **44×46 아이콘 전용**(라벨은 `aria-label`이 유지).
+
+**테마 시트** — 체크 `system`, 스와치 4개 **44×28**, 시스템/밝게/어둡게 `border-radius: 10px`,
+네오 `0px` + `rgb(16,16,16) 2px 2px 0px`.
+
+**Success(볼펜 → 제트스트림 볼펜 블랙 0.38mm)**
+
+| 뷰포트 | 카드 | 사진 | 보조 액션 | docH |
+|---|---|---|---|---|
+| 390×844 | 74–618 (h 544 = 본문 504 + 40) | 253 | 155×45 / 155×45 | 844/844 |
+| 375×667 | h 426 | 135 | 148×45 / 148×45 | **667/667 스크롤 0** |
+| 320×568 | h 325 | 56 | 128×45 / 128×45 | **568/568** |
+
+히어로 규칙선 `3px solid rgb(10,122,61)`, 카드 배경 `rgb(255,255,255)`, `backdrop-filter: none`.
+카드 높이가 **본문 + 패딩 40px**과 정확히 일치한다 = 늘어난 여백 0(P5).
+
+**품절·다크·네오**(밀폐용기 → 세로형 밀폐용기 2.8 L)
+
+| | 카드 | 사진 슬롯 | 사진 filter | 규칙선 |
+|---|---|---|---|---|
+| 라이트 | `rgb(255,255,255)` h 572 | `rgb(236,236,240)` | `none` | `3px solid rgb(95,95,102)` |
+| 다크 | `rgb(28,28,30)` | `rgb(44,44,46)` | `brightness(0.88)` | `3px solid rgb(161,161,166)` |
+| 네오 | `rgb(255,253,245)` | `rgb(239,236,225)` | `none` | `2px solid rgb(16,16,16)` |
+
+**Flow 3 빈 답** — 카드 74–370 **h 296**(수정 전 750), `docH 844`, 미확인 Group B 한 줄과
+다이소몰 행이 함께 렌더된다(D092 C).
+
+### 16.4 남은 것
+
+iPhone Safari 실기기에서 `backdrop-filter`·안전영역·중급 Android 성능 확인(owner), D093/D094
+Bible 붙여넣기(owner), `APPEARANCE_*`·`ALT_NEARBY_NOT_CHECKED`·축약 CTA 라벨 원어민 검수.

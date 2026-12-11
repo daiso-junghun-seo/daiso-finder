@@ -168,3 +168,48 @@ localStorage에 저장, '시스템 설정 따름'은 명시 저장값"으로), `
 table에 `Empty | Not-checked slot | 근처 매장 재고는 아직 확인하지 않았어요.` 행 추가.
 `Interface/availability-check.md` §4의 `Success out | Body`는 **그대로**(약속 유지). 6상태·3행
 상한·`NEARBY_LIVE` 기본값은 불변.
+
+## 10. D093 — 외형 기본값 = 시스템, 라이트/다크는 새 머티리얼 (owner 결정, 2026-12-10)
+
+**요청**: owner가 "리퀴드 글래스 테마를 적용하고 Apple HIG 기준으로 레이아웃을 다시 보라"고
+지시했고, 2026-12-10에 4건을 결정했다 — G3(격리 스파이크 후 결정), T1(밝게/어둡게를 새
+머티리얼로 렌더, 기본값은 시스템 따름), 범위 전체, 시그니처(가격표 레드 탭) 유지.
+
+**정본과의 충돌**: D091은 네오 브루털리즘을 기본값으로 못박았다(`DEFAULT_THEME =
+'neobrutalism'`, 2026-12-07). T1은 그 기본값을 **시스템 따름**으로 되돌리고, 라이트/다크가
+D083의 경계 있는 유리가 아니라 새 머티리얼로 렌더된다고 정한다.
+
+**앱 구현(2026-12-10~11)**: `DEFAULT_THEME = 'system'`, `resolveTheme`가 미선택 시 `null`
+(→ `data-theme` 속성 없음 → `prefers-color-scheme`). 시트 4택·저장값·`?theme=` 단일 로드
+우선순위는 그대로. 유리는 한 줄 헤더·하단 독·시트에만 남고 답 카드는 매트 콘텐츠 표면이다
+(`liquid-glass.md › The two layers`).
+
+```markdown
+| D093 | 2026-12-10 | 06_Product/daiso-companion | The out-of-box appearance becomes "follow the system" instead of neubrutalism, superseding the default clause of D091; the four-way picker (follow the system, light, dark, neubrutalism) is unchanged and no fifth theme is added. The light and dark choices now render the new material instead of D083's bounded glass, so the picker needs no new label in any of the twelve locales and no copy key is added. The material is confined to the functional layer ? the one-line store header, the bottom search/scan dock, and the sheets ? while answer cards, list rows and the page ground stay on an opaque content surface, because glass over a content container blurs the hierarchy it exists to create. Neubrutalism keeps its own grammar (ink outlines, hard offset shadows, square corners, no blur) and is reached only by a stored pick or the picker. The stored choice, the `?theme=` single-load override and the precedence rule are untouched; only the default and the rendering of light/dark change. The six states, the copy, the three-row limit, the data contract and every flow stay identical. | Apple's own rule is that the material belongs to floating controls and navigation, not to content containers. Making it a fifth theme would double the palette matrix (new material and neubrutalism, each in light and dark) without adding a choice a shopper can meaningfully evaluate, and an app-specific appearance picker beyond light/dark runs against `dark-mode.md › Best practices`. Rendering it as the light/dark pair keeps four options, keeps every locale's copy unchanged, and lets the out-of-box state be the OS?which is what a first-time visitor expects. | junghun.seo |
+```
+
+**Bible에서 함께 고칠 곳**: `Interface/availability-check.md` §5(외형)와
+`Interface/alternative-discovery.md` §5의 "OS 추종 라이트/다크 둘뿐" 서술에 **"앱 내 4택
+(시스템·밝게·어둡게·네오 브루털리즘), 기본값 = 시스템"** 을 추가. `shared/`의 D083 글래스
+서술에 "유리는 기능 크롬에만, 답 카드는 불투명 표면" 1줄. 6상태·카피·플로우 문서는 **수정 없음**.
+
+## 11. D094 — 답 카드는 내용 높이, 기본 화면은 독까지 (owner 결정, 2026-12-10)
+
+**제보·실측**: 배포 `9b84774`에서 390×844 기준 Success 카드가 마지막 요소보다 **68px** 길고,
+Flow 3 빈 답 카드가 상태 블록보다 **461px** 길었다(카드 750px, 블록 185px). 기본 화면은
+390×844에서 **257px** 띠가 비어 있었다.
+
+**앱 구현(2026-12-11)**: `.answer-card`가 `flex: 0 1 auto`로 내용에서 끝난다. 기본 화면은
+`.surface-content > .how-it-works:nth-last-child(2)`가 독까지 자라고 3단계를 `space-between`으로
+분배한다(최근 검색·최근 본 행이 끼면 늘어나지 않는다). 독은 모든 상태에서 안전영역 위 16px에
+계속 떠 있다. **계획 §3 P2의 "320px에서 독이 3단계를 19px 덮는다"는 재측정 결과 결함이
+아니었다** — 최대 스크롤에서 3단계 bottom이 독 top 위에 있고(320×568: 486 < 496),
+`padding-block-end` 예약은 375×667의 "스크롤 0" e2e 계약을 깨므로 넣지 않았다.
+
+```markdown
+| D094 | 2026-12-10 | 06_Product/daiso-companion | The answer card sizes to its content in every answer state and stops stretching to the bottom of the viewport, and the Default screen's walkthrough panel grows to meet the floating dock so the entry screen carries no unexplained band. Measured before the change at 390×844: the Success-out card ran 68px past its last element, the Flow 3 empty answer ran 461px past its state block, and the Default screen left a 257px empty band. The card keeps its role as the single dominant element (L1) and keeps its top alignment; it simply ends where its content ends, with the page ground carrying the remainder. The walkthrough grows only while it sits directly above the dock, so recent-search and recently-viewed rows never get pushed past the fold. The dock still floats 16px above the safe area in every state, and no scroll container reserves extra bottom padding for it (the 320px measurement that suggested an overlap did not reproduce at maximum scroll). The six states, the copy, the three-row limit and the flows are unchanged. | A container that continues past its content reads as an accident, not as structure, and a screen whose bottom third is empty makes the floating dock read as abandoned rather than as chrome. Growing the panel only in the one position where nothing follows it keeps the fix from becoming a CLS source on screens that do have recent rows. | junghun.seo |
+```
+
+**Bible에서 함께 고칠 곳**: `Interface/availability-check.md` §2 IA 표 또는 §5 레이아웃
+문단에 "답 카드 높이 = 내용 높이(뷰포트를 채우지 않는다)", "기본 상태의 3단계 패널은 독까지
+자란다"를 명시. 6상태·카피·3행 상한은 불변.
