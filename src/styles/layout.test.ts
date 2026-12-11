@@ -390,11 +390,18 @@ test('the entry headline reads large-title (weight count unchanged)', () => {
   expect(rule).toMatch(/margin:\s*var\(--space-2xl\) 0 var\(--space-md\)/);
 });
 
-// Refine pass 2 (2026-10-12-ui-refine-design.md §2) — positive assertions only.
-test('status pills tint without touching icon + text discipline', () => {
-  expect(ruleFor('.status-pill')).toMatch(/border-radius:\s*var\(--radius-pill\)/);
-  expect(ruleFor('.status-pill--success')).toMatch(/background:\s*var\(--tint-success\)/);
-  expect(ruleFor('.status-pill--neutral')).toMatch(/background:\s*var\(--tint-neutral\)/);
+// 2026-12-10 redesign (P10): the hero is a leading rule, not a tinted pill — at Display size the
+// box read as a second control. The tone survives on the rule colour; icon + text are untouched.
+test('the status hero is a tone rule, not a filled pill', () => {
+  expect(ruleFor('.status-pill')).toMatch(/border-inline-start:\s*3px solid/);
+  expect(ruleFor('.status-pill')).not.toMatch(/background:/);
+  expect(ruleFor('.status-pill')).toMatch(/border-radius:\s*0/);
+  expect(ruleFor('.status-pill--success')).toMatch(
+    /border-inline-start-color:\s*var\(--color-success\)/,
+  );
+  expect(ruleFor('.status-pill--neutral')).toMatch(
+    /border-inline-start-color:\s*var\(--text-secondary\)/,
+  );
 });
 
 test('.error-banner carries its tint (icon + sentence discipline unchanged)', () => {
@@ -500,6 +507,30 @@ test('Flow 3’s subordinate actions keep 44px targets, never a competing filled
   expect(address).toMatch(/min-height:\s*44px/);
   const ladder = ruleFor('.alt-ladder');
   expect(ladder).toMatch(/gap:\s*var\(--space-sm\)/);
+});
+
+// 2026-12-10 redesign (P5): the card is a paper label, so it ends with its content. `flex: 1`
+// used to stretch it to the dock and leave a 461px void inside short answers.
+test('the answer card ends with its content instead of stretching to the dock', () => {
+  expect(ruleFor('.answer-card')).toMatch(/flex:\s*0 1 auto/);
+});
+
+// P1: entry fills the column only while the walkthrough sits directly above the dock. The dock is
+// the last child, so the card is `nth-last-child(2)`; recent rows in between disqualify it.
+test('entry grows the walkthrough to the dock only when nothing sits between them', () => {
+  expect(ruleFor('.surface-content > .how-it-works:nth-last-child(2)')).toMatch(/flex:\s*1 1 auto/);
+  expect(
+    ruleFor('.surface-content > .how-it-works:nth-last-child(2) .how-it-works__steps'),
+  ).toMatch(/justify-content:\s*space-between/);
+});
+
+// P7: the two tertiary actions share one row at equal width/height.
+test('the two tertiary answer actions share an equal-width row', () => {
+  expect(ruleFor('.answer-actions')).toMatch(/display:\s*flex/);
+  expect(ruleFor('.answer-actions')).toMatch(/gap:\s*var\(--space-sm\)/);
+  const child = ruleFor('.answer-card .answer-actions > button');
+  expect(child).toMatch(/flex:\s*1 1 0/);
+  expect(child).toMatch(/margin:\s*0/);
 });
 
 test('the answer card centres with auto margins, never justify-content (overflow-safe)', () => {

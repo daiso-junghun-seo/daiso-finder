@@ -4,6 +4,7 @@ const DARK_MARKER = '@media (prefers-color-scheme: dark)';
 
 const REQUIRED_TOKENS = [
   '--surface-solid',
+  '--surface-app',
   '--text-primary',
   '--text-secondary',
   '--surface-glass-tint',
@@ -46,6 +47,7 @@ const THEME_SENSITIVE = [
   '--color-text',
   '--color-accent',
   '--text-secondary',
+  '--surface-app',
   '--surface-glass-tint',
   '--surface-glass-tint-raised',
   '--glass-text-shadow',

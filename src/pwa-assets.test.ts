@@ -31,9 +31,10 @@ test('index.html links the browser-tab icon', () => {
 });
 
 test('theme-color matches the app surface in each system theme', () => {
-  const light = html.indexOf('<meta name="theme-color" content="#ffffff" />');
+  // 2026-12-10 redesign: the app column is the grouped ground (#f2f2f7 / #000), not the card white.
+  const light = html.indexOf('<meta name="theme-color" content="#f2f2f7" />');
   const dark = html.indexOf(
-    '<meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)" />',
+    '<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />',
   );
   expect(light).toBeGreaterThan(-1);
   expect(dark).toBeGreaterThan(light);

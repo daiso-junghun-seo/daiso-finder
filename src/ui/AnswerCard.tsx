@@ -317,18 +317,23 @@ function renderSuccess(
             reachable from a yes, as a SECONDARY action. It deliberately is not cta--primary — 위치
             안내 stays the single primary and the card keeps its "one glance, no competition"
             contract. The label is Flow 3's own entry vocabulary (the same text the negative states
-            use), so the shopper meets one name for one destination. */}
-        {onSeeAlternatives && (
-          <button
-            ref={alternativesButtonRef}
-            type="button"
-            className="text-label"
-            onClick={onSeeAlternatives}
-          >
-            {SUCCESS_OUT_CTA}
-          </button>
+            use), so the shopper meets one name for one destination. 2026-12-10: the two tertiary
+            actions share one equal-width row (layout.css .answer-actions). */}
+        {(onSeeAlternatives || onAdd) && (
+          <div className="answer-actions">
+            {onSeeAlternatives && (
+              <button
+                ref={alternativesButtonRef}
+                type="button"
+                className="text-label"
+                onClick={onSeeAlternatives}
+              >
+                {SUCCESS_OUT_CTA}
+              </button>
+            )}
+            {addButton(ADD_TO_CART_BUTTON, onAdd)}
+          </div>
         )}
-        {addButton(ADD_TO_CART_BUTTON, onAdd)}
       </div>
     );
   }

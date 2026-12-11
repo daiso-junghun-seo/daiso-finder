@@ -1,6 +1,6 @@
 :root {
   --color-bg: #ffffff;
-  --color-text: #1a1a1a;
+  --color-text: #1c1c1e;
   --color-accent: #e60012;
   --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI",
     Roboto, sans-serif;
@@ -11,10 +11,13 @@
   --font-size-body: 16px;
   --line-height-body: 1.5;
 
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 20px;
+  /* iOS radius grammar (2026-12-10 redesign): one step rounder than the old 8/12/16/20 so the
+     paper cards and the glass chrome share a softer corner language. Neubrutalism still squares
+     every one of them to 0. */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 22px;
   --radius-pill: 999px;
 
   --space-xs: 4px;
@@ -24,25 +27,27 @@
   --space-xl: 24px;
   --space-2xl: 32px; /* hero top air + empty-state breathing (UI_Improvement_Plan §2.1) */
 
-  /* Taste pass: warm paper ground. Red is rationed to the scan primary + focus ring —
-     secondary actions go neutral (red everywhere reads cheap). Every text-bearing
-     pair re-verified mechanically in contrast.test.ts. */
-  --ground: #f2f1ee;
+  /* iOS grouped-background pair (2026-12-10 redesign, D093 draft): the app column is the grouped
+     ground and cards are the paper surface on top of it, so a card is visible as a lighter object
+     rather than as the same colour as the page. `--surface-app` is what <main> paints; it is a
+     separate token because neubrutalism keeps its loud yellow ground and a paper column. */
+  --ground: #f2f2f7;
+  --surface-app: #f2f2f7;
   --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.08);
   --tint-success: #e8f5ec;
   --tint-error: #fdeceb;
-  --tint-neutral: #ececea;
+  --tint-neutral: #ececf0;
 
   /* Ink primary (taste-2): near-black CTA + white text. The DAISO red read cheap at
      button scale, so red leaves the action system entirely — --color-accent stays as
      a brand reserve, referenced by nothing rendered. Pinned in contrast.test.ts. */
-  --action-bg: #1b1b1d;
+  --action-bg: #1c1c1e;
   --action-fg: #ffffff;
   --focus-ring: 2px solid var(--action-bg);
 
   --surface-solid: var(--color-bg);
   --text-primary: var(--color-text);
-  --text-secondary: #595959;
+  --text-secondary: #5f5f66; /* 6.33:1 on the card, 5.68:1 on the grouped ground (contrast.test.ts) */
   --surface-glass-tint: rgba(255, 255, 255, 0.92); /* light; ≥4.5:1 worst-case composite incl. --color-success (B14) */
   --surface-glass-tint-raised: rgba(255, 255, 255, 0.96); /* adaptive: hover/focus move toward legibility (visibly above the 0.92 base) */
   --glass-blur: 16px; /* taste-clarity: doubled for visible depth. GPU watch: mid-range
@@ -71,6 +76,7 @@
   /* Yellow field + black ink is the whole point of the style, so the ground is loud and every
      surface that carries text stays paper. */
   --ground: #ffe14d;
+  --surface-app: #fffdf5;
   --surface-solid: #fffdf5;
   --text-primary: #101010;
   --text-secondary: #3d3d3d;
@@ -103,21 +109,22 @@
    always wins over the OS — before this, the media query would repaint a picked light theme. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
-    --color-bg: #121212;
+    --color-bg: #1c1c1e;
     --color-text: #f2f2f2;
-    --color-accent: #ff4d5e;
+    --color-accent: #ff453a;
     /* Dark primary flips to near-white (iOS idiom) with near-black text. */
-    --action-bg: #f5f5f5;
-    --action-fg: #121212;
+    --action-bg: #f2f2f2;
+    --action-fg: #1c1c1e;
     --ground: #000000;
+    --surface-app: #000000;
     --surface-solid: #1c1c1e;
     --shadow-card: 0 0 0 transparent;
     --tint-success: #0f2a1a;
     --tint-error: #331413;
-    --tint-neutral: #262628;
-    --text-secondary: #c7c7c7;
-    --surface-glass-tint: rgba(18, 18, 18, 0.85);
-    --surface-glass-tint-raised: rgba(18, 18, 18, 0.92);
+    --tint-neutral: #2c2c2e;
+    --text-secondary: #a1a1a6; /* 6.61:1 on the card (contrast.test.ts) */
+    --surface-glass-tint: rgba(28, 28, 30, 0.92);
+    --surface-glass-tint-raised: rgba(28, 28, 30, 0.96);
     --glass-text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
     --surface-scrim: rgba(0, 0, 0, 0.6);
     --color-success: #4ade80;
@@ -133,20 +140,21 @@
    drift fails the build instead of shipping a theme that only looks right in one mode.
    Light needs no block: the base `:root` above IS light, and the scoped media query leaves it be. */
 :root[data-theme="dark"] {
-  --color-bg: #121212;
+  --color-bg: #1c1c1e;
   --color-text: #f2f2f2;
-  --color-accent: #ff4d5e;
-  --action-bg: #f5f5f5;
-  --action-fg: #121212;
+  --color-accent: #ff453a;
+  --action-bg: #f2f2f2;
+  --action-fg: #1c1c1e;
   --ground: #000000;
+  --surface-app: #000000;
   --surface-solid: #1c1c1e;
   --shadow-card: 0 0 0 transparent;
   --tint-success: #0f2a1a;
   --tint-error: #331413;
-  --tint-neutral: #262628;
-  --text-secondary: #c7c7c7;
-  --surface-glass-tint: rgba(18, 18, 18, 0.85);
-  --surface-glass-tint-raised: rgba(18, 18, 18, 0.92);
+  --tint-neutral: #2c2c2e;
+  --text-secondary: #a1a1a6; /* 6.61:1 on the card (contrast.test.ts) */
+  --surface-glass-tint: rgba(28, 28, 30, 0.92);
+  --surface-glass-tint-raised: rgba(28, 28, 30, 0.96);
   --glass-text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
   --surface-scrim: rgba(0, 0, 0, 0.6);
   --color-success: #4ade80;
@@ -195,14 +203,19 @@ body {
   } /* immediate cuts (Interface §3) */
 }
 
-/* Typography mapping (Interface §5). Display + price hero ride the rounded stack. */
+/* Typography mapping (Interface §5). Display + price hero ride the rounded stack.
+   Scale (2026-12-10 redesign): Display 28/34 (Title 1), Heading 17/22 (Headline), Body 16/24
+   (Bible's floor — unchanged), Caption 13/18. Line boxes are unitless so 200% text scale grows
+   them instead of clipping. */
 .text-display {
   font-family: var(--font-display);
-  font-size: 1.5rem;
+  font-size: 1.75rem;
+  line-height: 1.21;
   font-weight: 700;
 }
 .text-heading {
-  font-size: 1.125rem;
+  font-size: 1.0625rem;
+  line-height: 1.294;
   font-weight: 600;
 }
 .text-body {
@@ -211,6 +224,7 @@ body {
 }
 .text-caption {
   font-size: 0.8125rem;
+  line-height: 1.385;
   color: var(--text-secondary);
 }
 .text-label {

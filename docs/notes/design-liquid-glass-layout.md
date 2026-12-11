@@ -474,3 +474,90 @@ tsc clean, biome 257 files, vitest **1,195**(104 files) — 전체 실행에서 
 `getUserMedia` 5s 타임아웃 1건이 부하에 따라 간헐 실패했고 단독 실행에서는 60/60 통과했다
 (환경 jsdom 생성 104회, 1,800s). coverage 실행에서는 1,195 전부 통과, Playwright **111**
 통과, build 통과.
+
+---
+
+## 13. 2단계 실행 기록 — 토큰·레이아웃 구조 (2026-12-11)
+
+### 13.1 토큰
+
+`tokens.css`의 라이트/다크/네오 3테마를 iOS 그룹 배경 팔레트로 교체했다.
+
+| 역할 | Light | Dark | Neo |
+|---|---|---|---|
+| 앱 지면 `--surface-app` | `#f2f2f7` | `#000000` | `#fffdf5` |
+| 카드/종이 `--surface-solid` | `#ffffff` | `#1c1c1e` | `#fffdf5` |
+| 본문 잉크 | `#1c1c1e` | `#f2f2f2` | `#101010` |
+| 보조 텍스트 | `#5f5f66` | `#a1a1a6` | `#3d3d3d` |
+| 중립 틴트 | `#ececf0` | `#2c2c2e` | `#efece1` |
+| 액션 | `#1c1c1e` / `#fff` | `#f2f2f2` / `#1c1c1e` | `#101010` / `#fff` |
+
+- 반경 `10/14/18/22`(기존 `8/12/16/20`), 타입 Display `28/1.21`, Heading `17/1.294`,
+  Caption `13/1.385`, Body `16/24`(Bible 하한 불변). 값은 모두 단위 없는 행간이라 200% 배율에서
+  클리핑되지 않는다.
+- `main`은 `--surface-solid`(카드색) 대신 `--surface-app`(지면색)을 칠한다. 이제 카드가 지면보다
+  한 단계 밝은 객체로 보인다. 네오는 지면이 노랑(`#ffe14d`)이고 앱 컬럼만 종이색이다.
+- `index.html`의 `theme-color`는 `#f2f2f7` / `#000000`(다크). `pwa-assets.test.ts`가 새 값을
+  고정한다.
+- `contrast.test.ts`에 지면 위 `--text-primary`·`--text-secondary` 4.5:1, 그리고
+  카드≠지면(1.08:1 초과, 네오 제외) 계약을 추가했다. `tokens.test.ts`는 `--surface-app`이
+  라이트 블록에 있는지 검사한다.
+
+실측(390×844, `vite dev`, localStorage 시드):
+
+| | main 배경 | how-it-works 배경 | 독 배경 | H1 |
+|---|---|---|---|---|
+| Light | `rgb(242,242,247)` | `rgb(236,236,240)` | `rgba(255,255,255,.92)` | `28/33.88` |
+| Dark | `rgb(0,0,0)` | `rgb(44,44,46)` | `rgba(28,28,30,.92)` | `28/33.88` |
+| Neo | `rgb(255,253,245)` | `rgb(239,236,225)` | `#fffdf5` | `28/33.88` |
+
+### 13.2 P1 — 기본 화면이 독까지 채우기
+
+`.surface-content > .how-it-works:nth-last-child(2)`에 `flex: 1 1 auto` + 세로 flex,
+그 안의 `.how-it-works__steps`에 `flex: 1` / `space-between`을 걸었다. 독이
+`.surface-content`의 마지막 자식이라 `:last-child`가 아니라 `nth-last-child(2)`다. 최근 검색·최근
+본 상품이 있으면 그 행들이 카드와 독 사이에 들어오므로 카드는 이 조건에 해당하지 않아 늘어나지
+않고 내용 높이를 지킨다(그 행들을 화면 밖으로 밀지 않기 위함).
+
+390×844: 카드 top 240 → bottom **760**(h 520, 이전 246), steps h **470**, 독 top 772, 문서 844
+(스크롤 0). 320×568: 카드 h 246 그대로(자유 공간이 없음), 독 top 496, 문서 570(스크롤 2px).
+
+### 13.3 P5 — 답 카드는 내용 높이
+
+`.answer-card`의 `flex: 1`을 `flex: 0 1 auto`로 바꿨다. 카드는 종이 라벨이므로 내용에서 끝나고,
+남는 지면은 카드 아래에 놓인다.
+
+- Success(inStock) 390: 카드 h **283**(top 74 → bottom 357). 375×667: h 283, 문서 667 → **스크롤 0**
+  (기존 e2e 계약 유지).
+- Flow 3 빈 답 390: 카드 h **296**(이전 766, 본문 185px가 카드 중앙에 떠 있던 461px 공백 제거).
+  Flow 3 목록: h 320.
+
+### 13.4 P7 — 보조 액션 2열
+
+Success의 `대안 보기` + `담기`를 `.answer-actions` 래퍼로 묶고
+`.answer-card .answer-actions > button { flex: 1 1 0; margin: 0 }` + 컨테이너 `gap`.
+같은 폭·같은 높이가 됐다.
+
+| 폭 | 대안 보기 | 담기 |
+|---|---|---|
+| 390 | 155×45 | 155×45 |
+| 375 | 148×45 | 148×45 |
+
+이전에는 127px vs 68px로 높이부터 달라 tertiary 두 개가 위계처럼 읽혔다. `addButton`이 없으면
+(`onAdd` 미주입) 래퍼는 한 버튼만 렌더한다.
+
+### 13.5 P10 — 히어로는 왼쪽 규칙선
+
+`.status-pill`에서 채운 알약(`background` + `border-radius: pill`)을 제거하고
+`border-inline-start: 3px solid` + 왼쪽 10px 들여쓰기로 바꿨다. 톤은 규칙선 색이 운반한다:
+success `--color-success`, neutral `--text-secondary`. 아이콘 + 문장은 그대로다.
+네오는 예외로 상자를 유지한다(`2px solid` + `padding: 6px 12px` — 검정 테두리·오프셋 그림자가
+그 테마의 문법).
+
+실측: Success 히어로 배경 `rgba(0,0,0,0)`, 규칙선 `3px solid rgb(10,122,61)`(라이트 success) /
+`rgb(95,95,102)`(neutral). 다크 success는 `--color-success`가 밝은 초록으로 바뀐다.
+
+### 13.6 게이트
+
+tsc clean, biome **257** files, vitest **1,206**(104 files), coverage 1,206 전부 통과(임계값
+하향 없음), Playwright **111**, build 통과.

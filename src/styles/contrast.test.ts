@@ -159,6 +159,34 @@ for (const { name, tokens } of THEMES) {
     );
   });
 
+  // The grouped ground carries the caption line and the walkthrough eyebrow, so both text roles
+  // must hold there too (2026-12-10 redesign: the app column stopped being card-white).
+  test(`[${name}] --text-primary on the app ground holds ≥4.5:1`, () => {
+    expect(solidRatio(tokens, '--text-primary', '--surface-app')).toBeGreaterThanOrEqual(THRESHOLD);
+  });
+
+  test(`[${name}] --text-secondary on the app ground holds ≥4.5:1`, () => {
+    expect(solidRatio(tokens, '--text-secondary', '--surface-app')).toBeGreaterThanOrEqual(
+      THRESHOLD,
+    );
+  });
+
+  // P3: the card has to read as a surface on top of the ground, not as the same colour. 1.4.11's
+  // 3:1 is for controls; a grouping container is not one, so the bar here is "visibly apart" —
+  // but solid white on solid white (the pre-redesign pair) is exactly the bug this pins.
+  // Neubrutalism is excluded on purpose: its card and column are the same paper and the 3px ink
+  // outline is what separates them.
+  if (name !== 'neobrutalism') {
+    test(`[${name}] the card surface is not the same colour as the app ground`, () => {
+      const card = resolveRaw(tokens, '--surface-solid');
+      const app = resolveRaw(tokens, '--surface-app');
+      expect(card).not.toBe(app);
+      expect(
+        contrastRatio(colorOf(tokens, '--surface-solid'), colorOf(tokens, '--surface-app')),
+      ).toBeGreaterThan(1.08);
+    });
+  }
+
   test(`[${name}] --color-success on --surface-solid holds ≥4.5:1`, () => {
     expect(solidRatio(tokens, '--color-success', '--surface-solid')).toBeGreaterThanOrEqual(
       THRESHOLD,
@@ -274,7 +302,7 @@ test('parser found both themes (guards against silent regex drift)', () => {
   }
   // Light and dark must actually diverge — otherwise the dark override block was not found.
   expect(resolveRaw(darkTokens, '--color-bg')).not.toBe(resolveRaw(lightTokens, '--color-bg'));
-  expect(resolveRaw(darkTokens, '--color-bg')).toBe('#121212');
+  expect(resolveRaw(darkTokens, '--color-bg')).toBe('#1c1c1e');
   expect(resolveRaw(lightTokens, '--color-bg')).toBe('#ffffff');
   // Same guard for the opt-in theme: if its block were swallowed by the light slice, every
   // contrast check above would still pass while measuring the wrong palette.

@@ -10,7 +10,7 @@ main {
      main sibling and stays full-width. */
   max-width: 480px;
   margin-inline: auto;
-  background-color: var(--surface-solid);
+  background-color: var(--surface-app);
 }
 
 @media (min-width: 520px) {
@@ -33,7 +33,10 @@ main {
    Padding keeps text off the glass edge; long product names wrap inside it (floor).
    Enter motion (redesign, Bible §3 150–300ms): opacity + rise only. */
 .answer-card {
-  flex: 1;
+  /* Content height (2026-12-10 redesign, D094 draft): the card is a paper label, not a pane of
+     glass, so it ends with its content and the leftover ground sits below it. `flex: 1` used to
+     stretch the surface to the dock and leave a 461px void inside short answers. */
+  flex: 0 1 auto;
   display: flex;
   flex-direction: column;
   padding: 20px;
@@ -187,6 +190,14 @@ input[type="checkbox"] {
 /* ≥ 8px between adjacent answer-card actions (franchise CTA + 다시 확인 in Error(cached)). */
 .answer-card button + button {
   margin-inline-start: 8px;
+}
+
+/* Two equal secondary actions (2026-12-10 redesign, P7): Success pairs 대안 보기 with 담기, and
+   unlike intrinsic widths made two tertiary actions read as a hierarchy (127 vs 68px before this).
+   Flex equalises both axes; the container's gap replaces the 8px sibling margin. */
+.answer-card .answer-actions > button {
+  flex: 1 1 0;
+  margin: 0;
 }
 
 /* Usability floor (2026-10-11-ui-floor-pass-design.md §2) — bounds and row structure only,
@@ -426,6 +437,12 @@ input[type="checkbox"] {
   margin-top: var(--space-sm);
 }
 
+.answer-actions {
+  display: flex;
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
+}
+
 /* Owner decision §B52 — passive three-step walkthrough on entry and in the empty list. It never
    gates the first answer (Anti-goal 4). Rows reserve three caption lines each, so switching
    guidance language (ko → ru/mn, a longer wrap) does not move anything below (CLS). */
@@ -434,6 +451,17 @@ input[type="checkbox"] {
   padding: var(--space-md);
   border-radius: var(--radius-lg);
   background: var(--tint-neutral);
+}
+
+/* Entry fills the column down to the dock (2026-12-10 redesign, P1). Scoped to the card that sits
+   directly above the dock (`nth-last-child(2)`, because the dock is the last child): with recent
+   searches or viewed rows in between, the walkthrough is not that element and stays content-high,
+   so stretching never pushes those rows past the fold. The steps spread with space-between, which
+   turns the leftover height into air between the three rows instead of one dead band at the bottom. */
+.surface-content > .how-it-works:nth-last-child(2) {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
 }
 
 .how-it-works__title {
@@ -470,6 +498,13 @@ input[type="checkbox"] {
   color: var(--action-fg);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+}
+
+/* Only the growing entry card spreads its rows; everywhere else the steps keep their rhythm.
+   Placed after the base rule so layout.test.ts's first-match slicer reads the base contract. */
+.surface-content > .how-it-works:nth-last-child(2) .how-it-works__steps {
+  flex: 1;
+  justify-content: space-between;
 }
 
 /* Owner decision §B52 — stock matching inside the list. Rows are quiet cards; only a full
@@ -1321,19 +1356,23 @@ main h1 {
 /* Status pill: icon + declarative text unchanged, tinted ground beneath. Tone classes
    pick the verified pair (contrast.test.ts); never color alone — icon + text stay. */
 .status-pill {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 6px;
-  border-radius: var(--radius-pill);
-  padding: 8px 16px;
+  margin: 0;
+  /* Left rule, not a filled pill (2026-12-10 redesign, P10): the sentence is the signal and the
+     3px bar carries the tone. A tinted rounded box at Display size read as a second button. */
+  padding: 2px 0 2px 10px;
+  border-inline-start: 3px solid var(--text-secondary);
+  border-radius: 0;
 }
 
 .status-pill--success {
-  background: var(--tint-success);
+  border-inline-start-color: var(--color-success);
 }
 
 .status-pill--neutral {
-  background: var(--tint-neutral);
+  border-inline-start-color: var(--text-secondary);
 }
 
 /* Error banner carries its tint; the ⚠ + sentence discipline is unchanged. */
