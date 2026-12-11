@@ -628,6 +628,10 @@ main {
 main h1 {
   font-size: 1.75rem;
   font-weight: 700;
+  /* Large-title line box: 28/34, Apple's Title 1 ratio (measured 2026-12-10: the inherited 1.5
+     rendered 28/42 and cost 16px across the two-line Korean headline). Unitless, so it still
+     scales with the root font at 200% text size instead of clipping. */
+  line-height: 1.21;
   /* Tight headline (Refactoring UI — capped at -0.02em so Hangul jamo never clump). */
   letter-spacing: -0.02em;
   margin: var(--space-2xl) 0 var(--space-md);
@@ -693,12 +697,13 @@ main h1 {
 }
 
 /* Utility cluster: appearance, language and install (owner decision 2026-12-07). Right-aligned,
-   never wrapped. 4px between icons — the buttons themselves stay 44px. */
+   never wrapped. 8px between icons so the two targets read as separate buttons, not one blob
+   (measured 2026-12-10: 4px); the buttons themselves stay 44px. */
 .store-context-utilities {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: var(--space-xs);
+  gap: var(--space-sm);
   flex: none;
 }
 
@@ -1577,8 +1582,27 @@ main h1 {
   }
 }
 
-/* 200% text scale on a phone leaves ~195 CSS px. One row cannot hold the input and the
-   scan button there (25px horizontal overflow measured 2026-11-08); stack them instead. */
+/* Narrow phones: the scan button keeps its 44px target and drops its visible label, so the field
+   keeps a readable width. Measured 2026-12-10 at 320px: the fixed Bible label ("바코드 스캔"
+   135px, "Сканировать" 163px) left the input 115px in Korean and 88px in Russian. Icon-only the
+   field gets 206px at 320 and 246px at 360, and the dock stays one row (62px) — the viewfinder
+   glyph is the scan entry and the accessible name is still SCAN_BUTTON_LABEL in every locale
+   (aria-label, untouched copy). */
+@media (max-width: 360px) {
+  .scan-button--primary {
+    inline-size: 44px;
+    min-inline-size: 44px;
+    padding-inline: 0;
+    justify-content: center;
+  }
+
+  .scan-button__label {
+    display: none;
+  }
+}
+
+/* 200% text scale on a phone leaves ~195 CSS px. One row cannot hold the input and any tap target
+   there (25px horizontal overflow measured 2026-11-08); stack them instead. */
 @media (max-width: 300px) {
   .search-bar {
     flex-wrap: wrap;

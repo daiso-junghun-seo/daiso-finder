@@ -81,7 +81,9 @@ export function SearchBar({
           >
             <path d="M1 6V1h5M12 1h5v5M17 12v5h-5M6 17H1v-5" />
           </svg>
-          {scanLabel}
+          {/* Visually dropped below 360px so the field keeps its width; the button's aria-label
+              still names the action in every locale (layout.css, narrow-phone block). */}
+          <span className="scan-button__label">{scanLabel}</span>
         </button>
       </form>
     </GlassSurface>

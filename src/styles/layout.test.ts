@@ -383,6 +383,8 @@ test('the page opts into the safe-area insets', () => {
 test('the entry headline reads large-title (weight count unchanged)', () => {
   const rule = ruleFor('main h1');
   expect(rule).toMatch(/font-size:\s*1\.75rem/);
+  // Apple's Title 1 ratio is 28/34; the inherited 1.5 rendered 28/42 (measured 2026-12-10).
+  expect(rule).toMatch(/line-height:\s*1\.21/);
   expect(rule).toMatch(/font-weight:\s*700/);
   expect(rule).toMatch(/letter-spacing:\s*-0\.02em/);
   expect(rule).toMatch(/margin:\s*var\(--space-2xl\) 0 var\(--space-md\)/);
@@ -455,6 +457,8 @@ test('the store line keeps one row that cannot overlap or outgrow the header', (
   const utilities = ruleFor('.store-context-utilities');
   expect(utilities).toMatch(/flex:\s*none/);
   expect(utilities).toMatch(/justify-content:\s*flex-end/);
+  // 8px, not 4px (measured 2026-12-10): two 44px targets 4px apart read as one control.
+  expect(utilities).toMatch(/gap:\s*var\(--space-sm\)/);
 });
 
 test('the Flow 2 back control keeps a 44px target and the location line stays dominant', () => {
@@ -591,8 +595,13 @@ test('mid-height phones budget the photo against the taller two-tier store bar',
   expect(mid).toMatch(/\.answer-card \.product-photo\s*\{[^}]*max-height:\s*calc\(100vh - 532px\)/);
 });
 
-test('200% scale stacks the search row instead of overflowing sideways', () => {
-  const narrow = blockFor('@media (max-width: 300px)');
-  expect(narrow).toMatch(/\.search-bar\s*\{[^}]*flex-wrap:\s*wrap/);
-  expect(narrow).toMatch(/\.search-field\s*\{[^}]*flex-basis:\s*100%/);
+test('narrow phones keep the field readable by dropping the scan label, not the target', () => {
+  // 320px measured 2026-12-10: input 115px ko / 88px ru while the Bible scan label is fixed width.
+  const narrow = blockFor('@media (max-width: 360px)');
+  expect(narrow).toMatch(/\.scan-button--primary\s*\{[^}]*inline-size:\s*44px/);
+  expect(narrow).toMatch(/\.scan-button__label\s*\{[^}]*display:\s*none/);
+  // The 200% text-scale case still stacks instead of overflowing sideways (unchanged).
+  const stacked = blockFor('@media (max-width: 300px)');
+  expect(stacked).toMatch(/\.search-bar\s*\{[^}]*flex-wrap:\s*wrap/);
+  expect(stacked).toMatch(/\.search-field\s*\{[^}]*flex-basis:\s*100%/);
 });
