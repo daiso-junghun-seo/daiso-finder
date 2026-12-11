@@ -43,6 +43,15 @@ test('reduced-transparency fallback forces the blur off (solid is the base layer
   expect(reducedBlock).toContain('background: var(--surface-solid) !important');
 });
 
+// 2026-12-10 redesign: glass is chrome only (HIG liquid-glass.md › The two layers). The answer card
+// keeps the class but must never composite the page behind it, even where blur is supported.
+test('the answer card stays matte inside @supports — glass is chrome only', () => {
+  expect(supportsBlock).toMatch(
+    /\.glass-surface\.answer-card[^{]*\{[^}]*background:\s*var\(--surface-solid\)/,
+  );
+  expect(supportsBlock).toMatch(/\.glass-surface\.answer-card[^{]*\{[^}]*backdrop-filter:\s*none/);
+});
+
 test('the glass text-shadow is applied only inside @supports; outside it only the reduced reset appears', () => {
   expect(supportsBlock).toContain('text-shadow: var(--glass-text-shadow);');
   const outsideSupports = css.replace(supportsBlock, '');

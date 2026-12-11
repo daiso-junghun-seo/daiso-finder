@@ -21,6 +21,20 @@
   .glass-surface:focus-within {
     background: var(--surface-glass-tint-raised);
   }
+
+  /* The answer card is content, not chrome (2026-12-10 redesign; HIG liquid-glass.md › The two
+     layers: glass belongs to the functional layer, the answer belongs to the content layer). It
+     keeps the glass class for structure but paints the solid paper and never blurs what is behind
+     it, so the product/answer stays the one legible object. Chrome (header, dock, sheets) is
+     untouched. Higher specificity than the hover rule above, so the raised tint cannot win here. */
+  .glass-surface.answer-card,
+  .glass-surface.answer-card:hover,
+  .glass-surface.answer-card:focus-within {
+    background: var(--surface-solid);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    text-shadow: none;
+  }
 }
 
 @media (prefers-reduced-transparency: reduce) {

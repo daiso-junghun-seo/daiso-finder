@@ -605,6 +605,23 @@ input[type="checkbox"] {
   max-height: clamp(120px, 30vh, 260px);
   border-radius: var(--radius-md);
   object-fit: contain;
+  /* A neutral slot behind the bitmap, so a transparent PNG or a letterboxed photo never sits on
+     bare card white (2026-12-10 redesign, P4). */
+  background: var(--tint-neutral);
+}
+
+/* P4 dark: vendor photos ship a white background and would glow against the night ground
+   (dark-mode.md › Dark Mode colors — "Soften the color of white backgrounds"). Dim the bitmap
+   only; the card and its text keep full contrast. Both the explicit dark theme and the
+   OS-following default need it; neubrutalism's paper ground is excluded on purpose. */
+:root[data-theme="dark"] .answer-card .product-photo {
+  filter: brightness(0.88);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .answer-card .product-photo {
+    filter: brightness(0.88);
+  }
 }
 
 /* Presentation polish (2026-10-12-ui-polish-design.md) — flat selectors (ruleFor idiom),

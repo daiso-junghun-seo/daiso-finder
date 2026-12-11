@@ -206,6 +206,18 @@ test('.answer-card keeps text off the glass edge and photos inside the card', ()
   expect(photo).toMatch(/object-fit:\s*contain/);
 });
 
+// P4 (2026-12-10 redesign): a neutral slot under every answer photo, and a dimmed bitmap in dark so
+// a vendor's white background does not glow on the night ground.
+test('answer photos get a neutral slot and are dimmed in dark', () => {
+  expect(ruleFor('.answer-card .product-photo')).toMatch(/background:\s*var\(--tint-neutral\)/);
+  expect(css).toMatch(
+    /:root\[data-theme="dark"\] \.answer-card \.product-photo \{[^}]*filter:\s*brightness\(0\.88\)/,
+  );
+  expect(css).toMatch(
+    /@media \(prefers-color-scheme: dark\) \{[\s\S]*?:root:not\(\[data-theme\]\) \.answer-card \.product-photo \{[^}]*filter:\s*brightness\(0\.88\)/,
+  );
+});
+
 // UI polish (2026-10-12-ui-polish-design.md §2–§3) — positive assertions only.
 test('buttons and inputs share the flat control system (no UA grey)', () => {
   // Shared paint lives on the `button, input` pair rule — ruleFor('input') lands there

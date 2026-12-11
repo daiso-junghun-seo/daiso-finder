@@ -561,3 +561,49 @@ success `--color-success`, neutral `--text-secondary`. 아이콘 + 문장은 그
 
 tsc clean, biome **257** files, vitest **1,206**(104 files), coverage 1,206 전부 통과(임계값
 하향 없음), Playwright **111**, build 통과.
+
+---
+
+## 14. 3단계 실행 기록 — 글래스는 크롬에만 (2026-12-11)
+
+### 14.1 답 카드는 매트
+
+`glass.css`의 `@supports` 블록 안에 `.glass-surface.answer-card`(hover/focus-within 포함) 규칙을
+추가해 카드만 `background: var(--surface-solid)`, `backdrop-filter: none`,
+`text-shadow: none`으로 고정했다. HIG `liquid-glass.md › The two layers`의 구분 — 유리는 기능
+크롬(헤더·독·시트), 내용은 불투명 표면 — 을 그대로 옮긴 것이다. 헤더(`store-context-surface`),
+독(`search-bar-surface`), 시트 3종(`store-selection-sheet`/`cart-sheet`/`theme-sheet`)은 계속
+`GlassSurface`의 틴트 + 블러를 쓴다. D083의 "스크롤 목록에는 블러 금지"도 그대로다.
+
+실측(390×844, `vite dev`, Success):
+
+| | 카드 배경 | backdrop-filter | text-shadow |
+|---|---|---|---|
+| Light | `rgb(255,255,255)` | `none` | `none` |
+| Dark | `rgb(28,28,30)` | `none` | `none` |
+| Neo | `rgb(255,253,245)` | `none` | `none` |
+
+`prefers-reduced-transparency` 폴백은 기존 `!important` 규칙이 카드에도 그대로 적용된다.
+`glass.test.ts`에 "카드는 `@supports` 안에서도 매트" 계약을 추가했다.
+
+### 14.2 P4 — 다크에서 흰 제품 사진
+
+`.answer-card .product-photo`에 항상 `background: var(--tint-neutral)`(사진 슬롯의 중성 바탕)을
+깔고, 다크에서만 `filter: brightness(0.88)`을 준다. 명시적 다크(`data-theme="dark"`)와 OS 따름
+(`:root:not([data-theme])` + `prefers-color-scheme: dark`) 두 경로 모두에 규칙이 있고, 네오의
+종이 지면은 제외했다. 원본 비트맵은 바꾸지 않는다. mock 픽스처의 사진 URL은 404로 언마운트되어
+스크린샷으로는 확인할 수 없었고, CSS 계약(`layout.test.ts`)으로 고정했다.
+
+### 14.3 P3 — 다크 카드 경계
+
+지면 `#000` / 카드 `#1c1c1e` + 카드의 `inset 0 1px 0 rgba(255,255,255,.25)` 하이라이트로 층을
+암시한다. 3:1을 넘지 못하는 1px 보더를 새로 넣지 않는다는 계획 §5 P3의 금지 조건을 지켰고,
+`contrast.test.ts`의 "카드≠지면" 계약(1.08:1 초과)이 이를 고정한다.
+
+### 14.4 게이트
+
+tsc clean, biome **257** files, coverage **1,208**(104 files) 전부 통과(임계값 하향 없음),
+Playwright **111**, build 통과. 일반 `vitest run`에서는 부하에 따라 `browserScanner`·
+`ScannerOverlayLoader`·`AvailabilitySurface.category`의 타이밍 테스트가 회차마다 1~3건
+간헐 실패했고(단독 실행 전부 통과), coverage 실행에서는 1,208 전부 통과했다(1단계와 같은 환경
+현상, 코드 회귀 아님).
